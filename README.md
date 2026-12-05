@@ -188,10 +188,10 @@ Plain, short, scannable writing: controlled technical English, comma-delimited l
 
 Build truthful role-tailored resumes and cover letters, check whether a job posting is worth applying to, and prepare candidates for interviews, keeping to facts the candidate supplies.
 
-- [`interview-prep`](plugins/role-ready-application/skills/interview-prep/README.md) v0.1.0 — Prepare for an interview from the posting and the exact resume and cover letter you sent, with likely questions mapped to your own confirmed examples and honest answers for gaps.
-- [`posting-fit-check`](plugins/role-ready-application/skills/posting-fit-check/README.md) v0.1.0 — Decide whether a job posting is worth applying to by mapping each requirement to your real evidence, then get apply, apply with caveats, or skip. With several postings, see recurring gaps and plan 30 days of work on them.
-- [`recruiter-screen`](plugins/role-ready-application/skills/recruiter-screen/README.md) v0.1.0 — Read a finished resume against one posting as a recruiter and then a hiring manager, with a check for unsupported claims.
-- [`role-ready-application`](plugins/role-ready-application/skills/role-ready-application/README.md) v0.3.0 — Tailor a truthful resume or CV and a matching cover letter to one specific job posting without inventing experience, then review clarity, candidate voice, factual fidelity, and rendered layout. Use when someone says "tailor my resume", "customize my CV for this job", "write a cover letter for this role", or asks for an application review.
+- [`interview-prep`](plugins/role-ready-application/skills/interview-prep/README.md) v0.5.0 — Prepare for an interview from the posting and the exact resume and cover letter you sent, with likely questions mapped to your own confirmed examples and honest answers for gaps.
+- [`posting-fit-check`](plugins/role-ready-application/skills/posting-fit-check/README.md) v0.5.0 — Decide whether a job posting is worth applying to by mapping each requirement to your real evidence, then get apply, apply with caveats, or skip. With several postings, see recurring gaps and plan 30 days of work on them.
+- [`recruiter-screen`](plugins/role-ready-application/skills/recruiter-screen/README.md) v0.4.0 — Read a finished resume against one posting as a recruiter and then a hiring manager, with a check for unsupported claims.
+- [`role-ready-application`](plugins/role-ready-application/skills/role-ready-application/README.md) v0.13.1 — Tailor a truthful resume or CV and a matching cover letter to one specific job posting without inventing experience, then review clarity, candidate voice, factual fidelity, and rendered layout. Use when someone says "tailor my resume", "customize my CV for this job", "write a cover letter for this role", or asks for an application review.
 
 ### `app-governance-kit`
 
