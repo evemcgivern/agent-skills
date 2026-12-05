@@ -1,6 +1,6 @@
 ---
 name: posting-fit-check
-description: Decide whether a job posting is worth applying to. Maps each posting requirement to the candidate's real evidence from a resume or candidate pack, checks stated deal-breakers, and returns apply, apply with caveats, or skip. Use when someone asks "should I apply to this job?" or wants several postings ranked. It gives no hiring odds, scores or interview promises, and it does not write the resume or cover letter.
+description: Decide whether a job posting is worth applying to. Maps each posting requirement to the candidate's real evidence from a resume or candidate pack, checks stated deal-breakers, and returns apply, apply with caveats, or skip. With several postings it also lists the gaps that recur, and on request plans 30 days of work on them. Use when someone asks "should I apply to this job?" or wants several postings ranked. It gives no hiring odds, scores or interview promises, and it does not write the resume or cover letter.
 ---
 
 # Posting fit check
@@ -33,3 +33,21 @@ Give no odds and no scores. Say "skip" plainly when it is skip, and never urge t
 ## Several postings
 
 Evaluate each posting separately with its own evidence table. Then rank: apply above apply with caveats above skip. Within a verdict, fewer absent must-haves first (a hard gap counts as two), then fewer unclear or adjacent/partial must-haves; ties keep the order given. Never carry claims, evidence or company facts from one posting to another.
+
+### Recurring gaps
+
+Directly after the ranking, in the reply itself even when the evidence tables are saved to a file, list the requirements that are absent, unclear or adjacent/partial in two or more of the postings, not counting postings skipped for a deal-breaker:
+`gap | postings (each with its own wording, must or preferred, and grade)`
+Group requirements that ask for the same skill even when the threshold differs, and count a requirement naming options with each posting that asks for one of them. Otherwise, when unsure, keep them apart. Take each grade from that posting's own table. Order by the number of postings where it is a must-have, then by the number where it appears; ties keep the order first seen. If nothing recurs, say so and do not offer a plan. Otherwise offer the 30-day plan once.
+
+## 30-day plan
+
+Make a plan only for recurring gaps, when the candidate asks for one or accepts the offer.
+
+1. Ask which recurring gaps, up to three, to work on, and how many hours a week they have. The candidate chooses. If a question tool offers fewer options than there are recurring gaps, name the rest in the question text so the candidate can type one. If a chosen gap is unclear in any posting, ask that question first; if the answer changes a grade, update each affected table, verdict and the ranking.
+2. For each week, give actions that fit those hours with some time spare. Each action ends in something the candidate can show or check.
+3. If a gap cannot be closed in 30 days, such as a years threshold, say so and plan only a first step.
+4. Name no specific course, provider, price, exam date, eligibility rule, duration or other resource unless you checked it in this session. Describe the kind of resource instead (for example "an introductory SQL course") and write "Not checked" for the specifics.
+5. A planned action is not experience. Keep the plan, the chosen gaps and the hours out of the evidence table, the resume and the candidate pack. A finished action enters the pack only as the candidate rules say, and is graded for what it is: a finished course is coursework, not work experience.
+
+Promise nothing about hiring, pay or how fast a skill is gained. The plan is separate from any resume or letter.
