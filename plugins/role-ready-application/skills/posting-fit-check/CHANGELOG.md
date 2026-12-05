@@ -1,5 +1,12 @@
 # Changelog — Posting Fit Check
 
+## [0.6.0](https://github.com/evemcgivern/agent-skills/compare/posting-fit-check-v0.5.0...posting-fit-check-v0.6.0) (2026-12-05)
+
+
+### Features
+
+* **role-ready:** add recurring gaps and plan ([#128](https://github.com/evemcgivern/agent-skills/issues/128)) ([4087e12](https://github.com/evemcgivern/agent-skills/commit/4087e1204cf577844f917474aec2912913e57d68)), closes [#127](https://github.com/evemcgivern/agent-skills/issues/127)
+
 ## [0.5.0](https://github.com/evemcgivern/agent-skills/compare/posting-fit-check-v0.4.0...posting-fit-check-v0.5.0) (2026-11-25)
 
 
