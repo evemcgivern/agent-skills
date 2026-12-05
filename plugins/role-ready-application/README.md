@@ -77,7 +77,7 @@ The skills work only with what you give them in the conversation. They do not ne
 | Skill | Use it to |
 | --- | --- |
 | [`role-ready-application`](skills/role-ready-application/README.md) | Tailor a resume and cover letter to one job, then review the writing |
-| [`posting-fit-check`](skills/posting-fit-check/README.md) | Decide whether a posting is worth applying to |
+| [`posting-fit-check`](skills/posting-fit-check/README.md) | Decide whether a posting is worth applying to, and find gaps that recur across several |
 | [`recruiter-screen`](skills/recruiter-screen/README.md) | Read a finished resume as a recruiter, then a hiring manager |
 | [`interview-prep`](skills/interview-prep/README.md) | Prepare for an interview |
 
