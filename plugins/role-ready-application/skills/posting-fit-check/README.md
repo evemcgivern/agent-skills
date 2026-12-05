@@ -11,7 +11,7 @@ Decide whether a job posting is worth applying to, by mapping each requirement t
 **Use it when**
 - You found a posting and want to know if it is worth your time before you tailor anything.
 - You have several postings and want them ranked, and to see which gaps recur.
-- You want a 30-day plan for two or three of those gaps.
+- You want a 30-day plan for up to three of those gaps.
 - You have deal-breakers (pay floor, location, hours) and want them checked against the posting.
 
 **Try it**
@@ -21,7 +21,7 @@ Is this job worth applying to? Resume: [paste]. Job description: [paste]. Deal-b
 Compare these three postings against my resume and rank them. Resume: [paste]. Postings: [paste each].
 ```
 
-The agent asks for anything missing. It then gives a table of each requirement with your evidence marked direct, adjacent/partial, absent or unclear, the honest gaps (a missing "N+ years" or credential is named first as a hard gap), a deal-breaker check, questions, and a verdict: apply, apply with caveats, or skip. With several postings it also lists the gaps that appear in two or more, then offers a 30-day plan for the two or three you choose. After apply or apply with caveats it offers to continue with `role-ready-application`.
+The agent asks for anything missing. It then gives a table of each requirement with your evidence marked direct, adjacent/partial, absent or unclear, the honest gaps (a missing "N+ years" or credential is named first as a hard gap), a deal-breaker check, questions, and a verdict: apply, apply with caveats, or skip. With several postings it also lists the gaps that appear in two or more and, if any do, offers a 30-day plan for up to three you choose. After apply or apply with caveats it offers to continue with `role-ready-application`.
 
 **Skip it when**
 - You want a hiring prediction. The skill gives no odds or scores.
