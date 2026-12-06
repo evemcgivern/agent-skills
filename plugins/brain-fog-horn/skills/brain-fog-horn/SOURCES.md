@@ -14,14 +14,14 @@ Every tip in the tool, with its full source and how strong the evidence is. The 
 - **Tip:** Move for a few minutes before you start. For example, take a short walk.
 - **Source:** Simply Psychology, "ADHD motivation"
 - **Link:** https://www.simplypsychology.org/adhd-motivation.html
-- **Evidence:** best supported of these (a review of studies and one trial), not tested with this tool
+- **Evidence:** exercise helped ADHD traits (a review and one small trial); moving before a task is untested, not tested with this tool
 
 ## 3. Write your next step
 
 - **Tip:** Before you stop, write the next step in one line.
 - **Source:** Leroy and Glomb 2018
 - **Link:** https://doi.org/10.1287/orsc.2017.1184
-- **Evidence:** one study, only the summary was read here
+- **Evidence:** one paper with four studies, only the summary was read here
 
 ## 4. Know your best hours
 
@@ -42,4 +42,14 @@ Every tip in the tool, with its full source and how strong the evidence is. The 
 - **Tip:** Music or steady background sound helps some people. It distracts others. Try it. Drop it if it distracts you. Search for it yourself.
 - **Source:** Simply Psychology, "ADHD motivation"
 - **Link:** https://www.simplypsychology.org/adhd-motivation.html
-- **Evidence:** weak (a report of three cases)
+- **Evidence:** weak (three cases of listening therapy, not everyday sound)
+
+## Labels in the phrase table
+
+The README table "What you can say" gives these labels. All three rest on advice in one page, not on a trial.
+
+- **Source:** Simply Psychology, "ADHD motivation"
+- **Link:** https://www.simplypsychology.org/adhd-motivation.html
+- **A short list with the top 2 or 3 marked:** expert opinion. The page says to identify and highlight the 2 or 3 most important items.
+- **Checking items off:** expert opinion. The page says that checking off completed tasks can give a sense of reward.
+- **Noticing your energy through the day:** weak. The page says to find your most productive times.

@@ -231,8 +231,7 @@ class WhatYouCanSay(Base):
         self.assertEqual(technique_of('"not today 2"'), "No research behind it")
         self.assertEqual(technique_of('"/brain-fog-horn:bfh summarize 1"'), "No research behind it")
         self.assertEqual(technique_of('"drop idea"'),
-                         "Discarding: the distress passes quickly. "
-                         "Evidence: one experiment in hoarding disorder")
+                         "Discarding. No source listed")
         for brand in ("Headspace", "Calm", "brain.fm", "Glassdoor", "Sunsama", "YouTube"):
             self.assertNotIn(brand.lower(), " ".join(
                 x.split(" | ")[3] for x in rows).lower())

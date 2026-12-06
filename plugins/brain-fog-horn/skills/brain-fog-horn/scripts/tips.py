@@ -20,13 +20,13 @@ TIPS = (
      "Move for a few minutes before you start. For example, take a short walk.",
      'Simply Psychology, "ADHD motivation"',
      "https://www.simplypsychology.org/adhd-motivation.html",
-     "best supported of these (a review of studies and one trial), "
-     "not tested with this tool"),
+     "exercise helped ADHD traits (a review and one small trial); "
+     "moving before a task is untested, not tested with this tool"),
     ("Write your next step",
      "Before you stop, write the next step in one line.",
      "Leroy and Glomb 2018",
      "https://doi.org/10.1287/orsc.2017.1184",
-     "one study, only the summary was read here"),
+     "one paper with four studies, only the summary was read here"),
     ("Know your best hours",
      "Notice the hours when you focus best. Put the hardest task in those hours.",
      'Simply Psychology, "ADHD motivation"',
@@ -42,7 +42,7 @@ TIPS = (
      "Try it. Drop it if it distracts you. Search for it yourself.",
      'Simply Psychology, "ADHD motivation"',
      "https://www.simplypsychology.org/adhd-motivation.html",
-     "weak (a report of three cases)"),
+     "weak (three cases of listening therapy, not everyday sound)"),
 )
 NOT_ADVICE = "Not medical advice."
 SOURCES_FILE = "SOURCES.md"  # in the skill folder: every tip with its full source

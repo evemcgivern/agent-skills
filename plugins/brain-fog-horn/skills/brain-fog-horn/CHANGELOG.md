@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Correct the research claims in the tips, the README and `SOURCES.md` after a citation check. A label with no source now says "No source listed".
 - Restyle the page and the phrase search: call-out boxes, shaded table rows, rows as cards on a phone, a dark mode. Colour is never the only cue. Not tried on a real phone or with a screen reader.
 - Add `$bfh` and `$fog` for Codex: two small skills in `codex-aliases/` that hand over to this skill. The hooks read `$bfh`, `$fog` and `$brain-fog-horn` like the slash forms. Not tried in Codex.
 - Roll up the install steps under "Claude Code" and "Codex" in the README and on the page, and the two diagrams on the page.
