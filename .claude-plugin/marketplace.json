@@ -37,6 +37,12 @@
       "source": "./plugins/engineering-practices",
       "description": "Everyday engineering skills: service debugging, background jobs, transactional email, SaaS metrics, spec-workflow companions, LLM engineering, older-issue triage, and debugging a browser from your agent.",
       "license": "MIT"
+    },
+    {
+      "name": "brain-fog-horn",
+      "source": "./plugins/brain-fog-horn",
+      "description": "Save ideas the moment you have them, and see what is waiting on you and on other people across Claude Code and Codex sessions.",
+      "license": "MIT"
     }
   ]
 }

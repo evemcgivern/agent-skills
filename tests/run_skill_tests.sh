@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run every skill's bundled unit tests (plugins/*/skills/*/tests and
-# plugins/*/skills/*/scripts/tests). Fails if any suite fails or finds 0 tests.
+# plugins/*/skills/*/scripts/tests) and the repo tests in tests/. Fails if any suite fails or finds 0 tests.
 # Run from anywhere:  bash tests/run_skill_tests.sh
 set -u
 
@@ -9,7 +9,7 @@ export PYTHONDONTWRITEBYTECODE=1
 suites=0
 failed=0
 
-for dir in "$root"/plugins/*/skills/*/tests "$root"/plugins/*/skills/*/scripts/tests; do
+for dir in "$root"/plugins/*/skills/*/tests "$root"/plugins/*/skills/*/scripts/tests "$root"/tests; do
   [ -d "$dir" ] || continue
   found=0
   for file in "$dir"/test_*.py; do

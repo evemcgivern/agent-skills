@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brain-fog-horn</title>
+  <meta name="description" content="How brain-fog-horn works in Claude Code and in Codex. Two architecture diagrams.">
+  <style>
+/* ===== BLOCK A: index.html. Replace the contents of the style element. ===== */
+:root { color-scheme: light dark;
+  --bg:#f5f5f5; --text:#2d3142; --surface:#ffffff; --shade:#eceef3; --line:#767a8a;
+  --rule:#d9d9d9; --accent:#1f5a99; --caution:#8a5300; --caution-bg:#fdf3df; }
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#16171d; --text:#e8e8ee; --surface:#20222b; --shade:#2a2d38; --line:#868b9e;
+  --rule:#3a3d4a; --accent:#8cc0ff; --caution:#f0b95a; --caution-bg:#33291a; } }
+body { font-family: system-ui, sans-serif; max-width: 64rem; margin: 2rem auto; padding: 0 1rem; color: var(--text); background: var(--bg); line-height: 1.5; }
+h1, h2, h3 { line-height: 1.2; }
+h2 { margin: 2.5rem 0 1rem; padding-top: 1.25rem; border-top: 2px solid var(--rule); }
+p, li { max-width: 70ch; }
+li { margin: 0.35rem 0; }
+a { color: var(--text); text-underline-offset: 0.15em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+code { background: var(--shade); padding: 0.1em 0.3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { overflow-x: auto; background: var(--shade); padding: 0.75rem 1rem; border-radius: 6px; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+figure { margin: 1.5rem 0; overflow-x: auto; }
+img { max-width: 100%; height: auto; border: 1px solid #d9d9d9; background: #f5f5f5; }
+figcaption { margin-top: 0.5rem; font-size: 0.95rem; }
+
+/* Roll-ups: the native triangle stays, so open and closed differ by shape */
+details { margin: 0.75rem 0; padding: 0 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+summary { cursor: pointer; padding: 0.75rem 0; font-weight: 600; font-size: 1.1rem; }
+details[open] > summary { border-bottom: 1px solid var(--line); }
+
+/* Not medical advice: full border plus thick left bar */
+.callout { max-width: none; padding: 0.75rem 1rem; background: var(--caution-bg); border: 2px solid var(--caution); border-left-width: 8px; border-radius: 6px; }
+
+/* Install: one framed area with a thick top bar */
+.install { margin: 2.5rem 0; padding: 0 1rem 0.5rem; background: var(--surface); border: 1px solid var(--line); border-top: 8px solid var(--accent); border-radius: 8px; }
+.install h2 { margin-top: 1rem; padding-top: 0; border-top: 0; }
+.install details { background: var(--bg); }
+.install code, .install pre { background: var(--shade); }
+.install li::marker { font-weight: 700; color: var(--accent); }
+.before { padding-left: 0.75rem; border-left: 4px solid var(--accent); }
+
+/* Reads / Writes / ... groups */
+.card { margin: 0.75rem 0; padding: 0.1rem 1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.card h3 { margin: 0.75rem 0 0.5rem; }
+.card ul { margin-top: 0; padding-left: 1.25rem; }
+/* Never: double border, a different shape from every other box */
+.card-never { border: 6px double var(--text); }
+
+</style>
+</head>
+<body>
+  <nav aria-label="Site"><p><a href="https://evemcgivern.github.io/">Eve McGivern</a> · <a href="../">All Agent Skills</a></p></nav>
+  <h1>brain-fog-horn</h1>
+  <p>brain-fog-horn is a memory aid for people who lose their place while AI sessions run. It saves ideas, shows what waits on you, and never stops you. It works in Claude Code and, in part, in Codex.</p>
+  <p>Save an idea the moment you have it. See what waits on you across your Claude Code and Codex sessions. The tool only notes, shows and tidies its own list. You are always in control.</p>
+  <p><strong>What it does</strong></p>
+  <ul>
+    <li><strong>Catches ideas:</strong> type <code>idea: ...</code></li>
+    <li><strong>Finds your place:</strong> "where was I?"</li>
+    <li><strong>Picks your top 3:</strong> "show my top 3"</li>
+    <li><strong>Helps you choose:</strong> "decide on #12, #15" and "show me the plan"</li>
+    <li><strong>Nudges a pause:</strong> "check in every 45 minutes", then "take a break"</li>
+    <li><strong>Keeps its own answers short:</strong> topic first, 5 bullets at most</li>
+    <li><strong>Shows each step as you go, if you ask:</strong> "show the plan as you go"</li>
+  </ul>
+  <p>Version 1 is for the command line (CLI) only.</p>
+  <p class="callout"><strong>This is not medical advice.</strong> It is not clinically tested.</p>
+
+  <nav aria-label="On this page">
+    <p><strong>Jump to:</strong> <a href="#install">Install</a> · <a href="#files">What it touches</a> · <a href="#how">How it works</a> · <a href="#say">What you can say</a> · <a href="#looks">Examples</a></p>
+  </nav>
+
+  <section class="install">
+  <h2 id="install">Quick install</h2>
+  <p>Pick your tool.</p>
+  <details>
+  <summary>Claude Code CLI (terminal, not the desktop app)</summary>
+  <p>For the Claude Code CLI in a terminal. The desktop app is not supported.</p>
+  <p class="before"><strong>Before you start:</strong> you need Claude Code and Python 3. To check, run <code>claude --version</code> and <code>python3 --version</code> in a terminal.</p>
+  <ol>
+    <li>Add the marketplace: <code>claude plugin marketplace add evemcgivern/agent-skills</code></li>
+    <li>Install the plugin: <code>claude plugin install brain-fog-horn@evemcgivern-skills</code></li>
+    <li>Start a new session: <code>claude</code></li>
+    <li>Check that it works. Type <code>idea: try brain-fog-horn</code>. You should see <code>IDEA SAVED</code>.</li>
+    <li>Tidy up the test. Say <code>drop idea</code> and pick that line.</li>
+  </ol>
+  <p>Already inside a session? Type <code>/plugin marketplace add evemcgivern/agent-skills</code>, then <code>/plugin install brain-fog-horn@evemcgivern-skills</code>. Then start a new session.</p>
+  <p><strong>Update:</strong> run <code>claude plugin marketplace update evemcgivern-skills</code>, then <code>claude plugin update brain-fog-horn@evemcgivern-skills</code>. Start a new session.</p>
+  <p><strong>Remove:</strong> run <code>claude plugin uninstall brain-fog-horn@evemcgivern-skills</code>. Your notes stay in the <code>brain-fog-horn</code> folder in your home folder. Delete that folder to remove them too.</p>
+  </details>
+  <details>
+  <summary>Codex CLI (terminal)</summary>
+  <p>Not tried in Codex yet. There is no marketplace install for Codex here, so you copy the skill from the repo.</p>
+  <p class="before"><strong>Before you start:</strong> you need Codex, Git and Python 3.</p>
+  <pre><code>git clone https://github.com/evemcgivern/agent-skills.git &amp;&amp; cd agent-skills
+scripts/install.sh --target codex brain-fog-horn</code></pre>
+  <p>Start a new session. Type <code>$bfh</code> or <code>$fog</code> and then your words, for example <code>$fog give me a tip</code>. The full name is <code>$brain-fog-horn</code>.</p>
+  <p><strong>Remove:</strong> delete the folder <code>.agents/skills/brain-fog-horn</code> in your home folder. The <code>$bfh</code> and <code>$fog</code> files are inside it. Your notes stay in the <code>brain-fog-horn</code> folder in your home folder. Delete that folder to remove them too. If you added optional setup, undo it too.</p>
+  <p>For another agent, see the <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#install">install notes</a>.</p>
+  </details>
+
+  </section>
+  <h2 id="files">What it reads, writes, changes and deletes</h2>
+  <div class="card">
+  <h3>Reads</h3>
+  <ul>
+    <li>Claude Code and Codex session logs: topic, folder and last question. A Codex topic is your first message, cut short.</li>
+    <li>For <code>summarize</code>, the last few messages of one session you name.</li>
+    <li>With the plugin, every message, to spot its phrases.</li>
+    <li>Its own files, and <code>.git</code> files to name your project.</li>
+  </ul>
+  </div>
+  <div class="card">
+  <h3>Writes</h3>
+  <ul>
+    <li>In <code>~/brain-fog-horn</code> (or <code>BRAIN_FOG_HORN_DIR</code>): <code>ideas.md</code>, <code>board.md</code>, <code>settings.json</code>, <code>focus.json</code>, <code>numbers.json</code>, <code>hidden.json</code>, <code>not_today.json</code>, lock and temporary files.</li>
+    <li>Your ideas, next steps and waiting items.</li>
+    <li>Cache files beside the scripts.</li>
+  </ul>
+  </div>
+  <div class="card">
+  <h3>Shows and tells</h3>
+  <ul>
+    <li>Hooks show boxes and short lines.</li>
+    <li>They send the agent notes, sometimes with topic names.</li>
+    <li>Whatever the agent sees goes to your model provider.</li>
+  </ul>
+  </div>
+  <div class="card">
+  <h3>Changes</h3>
+  <ul>
+    <li>Closes items when you say so, or when you answer the agent's request.</li>
+    <li>Updates your settings and its own notes.</li>
+    <li>A linked <code>ideas.md</code> or <code>board.md</code> changes where it really lives.</li>
+    <li>A cut-off <code>focus.json</code> (it starts with <code>{</code> but is not valid JSON) is renamed to <code>focus.json.damaged</code> and a new one is started (not in <code>~/.claude</code> or <code>~/.codex</code>).</li>
+    <li>"Decide on": the agent looks items up, read-only. Pick "Do" and the agent, not the tool, changes your files or project, with the usual permission prompts. "Save" writes one idea line.</li>
+  </ul>
+  </div>
+  <div class="card">
+  <h3>Deletes</h3>
+  <ul>
+    <li>Its unedited "needs your OK" lines, once they clear.</li>
+    <li>Its lock and temporary files, and old <code>.json</code> entries.</li>
+  </ul>
+  </div>
+  <div class="card card-never">
+  <h3>Never</h3>
+  <ul>
+    <li>The scripts send nothing over the network.</li>
+    <li>It never approves or denies a permission prompt. Its own script is <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#no-permission-prompt-for-the-plugins-own-script">pre-approved</a>.</li>
+    <li>It never writes Claude Code or Codex settings. Give <code>BRAIN_FOG_HORN_DIR</code> its own folder.</li>
+  </ul>
+  </div>
+  <p><strong>To remove everything:</strong> uninstall the plugin, delete the <code>brain-fog-horn</code> folder, and undo any optional setup.</p>
+  <p>More: <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#your-files">Your files</a> and <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#permission-prompts">Permission prompts</a>.</p>
+
+  <h2 id="how">How it works</h2>
+  <details>
+  <summary>Claude Code CLI (terminal, not the desktop app)</summary>
+  <figure>
+    <img src="architecture.svg" alt="Architecture diagram showing how Claude Code hooks draw boxes straight to your screen, while the skill command reads session logs and keeps plain files on your computer. When you say &quot;decide on&quot; with issue numbers, Claude asks you about each one through the question tool, with three options each. Say &quot;show me the plan&quot; and Claude answers with a short numbered plan, with no script and no file.">
+    <figcaption>Hooks draw boxes on your screen with no permission prompt. <a href="architecture.html">Open the full page</a>.</figcaption>
+  </figure>
+  </details>
+  <details>
+  <summary>Codex CLI (terminal)</summary>
+  <figure>
+    <img src="architecture-codex.svg" alt="Architecture diagram of the brain-fog-horn skill in Codex, not yet tried live: the agent loads the skill and runs its script, which saves plain files on your computer and reads Codex session logs without writing them. The agent can also ask you about each item through its question tool, with three options each, also not tried live in Codex. For &quot;show me the plan&quot; the agent answers with a short numbered plan, with no script and no file, also not tried live.">
+    <figcaption>Not tried live in Codex. <a href="architecture-codex.html">Open the full page</a>.</figcaption>
+  </figure>
+  </details>
+
+  <h2 id="say">What you can say</h2>
+  <p>Search the phrases by a word or a feeling. <a href="phrases.html">Open the phrase search</a>.</p>
+
+  <h2 id="looks">What it looks like (example output)</h2>
+  <p>The names and work in these pictures are made up.</p>
+  <figure>
+    <img src="screens/top3.svg" alt="The top 3 box.">
+    <figcaption>The top 3 box. Real output on made-up projects.</figcaption>
+  </figure>
+  <figure>
+    <img src="screens/board.svg" alt="The board: what needs you, and a count of the rest.">
+    <figcaption>The board. Real output on made-up projects.</figcaption>
+  </figure>
+  <figure>
+    <img src="screens/idea-saved.svg" alt="An idea is typed and the tool confirms it is saved.">
+    <figcaption>Saving an idea. Real output on a made-up project.</figcaption>
+  </figure>
+  <figure>
+    <img src="screens/check-in.svg" alt="The check-in box with a small cat, asking about your energy.">
+    <figcaption>The check-in box. Real output.</figcaption>
+  </figure>
+  <figure>
+    <img src="screens/break.svg" alt="The break box with a sleeping cat. It says you can still type.">
+    <figcaption>The break box, after you say "take a break". Real output.</figcaption>
+  </figure>
+  <figure>
+    <img src="screens/decide-on.svg" alt="One question about issue 12 with three options and Other.">
+    <figcaption>Example: one "decide on" question. Your app draws it, so this is not recorded output.</figcaption>
+  </figure>
+  <figure>
+    <img src="screens/show-me-the-plan.svg" alt="A five-step plan with two steps ticked, a Now step and a Your turn step.">
+    <figcaption>Example: a "show me the plan" reply. The agent writes it, so this is not recorded output. Say "show the plan as you go" to get this list after each step, and "stop showing the plan" to turn it off. It is an instruction to the agent, so it can be missed, and it lasts only for the session. A very long session may lose it: say the phrase again. Not tried in Codex.</figcaption>
+  </figure>
+
+  <p><a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn">Read the README on GitHub</a>.</p>
+</body>
+</html>

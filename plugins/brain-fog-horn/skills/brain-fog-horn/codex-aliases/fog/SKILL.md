@@ -1,0 +1,8 @@
+---
+name: fog
+description: Short name for the brain-fog-horn skill in Codex. Use only when the user types $fog.
+---
+
+The user typed `$fog`, with or without more words.
+
+Read `../../SKILL.md`, relative to the folder that holds this file. It is the brain-fog-horn skill, and its folder is the skill folder. Follow it as if the user had typed the words after `$fog` on their own. If no words follow, show the board as that skill says.

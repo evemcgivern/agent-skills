@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>brain-fog-horn: what you can say</title>
+<meta name="description" content="Search the phrases you can say to brain-fog-horn by a word or a feeling.">
+<style>
+/* ===== BLOCK B: scripts/phrases_template.html. Replace the contents of the style element. ===== */
+:root{color-scheme:light dark;
+  --bg:#fbfaf8;--text:#1d1d1d;--muted:#555555;--surface:#ffffff;--shade:#f1eee7;--head:#e4dfd4;--line:#7d7a72;--focus:#1a56db;--mark:#ffe48a}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#17171a;--text:#ececec;--muted:#b4b4b8;--surface:#1f1f23;--shade:#2a2a30;--head:#34343c;--line:#8b8b93;--focus:#8cc0ff;--mark:#5c4a00}}
+body{font:17px/1.5 Georgia,serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:var(--text);background:var(--bg)}
+.sr{position:absolute;left:-9999px}
+label{display:block;font-weight:bold;margin:.25rem 0}
+h1{font-size:1.5rem;margin:0 0 .25rem}
+p.note{margin:.25rem 0 1rem;color:var(--muted)}
+#q{width:100%;box-sizing:border-box;font:inherit;padding:.6rem .8rem;border:2px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}
+#q:focus,button.chip:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#chips{margin:.75rem 0}
+button.chip{font:inherit;font-size:.9rem;min-height:2.25rem;margin:0 .35rem .35rem 0;padding:.2rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);cursor:pointer}
+button.chip[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:bold}
+button.chip[aria-pressed=true]::before{content:"\2713\00a0";content:"\2713\00a0" / ""}
+#count{margin:.5rem 0;color:var(--muted)}
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:6px;font-size:.95rem;background:var(--surface)}
+th,td{padding:.7rem .8rem;text-align:left;vertical-align:top}
+thead th{position:sticky;top:0;background:var(--head);border-bottom:3px solid var(--text)}
+th:nth-child(1){width:14%}
+th:nth-child(2){width:24%}
+th:nth-child(4){width:22%}
+td{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+tbody tr:nth-child(even){background:var(--shade)}
+tbody tr:last-child td{border-bottom:0}
+td:nth-child(2){font-weight:bold}
+mark{background:var(--mark);color:var(--text);border-bottom:2px solid var(--text)}
+
+/* Phones: each row becomes a labelled card */
+@media (max-width:640px){
+  table,tbody,tr,td{display:block}
+  table{border:0;background:none}
+  thead{position:absolute;left:-9999px}
+  tbody tr{margin:0 0 .75rem;padding:.4rem 0;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+  tbody tr:nth-child(even){background:var(--shade)}
+  td{padding:.25rem .8rem;border:0}
+  td::before{display:block;font-size:.8rem;font-weight:normal;color:var(--muted)}
+  td:nth-child(1)::before{content:"Area";content:"Area" / ""}
+  td:nth-child(2)::before{content:"Command";content:"Command" / ""}
+  td:nth-child(3)::before{content:"What it does";content:"What it does" / ""}
+  td:nth-child(4)::before{content:"Technique";content:"Technique" / ""}
+}
+</style></head><body>
+<nav aria-label="Site"><p><a href="https://evemcgivern.github.io/">Eve McGivern</a> · <a href="../">All Agent Skills</a> · <a href="./">brain-fog-horn</a></p></nav>
+<h1>brain-fog-horn: what you can say</h1>
+<p class="note">Type a word or a feeling, such as "pause", "stuck" or "lost". Rows that match show first. This page only shows phrases. It runs nothing.</p>
+<label for="q">Search the phrases</label>
+<input id="q" type="search" placeholder="Search, for example: break, save, priorities, tired" autocomplete="off">
+<div id="chips" role="group" aria-label="Filter by area"></div>
+<div id="count" role="status" aria-live="polite"></div>
+<table role="table"><caption class="sr">Phrases you can say</caption><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Area</th><th role="columnheader" scope="col">Command</th><th role="columnheader" scope="col">What it does</th><th role="columnheader" scope="col">Technique</th></tr></thead><tbody role="rowgroup" id="rows"></tbody></table>
+<script id="data" type="application/json">__PHRASES_JSON__</script>
+<script>
+var D = JSON.parse(document.getElementById("data").textContent);
+var items = D.items, area = "";
+var syn = {"break": ["pause", "rest", "stretch", "tired"], "idea": ["note", "remember", "save", "capture", "thought", "write down"], "board": ["overview", "status", "waiting"], "top 3": ["priorities", "priority", "today", "focus", "important", "choose"], "check-in": ["energy", "tired", "fatigue", "remind"], "done": ["finish", "finished", "complete", "close", "tick off"], "drop": ["delete", "remove", "discard", "cancel"], "tip": ["advice", "help", "stuck", "suggestion", "hint"], "session": ["terminal", "claude", "conversation"], "where was i": ["lost", "resume", "return"], "waiting": ["blocked", "someone else", "reply"], "not today": ["later", "snooze", "hide", "tomorrow"]};
+var q = document.getElementById("q"), rowsEl = document.getElementById("rows"), countEl = document.getElementById("count");
+function norm(s){ return s.toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim(); }
+function words(s){ return norm(s).split(" ").filter(Boolean); }
+function stem(w){ return w.replace(/(ing|ed|es|s)$/,""); }
+// Expand what the person typed with words that mean the same thing.
+function expand(query){
+  var nq = norm(query), out = {}, direct = {};
+  words(query).forEach(function(w){ direct[stem(w)] = 1; out[stem(w)] = 1; });
+  Object.keys(syn).forEach(function(key){
+    var all = [key].concat(syn[key]);
+    var hit = all.some(function(t){ var n = norm(t); return n && (nq.indexOf(n) >= 0 || (nq.length > 2 && n.indexOf(nq) === 0)); });
+    if (hit) all.forEach(function(t){ words(t).forEach(function(w){ if (w.length > 2) out[stem(w)] = 1; }); });
+  });
+  return {direct: direct, all: out};
+}
+function score(it, ex){
+  var hay = {area: words(it.area).map(stem), cmd: words(it.cmd).map(stem), what: words(it.what).map(stem), tech: words(it.tech).map(stem)};
+  var s = 0;
+  Object.keys(ex.all).forEach(function(w){
+    var weight = ex.direct[w] ? 3 : 1;
+    if (hay.cmd.indexOf(w) >= 0) s += 4 * weight;
+    if (hay.area.indexOf(w) >= 0) s += 3 * weight;
+    if (hay.what.indexOf(w) >= 0) s += 2 * weight;
+    if (hay.tech.indexOf(w) >= 0) s += 2 * weight;
+  });
+  return s;
+}
+function esc(s){ return s.replace(/[&<>]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }); }
+function fmt(s, terms){
+  var h = esc(s);
+  terms.forEach(function(t){
+    if (t.length < 2) return;
+    h = h.replace(new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")(?![^<]*>)","ig"), "<mark>$1</mark>");
+  });
+  return h;
+}
+function render(){
+  var query = q.value.trim(), ex = expand(query), shown = [];
+  items.forEach(function(it, i){
+    if (area && it.area !== area) return;
+    var s = query ? score(it, ex) : 0;
+    if (!query || s > 0) shown.push({it: it, s: s, i: i});
+  });
+  if (query) {
+    shown.sort(function(a,b){ return b.s - a.s || a.i - b.i; });
+    var top = shown.length ? shown[0].s : 0;
+    shown = shown.filter(function(x){ return x.s >= top * 0.4; });
+  }
+  var terms = Object.keys(ex.direct);
+  rowsEl.innerHTML = shown.map(function(x){
+    var it = x.it;
+    return "<tr role='row'><td role='cell'>" + esc(it.area) + "</td><td role='cell'>" + fmt(it.cmd, terms) + "</td><td role='cell'>" + fmt(it.what, terms) + "</td><td role='cell'>" + fmt(it.tech, terms) + "</td></tr>";
+  }).join("");
+  countEl.textContent = shown.length ? (query ? shown.length + " match" + (shown.length > 1 ? "es" : "") + " for \u201c" + query + "\u201d" : items.length + " phrases") : "Nothing matches \u201c" + query + "\u201d. Try another word, such as break, idea, board or top 3.";
+}
+var areas = []; items.forEach(function(it){ if (areas.indexOf(it.area) < 0) areas.push(it.area); });
+var chips = document.getElementById("chips");
+["All"].concat(areas).forEach(function(a){
+  var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.textContent = a;
+  b.setAttribute("aria-pressed", a === "All" ? "true" : "false");
+  b.onclick = function(){ area = a === "All" ? "" : a; Array.prototype.forEach.call(chips.children, function(c){ c.setAttribute("aria-pressed", c === b ? "true" : "false"); }); render(); };
+  chips.appendChild(b);
+});
+q.addEventListener("input", render);
+render();
+</script></body></html>

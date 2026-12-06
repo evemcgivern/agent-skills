@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="439" height="234" viewBox="0 0 439 234" role="img" aria-labelledby="t d">
+  <title id="t">Top 3 box</title>
+  <desc id="d">Terminal output of the top 3 box on made-up projects.</desc>
+  <rect width="439" height="234" rx="8" fill="#1e1f26"/>
+  <g font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" fill="#e6e6e6">
+    <text x="18" y="32" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">╔═ TOP 3 ══════════════════════════════════════╗</text>
+    <text x="18" y="50" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║ Say "yes" to keep these.                     ║</text>
+    <text x="18" y="68" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║ Or type an order, like 2 1 3.                ║</text>
+    <text x="18" y="86" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║ Or "ignore".                                 ║</text>
+    <text x="18" y="104" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║                                              ║</text>
+    <text x="18" y="122" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║ 1. map-app - Fix offline map tiles  (2 days) ║</text>
+    <text x="18" y="140" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║ 2. recipe-box - Fix sign-up form  (1 day)    ║</text>
+    <text x="18" y="158" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║ 3. garden-notes - Plan spring  (5 hours)     ║</text>
+    <text x="18" y="176" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║                                              ║</text>
+    <text x="18" y="194" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║ Or say "where was I?" for the full board.    ║</text>
+    <text x="18" y="212" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">╚══════════════════════════════════════════════╝</text>
+  </g>
+</svg>

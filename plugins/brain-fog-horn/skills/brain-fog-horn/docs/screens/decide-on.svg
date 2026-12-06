@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="498" height="198" viewBox="0 0 498 198" role="img" aria-labelledby="t d">
+  <title id="t">Example of one decide-on question</title>
+  <desc id="d">A drawn example, not recorded output: one question with three options and Other.</desc>
+  <rect width="498" height="198" rx="8" fill="#1e1f26"/>
+  <g font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" fill="#e6e6e6">
+    <text x="18" y="32" xml:space="preserve" textLength="126.0" lengthAdjust="spacingAndGlyphs">&gt; decide on #12</text>
+    <text x="18" y="68" xml:space="preserve" textLength="336.0" lengthAdjust="spacingAndGlyphs">The sign-up form accepts an empty email.</text>
+    <text x="18" y="86" xml:space="preserve" textLength="462.0" lengthAdjust="spacingAndGlyphs">If it waits, some new accounts cannot be reached. (#12)</text>
+    <text x="18" y="122" xml:space="preserve" textLength="243.6" lengthAdjust="spacingAndGlyphs">❯ 1. Fix it now (Recommended)</text>
+    <text x="18" y="140" xml:space="preserve" textLength="235.2" lengthAdjust="spacingAndGlyphs">  2. Park it until next week</text>
+    <text x="18" y="158" xml:space="preserve" textLength="100.8" lengthAdjust="spacingAndGlyphs">  3. Drop it</text>
+    <text x="18" y="176" xml:space="preserve" textLength="84.0" lengthAdjust="spacingAndGlyphs">  4. Other</text>
+  </g>
+</svg>
