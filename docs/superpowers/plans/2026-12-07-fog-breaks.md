@@ -4,7 +4,7 @@
 
 **Goal:** Add `/fog wakeup` (a moving dot or a maze), `/fog cards`, `/fog cleanup` (a guided checklist), "motion off/on", a "cards" offer after a medium check-in, `/fog focus N then TEXT` (a stop-time pane), a 10-minute check mode for fog-study, `/fog tiny TASK`, and three break tips, in Claude Code and Codex on macOS, Windows, WSL and Linux.
 
-**Architecture:** `fog.py` (the one pre-approved script) gains commands that write a small pane file, open a split pane or window running a new program, `pane.py`, and wait up to 3 seconds for the pane to say it is ready. `pane.py` draws with terminal escape codes, reads keys and mouse itself (POSIX `termios`, Windows console calls through `ctypes`), runs a game or the focus timer as a pure state machine, and sends notifications. Tiny steps are a fog.py command and one small file, with no pane. The message hook shows a missed time up once in chat. The cleanup walk is a read-only `fog.py cleanup` listing that the agent walks through with the question tool, closing items with the existing commands.
+**Architecture:** `fog.py` (the one pre-approved script) gains commands that write a small pane file, open a split pane or window running a new program, `pane.py`, and wait up to 6 seconds for the pane to say it is ready. `pane.py` draws with terminal escape codes, reads keys and mouse itself (POSIX `termios`, Windows console calls through `ctypes`), runs a game or the focus timer as a pure state machine, and sends notifications. Tiny steps are a fog.py command and one small file, with no pane. The message hook shows a missed time up once in chat. The cleanup walk is a read-only `fog.py cleanup` listing that the agent walks through with the question tool, closing items with the existing commands.
 
 **Tech Stack:** Python standard library only (`termios`, `tty`, `select`, `signal`, `ctypes`, `msvcrt`, `subprocess`, `json`, `random`, `unittest`). Outside programs started only where present: `tmux`, `osascript`, `open`, `wezterm`, `kitty`, `wt.exe`, `wsl.exe`, `cmd.exe`, `gnome-terminal`, `konsole`, `x-terminal-emulator`, `xterm`, `powershell.exe`, `notify-send`, `gdbus`, `afplay`, `canberra-gtk-play`, `paplay`.
 
@@ -35,7 +35,7 @@ Skill folder below: `plugins/brain-fog-horn/skills/brain-fog-horn/` (written `SK
 
 ## Review Focus
 
-1. **The pane opens later than 3 seconds** (a cold Terminal.app start): the owner was told no timer is running, so the late pane must not start one by itself. It shows "No timer is running yet. Press g to start N minutes." Test in Task 3 (`test_late_claim_after_give_up_is_abandoned`) and Task 9 (`test_abandoned_pane_waits_for_g`).
+1. **The pane opens later than 6 seconds** (a cold Terminal.app start): the owner was told no timer is running, so the late pane must not start one by itself. It shows "No timer is running yet. Press g to start N minutes." Test in Task 3 (`test_late_claim_after_give_up_is_abandoned`) and Task 9 (`test_abandoned_pane_waits_for_g`).
 2. **A small split pane** (fewer columns or rows than a maze or the cards need): the pane shows `Make this window bigger.`, keeps its time limits and still ends by itself. Test in Task 7 (`test_too_small_still_ends_by_itself`).
 3. **Odd "then" text or data-folder path** (quotes, `$(...)`, backticks, a newline, emoji, a leading `-`): nothing is run, the notification gets the text as one argv item or env value, and the pane shows it with control characters removed. Tests in Task 4 (`test_text_is_one_argv_item_never_in_the_script`) and Task 5 (`test_path_with_quotes_is_quoted_for_each_shell`).
 4. **Pausing the dot, or idling in the maze or at face-down cards:** the clock keeps running while paused, so each game still ends at its limit. Tests in Task 7 (`test_pause_does_not_extend_30_seconds`, `test_cards_close_60_seconds_after_start_without_a_pick`, `test_flipped_card_closes_after_60_seconds_without_a_key`).
@@ -153,7 +153,7 @@ git commit -m "feat(brain-fog-horn): add three tips about breaks"
 
 **Interfaces:**
 - Produces (in `runs.py`):
-  - `KINDS = ("dot", "maze", "cards", "focus", "check")`, `TIMED = ("focus", "check")`, `READY_WAIT_S = 3.0`, `PENDING_KEEP_S = 600`
+  - `KINDS = ("dot", "maze", "cards", "focus", "check")`, `TIMED = ("focus", "check")`, `READY_WAIT_S = 6.0`, `PENDING_KEEP_S = 600`
   - `@dataclass class Pane: id: str; kind: str; still: bool = False; minutes: int = 0; then: str = ""; sound: bool = False; state: str = "waiting"; created: float = 0.0; pid: int = 0; ready_at: float = 0.0; ends_at: float = 0.0; more_used: int = 0; back_to: str = ""; timeup_at: float = 0.0; missed_shown: bool = False`. `back_to` is the newest saved next step for the project when the run started (removed with the file). `state` is one of `waiting`, `abandoned`, `running`, `timeup`.
   - `pane_path(pane_id: str) -> Path` → `<data>/pane-<id>.json`
   - `create(kind: str, *, still=False, minutes=0, then="", sound=False, now: float | None = None) -> Pane`
