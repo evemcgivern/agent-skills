@@ -8,6 +8,26 @@
 - [brain-fog-horn](https://evemcgivern.github.io/agent-skills/brain-fog-horn/): a memory aid for people who lose their place while AI sessions run. It works in Claude Code and, in part, in Codex. Version 1 is for the command line (CLI) only. This is not medical advice. It is not clinically tested.
 - [brain-fog-horn: what you can say](https://evemcgivern.github.io/agent-skills/brain-fog-horn/phrases.html): search the phrases by a word or a feeling
 
+## brain-fog-horn
+
+What it does:
+
+- Saves an idea when you type `idea: ...`
+- Shows what waits on you when you ask "where was I?"
+- Lists your top 3 when you say "show my top 3"
+- Saves your next step when you type `next: ...`
+- Checks in about your energy, only after you turn check-ins on
+
+Install in the Claude Code CLI (Python 3 required):
+
+1. `claude plugin marketplace add evemcgivern/agent-skills`
+2. `claude plugin install brain-fog-horn@evemcgivern-skills`
+3. Start a new session.
+
+It reads Claude Code and Codex session logs. With the plugin, it reads every message to spot its phrases. Its scripts send nothing over the network, but whatever the agent sees goes to your model provider. The Codex path is not tried live.
+
 ## Source
 
 - [GitHub repository](https://github.com/evemcgivern/agent-skills): source, install steps and license
+- [brain-fog-horn README](https://github.com/evemcgivern/agent-skills/blob/main/plugins/brain-fog-horn/skills/brain-fog-horn/README.md): full phrase list, files it touches, known limits
+- [brain-fog-horn sources](https://github.com/evemcgivern/agent-skills/blob/main/plugins/brain-fog-horn/skills/brain-fog-horn/SOURCES.md): research behind the tips and how strong it is
