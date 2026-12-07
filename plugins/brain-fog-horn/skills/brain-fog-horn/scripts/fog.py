@@ -1408,6 +1408,14 @@ def cmd_motion(args):
     return breaks.command_motion(args)
 
 
+def cmd_cleanup(args):
+    import cleanup
+    try:
+        return cleanup.command_cleanup(args)
+    except cleanup.Refused as error:
+        raise Refused(str(error)) from error
+
+
 def cmd_tiny(args):
     import tiny
     return tiny.command_tiny(args)
@@ -1517,6 +1525,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_argument("--replace", action="store_true", help="drop the open ones")
     sub.add_argument("step", nargs="?", help="one small step")
     sub.set_defaults(usage_error=sub.error)
+    command("cleanup", cmd_cleanup, "list what the cleanup walk goes through")
     sub = command("tip", cmd_tip, "show a tip, only when asked")
     sub.add_argument("number", nargs="?", help="show tip N, 1 to 9")
     sub.add_argument("--all", action="store_true", help="show the short list")
