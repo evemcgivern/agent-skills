@@ -108,7 +108,7 @@ If `started` is false, say so plainly: no timer is running for this check.
 
 - Run `cleanup --json`.
 - Ask with the question tool, four items at most per call, in this order.
-- First the board items: options "Close it (Recommended)", "Keep it", "Not today".
+- First the board items: options "Keep it (Recommended)", "Close it", "Not today".
 - Then ideas and next steps, each named with its `project`: options "Keep it", "Done", "Drop it".
 - Then each switched-on setting, with its `change` text as the description. For `top3`, `checkin_minutes`, `focus_sound` and `motion`: options "Keep as is (Recommended)", "Turn it off". Run `top3 --off`, `checkin --off`, `focus-sound --off` or `motion --off` only for "Turn it off".
 - For hooks and optional setups, only explain the `change` text. Never edit them.

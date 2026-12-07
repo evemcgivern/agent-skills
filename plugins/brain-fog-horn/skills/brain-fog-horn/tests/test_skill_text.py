@@ -343,6 +343,10 @@ class BreaksAndFocus(unittest.TestCase):
                       "`focus-sound --off`", "`motion --off`", "only explain"):
             self.assertIn(words, section)
 
+    def test_enter_never_closes_a_board_item(self):
+        part = TEXT.split("### Cleanup walk")[1].split("\n## ")[0]
+        self.assertIn('options "Keep it (Recommended)", "Close it", "Not today".', part)
+
     def test_every_running_timer_line_is_asked(self):
         import breaks
         section = TEXT.split("## Breaks and focus\n")[1].split("\n## ")[0]

@@ -675,7 +675,7 @@ When a timer closes in a Terminal window that the tool opened (macOS), it clears
 
 `/fog cleanup` (Codex: `$fog cleanup`) goes through your setup, four questions at most at a time:
 
-1. Open board items, oldest first: close, keep or not today.
+1. Open board items, oldest first: keep, close or not today. "Keep" is picked at first, so Enter closes nothing.
 2. Ideas and saved next steps, oldest first: keep, done or drop.
 3. What is switched on: top 3, check-ins and their minutes, focus sound, motion, the plugin hooks, the Codex hooks and the optional setups. Each says how to change it.
 
