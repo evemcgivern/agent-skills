@@ -6,7 +6,7 @@
 
 brain-fog-horn is a memory aid for people who lose their place while AI sessions run. It saves ideas, shows what waits on you, and never stops you. It works in Claude Code and, in part, in Codex.
 
-Save an idea the moment you have it. See what waits on you across your Claude Code and Codex sessions. The tool only notes, shows and tidies its own list. You are always in control.
+Save an idea the moment you have it. See what waits on you across your Claude Code and Codex sessions. The tool notes, shows and tidies its own list, and opens a break or timer pane when you ask. You are always in control.
 
 **What it does**
 
@@ -15,6 +15,9 @@ Save an idea the moment you have it. See what waits on you across your Claude Co
 - **Picks your top 3:** "show my top 3"
 - **Helps you choose:** "decide on #12, #15" and "show me the plan"
 - **Nudges a pause:** "check in every 45 minutes", then "take a break"
+- **Offers a [break](#breaks):** `/fog wakeup` (a moving dot or a maze) or `/fog cards`. Untested
+- **Helps you [stop and switch](#focus):** `/fog focus 25 then TEXT`, or `/fog tiny TASK`. Untested
+- **Walks you through a [cleanup](#cleanup-walk):** `/fog cleanup`
 - **Keeps its own answers short:** topic first, 5 bullets at most
 - **Shows each step as you go, if you ask:** "show the plan as you go"
 
@@ -26,7 +29,7 @@ Version 1 is for the command line (CLI) only.
 
 **How it works:** see the [Claude Code architecture diagram](docs/architecture.svg) and the [Codex architecture diagram](docs/architecture-codex.svg). The Codex path is not tried live.
 
-**Jump to:** [Install](#quick-install) · [What it touches](#what-it-reads-writes-changes-and-deletes) · [What you can say](#what-you-can-say) · [Examples](#what-it-looks-like-example-output) · [FAQ](#faq) · [Known limits](#known-limits)
+**Jump to:** [Install](#quick-install) · [What it touches](#what-it-reads-writes-changes-and-deletes) · [What you can say](#what-you-can-say) · [Examples](#what-it-looks-like-example-output) · [Breaks](#breaks) · [Focus](#focus) · [FAQ](#faq) · [Known limits](#known-limits)
 
 ## Quick install
 
@@ -81,12 +84,32 @@ For another agent, see [Install](#install).
 - For `summarize`, the last few messages of one session you name.
 - With the plugin, every message, to spot its phrases.
 - Its own files, and `.git` files to name your project.
+- For `/fog cleanup`, these Claude Code and Codex config files, only to say what is on: `settings.json`, `CLAUDE.md`, `hooks.json`, `config.toml`, `AGENTS.md` and `AGENTS.override.md`.
 
 **Writes**
 
 - In `~/brain-fog-horn` (or `BRAIN_FOG_HORN_DIR`): `ideas.md`, `board.md`, `settings.json`, `focus.json`, `numbers.json`, `hidden.json`, `not_today.json`, lock and temporary files.
 - Your ideas, next steps and waiting items.
 - Cache files beside the scripts.
+- The files for breaks and focus, in the same folder:
+
+| File | What it holds | What removes it |
+|---|---|---|
+| `pane-<id>.json`, one for each break or timer pane | The "then" text, a copy of the project's newest next step, the kind of pane, minutes, times, sound and still choices, and the pane's process number | The pane, when it closes. After a crash, the next `fog.py` command. For a pane that never opened, the first `fog.py` command more than 10 minutes later. Replacing a timer removes the old one |
+| `pane-<id>.command`, `.cmd` or `.sh` | The pane command only (on macOS also a line that sizes the window). In iTerm there are two | Removed with its `pane-<id>.json` |
+| `wakeup.json` | Which game is next | Nothing. It stays until you delete it |
+| `tiny.json` | The "good enough" line and the current step | "stop steps", or the agent when good enough is reached |
+| `focus_sound` and `motion` in `settings.json` | Two on or off choices | Nothing. Each stays until you change it |
+
+- The message hook also writes `missed_shown` in a pane file, so the missed time-up line shows once. The pane writes its own state and times in that file.
+
+**Starts**
+
+Only for a break or timer, and only where the program is there:
+
+- To open a pane or window: `tmux`, `osascript`, `open`, `wezterm`, `kitty`, `wt.exe`, `cmd.exe` (with `wsl.exe` inside WSL), `gnome-terminal`, `konsole`, `x-terminal-emulator` or `xterm`. The older Windows console gets a new window with no helper program. The new pane runs Python with `pane.py`.
+- To send a notification or play the chime: `osascript`, `afplay`, `powershell.exe`, `notify-send`, `gdbus`, `canberra-gtk-play` or `paplay`.
+- macOS may ask once for permission to control the terminal or to show notifications. If opening is refused, the tool says nothing opened. If the notification command fails, the pane says it could not be sent. The tool only knows whether the system took a notification, not whether you saw it.
 
 **Shows and tells**
 
@@ -98,6 +121,7 @@ For another agent, see [Install](#install).
 
 - Closes items when you say so, or when you answer the agent's request.
 - Updates your settings and its own notes.
+- No terminal setting is changed. The pane sets raw input and mouse reporting for its own run (on Windows, the console mode) and puts them back when it exits.
 - A linked `ideas.md` or `board.md` changes where it really lives.
 - A cut-off `focus.json` (it starts with `{` but is not valid JSON) is renamed to `focus.json.damaged` and a new one is started (not in `~/.claude` or `~/.codex`).
 - "Decide on": the agent looks items up, read-only. Pick "Do" and the agent, not the tool, changes your files or project, with the usual permission prompts. "Save" writes one idea line.
@@ -106,6 +130,7 @@ For another agent, see [Install](#install).
 
 - Its unedited "needs your OK" lines, once they clear.
 - Its lock and temporary files, and old `.json` entries.
+- Its pane files, launcher files and `tiny.json`, as in the table above.
 
 **Never**
 
@@ -122,7 +147,7 @@ More: [Your files](#your-files) and [Permission prompts](#permission-prompts).
 <details>
 <summary>Show all phrases</summary>
 
-There is no command to learn. Type these phrases in your own words, in Claude Code or Codex. The tool only notes, shows and tidies its own list. It runs nothing for you and never stops you.
+There is no command to learn. Type these phrases in your own words, in Claude Code or Codex. For ideas and the board, the tool only notes, shows and tidies its own list. The break and focus rows also open a pane. It never stops you.
 
 With the Claude Code plugin you can also put `/bfh` or `/fog` in front of any phrase, for example `/fog give me a tip`. It means the same as the phrase alone. The long names `/brain-fog-horn:bfh` and `/brain-fog-horn:fog` work too. They are two small shortcut skills in the plugin that hand over to this one, and Claude does not start them on its own. Tried with `claude -p` on Claude Code 2.1.337: `/fog`, `/bfh` and `/brain-fog-horn:fog` each ran, with one tip box. The interactive window is not tried with these skills. In Codex, `$bfh` and `$fog` stand for `$brain-fog-horn` (not tried in Codex).
 
@@ -154,8 +179,8 @@ Some words work only as the **whole message**, and only right after a box. This 
 | Top 3 | "turn on my top 3" | Turns it on again | (controls) A short list with the top 2 or 3 marked |
 | Check-ins | "check in every 45 minutes" | Turns check-ins on. Use 5 to 600 minutes | Noticing your energy through the day. Evidence: weak |
 | Check-ins | "stop check-ins" | Turns check-ins off | (controls) Noticing your energy through the day |
-| Check-ins | "low" (after a box) | Shows a still picture of a clock, then "A short break may help", and one small thing that is waiting. The clock is only decoration: the tool runs no timer | Noticing your energy through the day. Evidence: weak |
-| Check-ins | "medium" (after a box) | Shows "Look away from the screen for 15 to 30 seconds. Then carry on." It does not suggest a break | No research behind it |
+| Check-ins | "low" (after a box) | Shows a still picture of a clock, then "A short break may help", and one small thing that is waiting. The clock is only decoration: this box runs no timer | Noticing your energy through the day. Evidence: weak |
+| Check-ins | "medium" (after a box) | Shows "Look away from the screen for 15 to 30 seconds. Then carry on." Then `Or say "cards".` It does not suggest a break | No research behind it |
 | Check-ins | "high" (after a box) | Shows a small sun, then your longest-waiting item and "Or pick your own." With nothing waiting, only "Good energy." The sun is only decoration | No research behind it |
 | Check-ins | "break" or "take a break" (after a box) | Shows the BREAK TIME box. It also works once, as your very next message after you answered "low", "medium" or "high" | Short breaks. Evidence: mixed, tiredness eases a little |
 | Check-ins | "no", "skip", "ignore" or "ignore it" (after a box) | Closes the check-in box. Nothing else happens | (controls) Noticing your energy through the day |
@@ -170,12 +195,20 @@ Some words work only as the **whole message**, and only right after a box. This 
 | Decide | "decide on #12, #15 and #20" | Looks each one up, reads only. Then asks one question per item, 4 at most at a time. Each opens with a plain sentence on what it is and what happens if it waits. You get 3 options, the best one first, and "Other". Then, if a pick means work now, it asks: do those, save the list for later, or nothing. No work starts until you pick. | Plain words in place of numbers, so you do not have to remember what is behind each one. No research behind it |
 | Plan | "show me the plan" | The agent replies "Order from here:" and at most 5 numbered steps for the work under way. A finished step stays in the list with ✅. The current one says "Now:", and one that needs you says "Your turn:". No step has both. No file is written and no command runs. With nothing under way, it asks what you want to plan | No research behind it |
 | Plan | "show the plan as you go", then "stop showing the plan" | Off until you ask. Each time the agent finishes a step, its reply ends with the same list as "show me the plan". It is an instruction to the agent, so it can be missed. It lasts only for the session. A very long session may lose it: say the phrase again. No list is added after a box. Not tried in Codex | No research behind it |
+| Breaks | `/fog wakeup`, `/fog wakeup dot` or `/fog wakeup maze` | Opens a moving dot or a small maze. Alone, it takes them in turn. Add "still" for slow jumps in the dot game. See [Breaks](#breaks) | Untested. See [Breaks](#breaks) |
+| Breaks | `/fog cards`, or "cards" right after a "medium" reply | Opens three face-down cards. Pick one to see one line. Add "still" for no flip | Untested. No research behind it |
+| Breaks | "motion off" or "motion on" | Saves "still" for every break, or turns movement back on | (controls) A short change of activity |
+| Focus | `/fog focus 25 then TEXT` | Opens a timer pane, 1 to 240 minutes. With no "then", the agent asks what to open next. See [Focus](#focus) | Untested. No ADHD study found for stop-time alarms |
+| Focus | "focus sound on" or "focus sound off" | One chime at time up, or none. Off at first | (controls) A stop time |
+| Focus | `/fog tiny TASK` | The agent says what is good enough, then gives one small step | Untested. No ADHD study found for tiny steps |
+| Focus | "step done" or "stop steps" | The next step, or the end of tiny steps. Counts only while tiny steps are open | (controls) Tiny steps |
+| Cleanup | `/fog cleanup` | Walks through what is open and what is switched on. See [Cleanup walk](#cleanup-walk) | No research behind it |
 | Tips | "give me a tip" | Shows the next tip in a TIP box, with its source and how strong the evidence is | Each tip shows its own source and evidence |
-| Tips | "show all tips" | Shows the short list of the 6 tips | Each tip shows its own source and evidence |
+| Tips | "show all tips" | Shows the short list of the 9 tips | Each tip shows its own source and evidence |
 
 The project name of a saved idea is the name of the folder you work in. In a git repository, it is the name of the repository's top folder. In a worktree, it is the main repository's name. The home folder is called "Home", not the name of your account. Files that were saved under the account name are shown as "Home" and are not rewritten. To use another name, ask the agent to save the idea with the script's `--project NAME` option.
 
-A check-in answer counts only on your next message, in the same session, within 10 minutes. Nothing you answer is stored.
+A check-in answer counts only on your next message, in the same session, within 10 minutes. The answer word is not stored ([Check-ins](#check-ins) says what is kept).
 
 Tips are off until you ask. Nothing shows at the start of a session, in a check-in or in any box on its own. Each tip shows its source and how strong the evidence is. None is medical advice. The tool names no brand and shows the link as plain text: it opens nothing and runs nothing for you. The only thing it stores is a small whole number: which tip was shown last. To see one tip, say "give me a tip" (or `fog.py tip 3` for tip 3).
 
@@ -253,9 +286,13 @@ What's in it today:
 - **Waiting on someone else.** Say "waiting on NAME for THING".
 - **Permission prompt notes.** A waiting prompt shows on the board with how long it has waited. It never approves or denies anything.
 - **Top 3.** At the start of a session you see your top 3, in a double-line box. Each row shows the project and a few words. A suggestion puts projects where you saved a next step first, then what has waited longest. Say "yes" to take it, or "change" to pick again later. If you saved a top 3 today, a box on a session's first message tells you if your #1 is in another session. Under each row you see that project's newest next step, if you saved one.
-- **Check-ins.** Off until you set minutes. Then a CHECK-IN box with a small cat asks about your energy, or offers a break. A break starts only when you say so, and there is no timer. You can ignore it.
+- **Check-ins.** Off until you set minutes. Then a CHECK-IN box with a small cat asks about your energy, or offers a break. A break starts only when you say so, and the box starts no timer. You can ignore it.
 - **Next steps.** Type `next: ...` before you stop. It saves one line for the project. Your top 3 and the box that pulls you back show it, so you know where to start. Say "done for today" or "bye" and a small box reminds you. If a next step for this project was already saved today, the box says it is saved and quotes it, and does not ask for another. The check-in boxes remind you too. With check-ins off, it never nags by itself.
 - **Summaries.** `/brain-fog-horn:bfh summarize 1` reads the last few messages of one session and gives a short, plain summary. It is the only part that passes on session messages. See the note at the top.
+- **Breaks.** `/fog wakeup` or `/fog cards` for a short change of activity. Each ends by itself. Untested.
+- **A stop time.** `/fog focus 25 then TEXT` counts down and says what to open next. Untested.
+- **Tiny steps.** `/fog tiny TASK` gives one small step at a time.
+- **Cleanup walk.** `/fog cleanup` goes through what is open and switched on.
 - **Tips.** Off until you ask. Say "give me a tip" or "show all tips". Each tip shows its source and how strong the evidence is. `SOURCES.md` has the full sources.
 - **A short command.** `/bfh` or `/fog` in front of any phrase works the same as the phrase alone, with the Claude Code plugin.
 - **Decide on a list.** Say "decide on #12, #15". Each item comes back as a plain sentence with 3 options and "Other".
@@ -264,7 +301,7 @@ What's in it today:
 - **Plain phrases.** "Show my ideas", "that one's done" and others. No command to memorise.
 - **Plain files.** Your ideas and board are files in a folder on your computer.
 
-It never stops or limits you. It has no games yet.
+It never stops or limits you. Its two games and its card pick are untested.
 
 </details>
 
@@ -457,10 +494,10 @@ One box, one setting. Check-ins are **off** until you set minutes: say "check in
 
 - On the first message after those minutes, the CHECK-IN box asks: low, medium or high energy, or take a break. It shows once per interval, across all sessions, and never holds your message. A TOP 3 box that appears by itself, or that you ask for with "show my top 3", "change my top 3" or "change", starts the interval again, so the two boxes do not ask at once. A small cat sits in the box. Two cats take turns, so the box does not look the same each time. The tool stores only a counter for that.
 - **These are the only words that answer**, and only as the whole message, in any case, with a full stop or similar at the end. They count only on your next message after the box, in the same session, within 10 minutes: `"low"`, `"medium"`, `"high"`, `"break"` and `"take a break"`.
-- **Low** shows a still picture of a clock and says "A short break may help." It also suggests one small thing: a waiting permission prompt first, else the newest question of 60 characters or fewer. The box shows `Board N:` and the question itself, cut to two lines, without the project name. A permission prompt keeps the name. Say "board N" to pick it. **Medium** says to look away from the screen for 15 to 30 seconds, then carry on. **High** shows a small sun and your longest-waiting item. With nothing waiting, it says only "Good energy." **There is no research behind the look-away line or the high reply.** Nobody has shown that they help. The clock and the sun are only decoration. The tool runs no timer and no countdown, and nothing in these boxes claims that breaks improve how you work. **"take a break"** or **"break"** shows the BREAK TIME box. It works once, as your very next message after an energy answer too, for 10 minutes at most. The tool keeps only your session id and the time for that. It does not start a timer: the cat only keeps your seat.
+- **Low** shows a still picture of a clock and says "A short break may help." It also suggests one small thing: a waiting permission prompt first, else the newest question of 60 characters or fewer. The box shows `Board N:` and the question itself, cut to two lines, without the project name. A permission prompt keeps the name. Say "board N" to pick it. **Medium** says to look away from the screen for 15 to 30 seconds, then carry on, and adds `Or say "cards".` The word "cards" counts only as your very next message after that reply, in the same session, within 10 minutes. **High** shows a small sun and your longest-waiting item. With nothing waiting, it says only "Good energy." **There is no research behind the look-away line or the high reply.** Nobody has shown that they help. The clock and the sun are only decoration. These boxes start no timer and no countdown, and nothing in them claims that breaks improve how you work. **"take a break"** or **"break"** shows the BREAK TIME box. It works once, as your very next message after an energy answer too, for 10 minutes at most. The tool keeps your session id and the time for that. After "medium" it also keeps a yes or no mark that cards were offered. It does not start a timer: the cat only keeps your seat.
 - `"no"`, `"skip"`, `"ignore"` and `"ignore it"` close the box quietly. Nothing is shown, and the agent is told nothing.
 - **Your message is never held back.** The agent gets it exactly as you typed it. When a box answers it, the agent also gets a fixed note: the box handled the message, and if the message answers the agent's own question, treat it as that answer. Otherwise the agent adds nothing: the box is the whole reply, and the agent does not ask what you meant. So a "high" that was meant for the agent still reaches it.
-- Your answer is not stored. The tool keeps only times, session ids for the box and the break offer, and a counter for the cats.
+- Your answer is not stored as a word. The tool keeps times, session ids for the box and the break offer, and a counter for the cats. The cards mark is made only after "medium", so it shows that answer until your next message in that session, or until another energy answer replaces it.
 - The box makes no health claims. This is not medical advice.
 
 The two check-in boxes, and the BREAK TIME box:
@@ -522,6 +559,8 @@ The replies to "low", "medium" and "high":
 ║ Look away from the screen for                ║
 ║ 15 to 30 seconds.                            ║
 ║ Then carry on.                               ║
+║                                              ║
+║ Or say "cards".                              ║
 ╚══════════════════════════════════════════════╝
 ```
 
@@ -542,6 +581,89 @@ The replies to "low", "medium" and "high":
 
 </details>
 
+## Breaks
+
+A short change of activity, in a split pane or its own window. See [Where it opens](#where-it-opens).
+
+**What the research says.** No study was found that eye exercises, following a moving target or a moving on-screen visual reduce daytime sleepiness. One study of 22 air traffic controllers found a video game before a shift raised self-rated alertness ([PubMed 31101139](https://pubmed.ncbi.nlm.nih.gov/31101139/), abstract only). Naps, caffeine and bright light have better support.
+
+**These tools are untested.**
+
+| Say | What opens | When it ends |
+|---|---|---|
+| `/fog wakeup dot` | One plain dot that moves. Space pauses | After 30 seconds |
+| `/fog wakeup maze` | One small maze. Arrow keys, or drag with the mouse | At the exit, or after 2 minutes |
+| `/fog cards` | Three face-down cards. Click one, or press 1, 2 or 3. It shows one line, written for this tool | On a key press, or after 60 seconds |
+
+In Codex, type `$fog` in place of `/fog`. `/fog wakeup` alone takes the dot and the maze in turn.
+
+- Nothing moves before your first key. A start screen that you leave alone closes after 60 seconds. The time limits start at the first key.
+- Escape or `q` closes a break at once. There are no scores, streaks or levels, and no sound.
+- When a break ends by itself and the project has a saved next step, a still screen says `Back to:` and the step. It closes on a key, or after 10 seconds.
+- Add "still" (`/fog wakeup dot still`) and the dot jumps every 2 seconds instead of gliding, and a card does not flip. "motion off" saves that for every break until "motion on".
+- A window that is too small says `Make this window bigger.`
+- No colour, flashing, stripes or terminal bell.
+- A break takes the keyboard. In the macOS trial the Terminal window stayed open after `q`, so you may have to close it yourself.
+
+## Focus
+
+A stop time for work you enjoy, and tiny steps for work that drains you.
+
+**What the research says.** No study was found that tests a fix for adults with ADHD leaving enjoyable work to return to other work. No ADHD study was found for stop-time alarms or for doing work in tiny steps.
+
+**These tools are untested.**
+
+### Stop time
+
+`/fog focus 25 then open the report` opens a timer pane for 1 to 240 minutes. It shows the minutes left and your "then" line, and redraws once a minute. In tmux, iTerm, Terminal, Windows Terminal and kitty it asks to leave the keyboard where it is (not tried). Elsewhere it may take it.
+
+- While it counts, the pane offers only `e = end`. Click the pane first if you want to use it.
+- At time up it says `Time is up.` in words, sends one notification that names the next thing, and offers `g = go   m = 5 more   e = end`. It ignores every other key, including Enter, Escape and `q`.
+- `g` shows your "then" line for a few seconds and closes. It opens and runs nothing. `m` adds 5 minutes, twice at most. `e` closes the pane.
+- "focus sound on" adds one chime at time up. It is off until you ask.
+- If time up is not answered while the pane stays open, your next chat message also shows once, for example: `Time was up at 3:25. Next: open the report`. This needs the Claude Code plugin, or [the optional hook in Codex](#optional-top-3-and-check-ins-in-codex).
+- One timer at a time. A second one says how many minutes are left and asks: replace it, or keep it.
+- Closing the pane or window while it counts cancels the run and tries to send one `Focus run cancelled.` notification.
+- "Opened" is said only after the pane reports it is ready, within 6 seconds. If it does not, the tool says no timer is running and prints the command to run by hand.
+- If no notification can be sent here, the tool says so at the start.
+
+### Tiny steps
+
+`/fog tiny write the status report`: the agent says in one line what "good enough" is, then gives one step small enough to start now. Say "step done" for the next one, or "stop steps" to end. When good enough is reached, the agent says so and stops. Tiny steps open no pane and are separate from the stop time.
+
+### Check timer (for fog-study)
+
+`fog.py focus --check` opens a 10 minute pane that sends one fixed notification, `10 minutes in. Where are you?`, and offers only `e = end`. It does not start while another timer is open, and says so.
+
+### Where it opens
+
+This covers breaks and timers. The first row that fits is used. "Tried" means that way of opening was run in [a trial](../../../../docs/superpowers/trials/2026-12-07-macos-pane-trial.md) on one Mac before the feature was built. **The finished feature has not been tried live yet, anywhere.**
+
+| Where | Opens as | Tried |
+|---|---|---|
+| tmux (macOS, Linux, WSL, SSH) | Split pane | not tried (not installed on the trial Mac) |
+| SSH without tmux | Nothing. The command is printed | not tried |
+| macOS: iTerm | Split pane | Yes, in the trial, from Claude Code and from Codex |
+| macOS: Apple's Terminal and every other terminal | Small new Terminal window | Yes, in the trial, with Apple's Terminal and iTerm as the starting point |
+| Windows Terminal, also from WSL | Split pane. It may land in the most recently used window | not tried |
+| Older Windows console | New window | not tried |
+| WSL, outside Windows Terminal | New window | not tried |
+| WezTerm / kitty (not on macOS) | Split pane (kitty only with remote control already on) | not tried |
+| GNOME / Konsole / other Linux desktop | New window / new tab / new window | not tried |
+| Linux with no desktop | Nothing. The command is printed | not tried |
+
+Codex was tried only in its "Full Access" mode. A Codex sandbox may block opening. If nothing opens, the tool says so, prints the command to run by hand and gives a link to a small launcher file. It never changes a terminal's settings.
+
+## Cleanup walk
+
+`/fog cleanup` (Codex: `$fog cleanup`) goes through your setup, four questions at most at a time:
+
+1. Open board items, oldest first: close, keep or not today.
+2. Ideas and saved next steps, oldest first: keep, done or drop.
+3. What is switched on: top 3, check-ins and their minutes, focus sound, motion, the plugin hooks, the Codex hooks and the optional setups. Each says how to change it.
+
+It closes only what you pick, and closed lines are kept. Say "stop" at any point: what you already answered stays done. It reads Claude Code and Codex config files only to say what is on, and changes none of them.
+
 ## No permission prompt for the plugin's own script
 
 <details>
@@ -556,7 +678,7 @@ The skill pre-approves one thing: its own script, `fog.py`, started in the exact
 - The approval applies only once the skill is loaded. If the agent runs the script without loading the skill, each command asks for permission. The plugin's hook notes and the `bfh` and `fog` commands tell the agent to load the skill first. Whether the agent always does so can only be seen in a live session.
 - The approval lasts only for the turn that uses the skill.
 - PowerShell commands are not pre-approved and still ask.
-- What the script can do: it writes only `ideas.md`, `board.md`, `settings.json`, `focus.json`, `hidden.json`, `numbers.json`, `not_today.json` and short-lived lock and temporary files. These are in its data folder. If `ideas.md` or `board.md` is a link to another file, it writes to that file, and puts that file's lock and temporary files next to it. It reads the session logs. It starts no other program. Your words are only stored as text.
+- What the script can do: it writes only `ideas.md`, `board.md`, `settings.json`, `focus.json`, `hidden.json`, `numbers.json`, `not_today.json`, `wakeup.json`, `tiny.json`, the pane and launcher files, and short-lived lock and temporary files. These are in its data folder. If `ideas.md` or `board.md` is a link to another file, it writes to that file, and puts that file's lock and temporary files next to it. It reads the session logs, and for `cleanup` the config files listed [above](#what-it-reads-writes-changes-and-deletes). For a break or timer it starts a program that opens a pane or window, which runs `pane.py`, so **a window can open with no permission prompt**. Your words are stored and shown as text, never run.
 - Your own settings still apply. A deny or ask rule wins, and in auto mode the classifier can still stop it.
 - On one Mac, the board ran without asking. A hidden-command check is recorded in the repository's `SECURITY.md`. It was a headless run, and was **not tried** in an interactive window.
 
@@ -602,6 +724,9 @@ With the Claude Code plugin, the same hook also handles these, when the **whole 
 - `what's waiting on me`
 - `show the board`
 - `where did I get to`, `where am I up to`, `I've lost the plot`, `I've lost my thread`, `I'm all over the place`, `I'm all over the shop`, `I'm in a muddle`, `bring me up to speed`, `give me the gist` and `fill me in`
+- `focus sound on`, `focus sound off`, `motion on` and `motion off`
+- `wakeup`, `wakeup dot`, `wakeup maze` (each also with `still`), `cards`, `cards still`, `cleanup`, `focus 25 then TEXT` and `tiny TASK`, only after `/fog` or `/bfh`
+- `step done` and `stop steps`, only while tiny steps are open, with a softer note
 - `show my ideas`
 - `show me the plan`
 - `show the plan as you go` and `stop showing the plan` (the agent follows these from the skill's instructions, so a step update can be missed; it lasts only for the session)
@@ -633,7 +758,7 @@ When the agent runs the board command itself, for example after you name a proje
 <details>
 <summary>Show what each file holds</summary>
 
-Ideas and the board are plain Markdown files, `ideas.md` and `board.md`. Five more small files hold what the tool must remember. `settings.json` holds your choices: top 3 on or off, and the check-in minutes. `focus.json` holds only what the top 3, check-ins and tips need so they do not repeat: today's top 3, a box that waits for an answer, the time of the last check-in and the sessions it already looked at. It also holds a break offer, a counter for the cats and the number of the last tip. It never holds your energy answer. The other three: `hidden.json` records which sessions you closed on the board, `numbers.json` records which number stood for which item, and `not_today.json` records what you put off until tomorrow. They hold check values and session ids, not your words. All of them are in a `brain-fog-horn` folder in your home folder. Set `BRAIN_FOG_HORN_DIR` to use another folder. Open them in any editor. You can make `ideas.md` or `board.md` a link to a file elsewhere, such as an Obsidian vault. The script then writes to that file, and puts its short-lived lock and temporary files next to it. Nothing is deleted automatically, with one exception: the [permission prompt](#permission-prompts) hook deletes its own lines when they clear. An item closes when you say it is done or dropped, or when you tick its box yourself (`- [x]`). A ticked line is not shown as open, and stays in the file. You can type a line by hand, with no id. To close it, say which one, and the agent matches its text.
+Ideas and the board are plain Markdown files, `ideas.md` and `board.md`. More small files hold what the tool must remember. `settings.json` holds your choices: top 3 on or off, the check-in minutes, focus sound and motion. `focus.json` holds only what the top 3, check-ins and tips need so they do not repeat: today's top 3, a box that waits for an answer, the time of the last check-in and the sessions it already looked at. It also holds a break offer, a counter for the cats and the number of the last tip. It never holds your energy answer. Three more: `hidden.json` records which sessions you closed on the board, `numbers.json` records which number stood for which item, and `not_today.json` records what you put off until tomorrow. They hold check values and session ids, not your words. Breaks and focus add `wakeup.json`, `tiny.json` and the pane files, [listed above](#what-it-reads-writes-changes-and-deletes). All of them are in a `brain-fog-horn` folder in your home folder. Set `BRAIN_FOG_HORN_DIR` to use another folder. Open them in any editor. You can make `ideas.md` or `board.md` a link to a file elsewhere, such as an Obsidian vault. The script then writes to that file, and puts its short-lived lock and temporary files next to it. None of your ideas or board lines are deleted automatically, with one exception: the [permission prompt](#permission-prompts) hook deletes its own lines when they clear. Pane files are removed as their runs end. An item closes when you say it is done or dropped, or when you tick its box yourself (`- [x]`). A ticked line is not shown as open, and stays in the file. You can type a line by hand, with no id. To close it, say which one, and the agent matches its text.
 
 When the agent asks you for something that will wait, it adds a line under "Waiting on you". When you answer, the agent moves that line to Done, where it is kept. A reply that does not answer it leaves the line open.
 
@@ -888,7 +1013,7 @@ To remove them, delete those entries. Remove them before you move or delete the 
 <details>
 <summary>Show the Codex hook setup</summary>
 
-**Codex on Windows is not supported yet. Do not add these hooks there.** This is not tested. Codex has `SessionStart` and `UserPromptSubmit` hooks that can show a message, so the same script can run there. Install the skill first. The hook writes only `focus.json` and `numbers.json` in the data folder, and never `settings.json`. It never edits your own files. Codex shows a hook's message as a warning, so the boxes may look different there. Nothing in Codex is tried live.
+**Codex on Windows is not supported yet. Do not add these hooks there.** This is not tested. Codex has `SessionStart` and `UserPromptSubmit` hooks that can show a message, so the same script can run there. Install the skill first. The hook writes only `focus.json`, `numbers.json` and, for a missed time up, one mark in a pane file in the data folder, and never `settings.json`. It never edits your own files. Codex shows a hook's message as a warning, so the boxes may look different there. Nothing in Codex is tried live.
 
 Add this to `~/.codex/hooks.json` (or `hooks.json` under `CODEX_HOME`). If the file already has `hooks`, add each entry inside it. Replace each path with the full path of your installed skill folder.
 
@@ -916,11 +1041,17 @@ Run `/hooks` and approve the new hooks. To remove them, delete those entries. Wi
 - **Permission prompt lines have had one live try**, in Claude Code on a Mac: a line appeared, showed its waiting time and cleared after the answer. Codex is not tried. They need the plugin in Claude Code, or [the optional hooks in Codex](#optional-permission-prompts-in-codex). A line can stay too long or clear too soon. See [Permission prompts](#permission-prompts).
 - **Top 3 and check-ins are tested with made-up data only.** A live Claude Code session start, Codex and Windows are not tried. The check-in box shows on a message, so it cannot appear while you are away.
 - **Windows is not tested.**
+- **Breaks and focus are untested.** Only the ways of opening a pane were tried on one Mac. The finished feature has not been tried live.
+- **Windows, WSL and Linux are not tried** for breaks and focus. Only automated tests cover them.
+- A window closed hard may send no cancel notification.
+- On macOS, WezTerm and kitty open a new Terminal window, because the macOS row comes first.
+- A notification can be easy to miss. In the macOS trial it was listed under "Script Editor".
+- Closing a Terminal window that is still running asks you to confirm "Terminate".
 - **The resume command has not been tried live.** `claude --resume ID` and `codex resume ID` were not run, and the tests use made-up logs. For Claude Code, the folder is the first one in the log that matches where the log is filed, which is not a documented format. Two folders can match the same name. If the session is not found, try the folder you started it in. The command is not checked against a folder that was moved or deleted.
 - A line marked "Claude Code and Codex" gets the command for one of the two, named in the answer.
 - **Codex and other agents are not tested** with this skill. The board reads Codex logs, but using the skill from inside Codex has not been tried.
 - A phrase can fail to start the skill, above all with many other skills installed. See setup A and B.
-- The phrases work only inside a session. Nothing reminds you while the agent is closed.
+- The phrases work only inside a session. Nothing reminds you while the agent is closed, except a timer pane you already opened.
 
 </details>
 
