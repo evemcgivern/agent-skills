@@ -1,0 +1,13 @@
+# Agent Skills
+
+> Skills for Claude Code, Codex and other agents that read SKILL.md folders, packaged as a Claude Code plugin marketplace. MIT license.
+
+## Pages
+
+- [Agent Skills](https://evemcgivern.github.io/agent-skills/): every skill in the repository
+- [brain-fog-horn](https://evemcgivern.github.io/agent-skills/brain-fog-horn/): a memory aid for people who lose their place while AI sessions run. It works in Claude Code and, in part, in Codex. Version 1 is for the command line (CLI) only. This is not medical advice. It is not clinically tested.
+- [brain-fog-horn: what you can say](https://evemcgivern.github.io/agent-skills/brain-fog-horn/phrases.html): search the phrases by a word or a feeling
+
+## Source
+
+- [GitHub repository](https://github.com/evemcgivern/agent-skills): source, install steps and license

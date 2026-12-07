@@ -1,5 +1,7 @@
 """Unit tests for scripts/build_site.py (the skills index page builder)."""
 import importlib.util
+import json
+import re
 import subprocess
 import tempfile
 import unittest
@@ -150,6 +152,28 @@ class ExamplePicturesTest(unittest.TestCase):
         workflow = (REPO / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
         self.assertIn("mkdir -p site/brain-fog-horn/screens", workflow)
         self.assertIn("docs/screens/*.svg site/brain-fog-horn/screens/", workflow)
+
+
+class SearchMetadataTest(unittest.TestCase):
+    SITE = "https://evemcgivern.github.io/agent-skills/"
+
+    def test_each_page_has_canonical_card_and_json_ld_and_is_in_the_sitemap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target, _ = build_site.build(REPO, Path(tmp))
+            pages = {"": target.read_text(encoding="utf-8")}
+        pages["brain-fog-horn/"] = (REPO / "site" / "brain-fog-horn" / "index.html").read_text(encoding="utf-8")
+        pages["brain-fog-horn/phrases.html"] = (REPO / "scripts" / "phrases_template.html").read_text(encoding="utf-8")
+        sitemap = ElementTree.parse(REPO / "site" / "sitemap.xml")
+        listed = {e.text for e in sitemap.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
+        self.assertEqual(listed, {self.SITE + path for path in pages})
+        for path, page in pages.items():
+            self.assertIn(f'rel="canonical" href="{self.SITE}{path}"', page)
+            self.assertIn(f'property="og:image" content="{self.SITE}og-image.png"', page)
+            self.assertIn('name="twitter:card" content="summary_large_image"', page)
+            block = re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(1)
+            self.assertEqual(json.loads(block)["url"], self.SITE + path)
+        self.assertTrue((REPO / "site" / "og-image.png").is_file())
+        self.assertTrue((REPO / "site" / "llms.txt").is_file())
 
 
 if __name__ == "__main__":

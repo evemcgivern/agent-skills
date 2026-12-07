@@ -5,12 +5,18 @@ Run from anywhere:  python3 -I scripts/build_site.py [output-folder]
 The default output folder is site/ in the repo. Standard library only.
 """
 import html
+import json
 import re
 import sys
 from pathlib import Path
 
 REPO_URL = "https://github.com/evemcgivern/agent-skills"
 MAX_DESCRIPTION = 160
+SITE_URL = "https://evemcgivern.github.io/agent-skills/"
+TITLE = "Agent Skills for Claude Code, Codex and other agents"
+IMAGE_URL = SITE_URL + "og-image.png"
+IMAGE_ALT = ("Agent Skills: brain-fog-horn. A memory aid for people who lose their place "
+             "while AI sessions run. Command line only. Not medical advice.")
 ROOT = Path(__file__).resolve().parent.parent
 
 STYLE = """    body { font-family: system-ui, sans-serif; max-width: 64rem; margin: 2rem auto; padding: 0 1rem; color: #2d3142; background: #f5f5f5; line-height: 1.5; }
@@ -121,6 +127,43 @@ def read_intro(root):
     return ""
 
 
+def head_tags(description):
+    """Canonical, social card and JSON-LD lines for the front page."""
+    esc = html.escape
+    desc = esc(description, quote=True)
+    data = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Agent Skills",
+        "description": description,
+        "url": SITE_URL,
+        "license": f"{REPO_URL}/blob/main/LICENSE",
+        "author": {
+            "@type": "Person",
+            "@id": "https://evemcgivern.github.io/#person",
+            "name": "Eve McGivern",
+            "url": "https://evemcgivern.github.io/",
+        },
+    }
+    # < > & as unicode escapes, so README text cannot close the script tag.
+    block = json.dumps(data, indent=2).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    meta = [("property", "og:type", "website"), ("property", "og:site_name", "Agent Skills"),
+            ("property", "og:url", SITE_URL), ("property", "og:title", TITLE),
+            ("property", "og:description", description), ("property", "og:image", IMAGE_URL),
+            ("property", "og:image:width", "1200"), ("property", "og:image:height", "630"),
+            ("property", "og:image:alt", IMAGE_ALT), ("name", "twitter:card", "summary_large_image"),
+            ("name", "twitter:title", TITLE), ("name", "twitter:description", description),
+            ("name", "twitter:image", IMAGE_URL), ("name", "twitter:image:alt", IMAGE_ALT)]
+    return [
+        f'  <meta name="description" content="{desc}">',
+        f'  <link rel="canonical" href="{SITE_URL}">',
+        *(f'  <meta {kind}="{key}" content="{esc(value, quote=True)}">' for kind, key, value in meta),
+        '  <script type="application/ld+json">',
+        block,
+        "  </script>",
+    ]
+
+
 def render(plugins, intro):
     esc = html.escape
     count = sum(len(s) for s in plugins.values())
@@ -130,8 +173,8 @@ def render(plugins, intro):
         "<head>",
         '  <meta charset="UTF-8">',
         '  <meta name="viewport" content="width=device-width, initial-scale=1.0">',
-        "  <title>Agent Skills</title>",
-        f'  <meta name="description" content="{esc(shorten(intro, 300), quote=True)}">',
+        f"  <title>{TITLE}</title>",
+        *head_tags(shorten(intro, 300)),
         "  <style>",
         STYLE,
         "  </style>",
