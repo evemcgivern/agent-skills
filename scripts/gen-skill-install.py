@@ -46,6 +46,11 @@ KIT_SKILLS = KIT_ALL.split()
 # section), "sections" (extra <details> blocks after the platforms) and
 # "footer" (always-visible lines after every <details> block).
 EXTRAS = {
+    "brain-fog-horn": {
+        "codex": [
+            "The names are `$brain-fog-horn`, `$bfh` and `$fog`. The two short ones are small skills inside this folder, in `codex-aliases/`, so there is nothing more to copy. Not tried in Codex yet.",
+        ],
+    },
     "efficient-frontier-routing": {
         "footer": [
             "Routing needs a host that lets you pick the model for each subagent. Claude Code, Codex, Gemini CLI, Antigravity CLI, Cursor and OpenCode document this. The Claude app and ChatGPT have no documented subagents, and GitHub Copilot, Windsurf and Cline are not verified; there the skill reports that it cannot route instead of routing.",
@@ -151,6 +156,11 @@ def cell(entry, where):
     return c["level"], (c.get("note") or "").strip()
 
 
+# For a skill with "cli_only" in compatibility.json.
+CLI_LABELS = {"codex": "Codex CLI",
+              "other": "Other agents, command line only: Gemini CLI, Antigravity CLI, OpenCode, Cline"}
+
+
 def summary_for(key, label, level, recommended=False):
     if level == "no":
         return f"<b>{SHORT_NAME[key]}: not supported</b>"
@@ -162,16 +172,27 @@ def summary_for(key, label, level, recommended=False):
     return text
 
 
-def platform_body(key, skill, plugin, siblings, level, note, extra):
+def platform_body(key, skill, plugin, siblings, level, note, extra, cli_only=False):
     """Markdown lines inside one platform's <details> block."""
     if level == "no":
-        return [note, "", "Use Claude Code or Codex on your computer instead.", ""]
+        instead = "the terminal CLI" if cli_only and key == "desktop" else "Claude Code or Codex on your computer"
+        return [note, "", f"Use {instead} instead.", ""]
 
     lines = []
-    if key == "cli":
+    if cli_only and key == "other":
+        lines += [
+            "Copy this whole folder to the place your command-line agent reads. Editor extensions and desktop apps are not supported.",
+            "",
+            f"- Gemini CLI, Antigravity CLI, OpenCode: `~/.agents/skills/{skill}/` for personal use, or `<repo>/.agents/skills/{skill}/` for one repository.",
+            f"- Cline CLI: `<repo>/.cline/skills/{skill}/` or `~/.cline/skills/{skill}/`.",
+            "",
+        ]
+    elif key == "cli":
         if siblings:
             others = ", ".join(f"`{s}`" for s in siblings)
             also = f"This installs the whole `{plugin}` plugin, so you also get its other skills: {others}."
+        elif (ROOT / "plugins" / plugin / "hooks").is_dir():
+            also = f"The `{plugin}` plugin holds this skill and its hooks and commands."
         else:
             also = f"The `{plugin}` plugin holds only this skill."
         lines += [
@@ -261,9 +282,14 @@ def render(skill, plugin, siblings, entry):
     ]
     for i, (key, label, where) in enumerate(PLATFORMS):
         level, note = cell(entry, where)
+        cli_only = entry.get("cli_only", False)
+        if cli_only:
+            label = CLI_LABELS.get(key, label)
+            if key == "desktop":
+                level, note = "no", "Version 1 is for the command line (CLI) only."
         out += details(
             summary_for(key, label, level, recommended=(i == 0)),
-            platform_body(key, skill, plugin, siblings, level, note, extra),
+            platform_body(key, skill, plugin, siblings, level, note, extra, cli_only),
         ) + [""]
     for summary, body in extra.get("sections", []):
         out += details(f"<b>{summary}</b>", [*body, ""]) + [""]
@@ -287,12 +313,20 @@ def updated_readme(text, block):
     return text[: m.start()] + m.group(1) + "\n" + block + tail + text[m.end():]
 
 
+def is_shortcut(d):
+    """A short name that only hands over to another skill: typed by the user, no VERSION."""
+    text = d / "SKILL.md"
+    return (not (d / "VERSION").is_file() and text.is_file()
+            and "\ndisable-model-invocation: true\n" in text.read_text(encoding="utf-8"))
+
+
 def skills():
     """(skill, plugin, siblings, readme path) for every skill folder."""
     out = []
-    for d in sorted(p for p in ROOT.glob("plugins/*/skills/*") if p.is_dir()):
+    for d in sorted(p for p in ROOT.glob("plugins/*/skills/*") if p.is_dir() and not is_shortcut(p)):
         plugin = d.parent.parent.name
-        siblings = sorted(p.name for p in d.parent.iterdir() if p.is_dir() and p.name != d.name)
+        siblings = sorted(p.name for p in d.parent.iterdir()
+                          if p.is_dir() and p.name != d.name and not is_shortcut(p))
         out.append((d.name, plugin, siblings, d / "README.md"))
     return out
 

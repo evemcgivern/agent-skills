@@ -1,0 +1,837 @@
+# brain-fog-horn
+
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](../../../../LICENSE) [![Version](https://img.shields.io/badge/version-0.1.0-informational.svg)](CHANGELOG.md)
+
+[![Claude: Code full, app no](https://img.shields.io/badge/Claude-Code%20%E2%9C%94%20%C2%B7%20app%20%E2%9C%96-brightgreen)](../../../../README.md#compatibility) [![Codex / ChatGPT: Codex partial, ChatGPT no](https://img.shields.io/badge/Codex%20%2F%20ChatGPT-Codex%20%E2%97%90%20%C2%B7%20ChatGPT%20%E2%9C%96-yellow)](../../../../README.md#compatibility) [![Other agents: partial](https://img.shields.io/badge/Other%20agents-%E2%97%90-yellow)](../../../../README.md#compatibility)
+
+brain-fog-horn is a memory aid for people who lose their place while AI sessions run. It saves ideas, shows what waits on you, and never stops you. It works in Claude Code and, in part, in Codex.
+
+Save an idea the moment you have it. See what waits on you across your Claude Code and Codex sessions. The tool only notes, shows and tidies its own list. You are always in control.
+
+**What it does**
+
+- **Catches ideas:** type `idea: ...`
+- **Finds your place:** "where was I?"
+- **Picks your top 3:** "show my top 3"
+- **Helps you choose:** "decide on #12, #15" and "show me the plan"
+- **Nudges a pause:** "check in every 45 minutes", then "take a break"
+- **Keeps its own answers short:** topic first, 5 bullets at most
+- **Shows each step as you go, if you ask:** "show the plan as you go"
+
+Version 1 is for the command line (CLI) only.
+
+> **None of this is medical advice.** That covers the tool, its messages and this README. It is not clinically tested. It does not diagnose or treat anything. Take symptoms or sleep changes to a clinician.
+
+**Start here:** [install it](#install), then type `idea: try brain-fog-horn`. With the Claude Code plugin, a [hook saves it](#idea-messages). If another phrase does not start the skill, use [setup A or B](#optional-have-it-in-every-session).
+
+**How it works:** see the [Claude Code architecture diagram](docs/architecture.svg) and the [Codex architecture diagram](docs/architecture-codex.svg). The Codex path is not tried live.
+
+**Jump to:** [Install](#quick-install) · [What it touches](#what-it-reads-writes-changes-and-deletes) · [What you can say](#what-you-can-say) · [Examples](#what-it-looks-like-example-output) · [FAQ](#faq) · [Known limits](#known-limits)
+
+## Quick install
+
+Pick your tool.
+
+<details>
+<summary>Claude Code CLI (terminal, not the desktop app)</summary>
+
+For the Claude Code CLI in a terminal. The desktop app is not supported.
+
+**Before you start:** you need Claude Code and Python 3. To check, run `claude --version` and `python3 --version` in a terminal.
+
+1. Add the marketplace: `claude plugin marketplace add evemcgivern/agent-skills`
+2. Install the plugin: `claude plugin install brain-fog-horn@evemcgivern-skills`
+3. Start a new session: `claude`
+4. Check that it works. Type `idea: try brain-fog-horn`. You should see `IDEA SAVED`.
+5. Tidy up the test. Say `drop idea` and pick that line.
+
+Already inside a session? Type `/plugin marketplace add evemcgivern/agent-skills`, then `/plugin install brain-fog-horn@evemcgivern-skills`. Then start a new session.
+
+**Update:** run `claude plugin marketplace update evemcgivern-skills`, then `claude plugin update brain-fog-horn@evemcgivern-skills`. Start a new session.
+
+**Remove:** run `claude plugin uninstall brain-fog-horn@evemcgivern-skills`. Your notes stay in the `brain-fog-horn` folder in your home folder. Delete that folder to remove them too.
+
+</details>
+
+<details>
+<summary>Codex CLI (terminal)</summary>
+
+Not tried in Codex yet. There is no marketplace install for Codex here, so you copy the skill from the repo.
+
+**Before you start:** you need Codex, Git and Python 3.
+
+```bash
+git clone https://github.com/evemcgivern/agent-skills.git && cd agent-skills
+scripts/install.sh --target codex brain-fog-horn
+```
+
+Start a new session. Type `$bfh` or `$fog` and then your words, for example `$fog give me a tip`. The full name is `$brain-fog-horn`.
+
+**Remove:** delete the folder `.agents/skills/brain-fog-horn` in your home folder. The `$bfh` and `$fog` files are inside it. Your notes stay in the `brain-fog-horn` folder in your home folder. Delete that folder to remove them too. If you added optional setup, undo it too.
+
+For another agent, see [Install](#install).
+
+</details>
+
+## What it reads, writes, changes and deletes
+
+**Reads**
+
+- Claude Code and Codex session logs: topic, folder and last question. A Codex topic is your first message, cut short.
+- For `summarize`, the last few messages of one session you name.
+- With the plugin, every message, to spot its phrases.
+- Its own files, and `.git` files to name your project.
+
+**Writes**
+
+- In `~/brain-fog-horn` (or `BRAIN_FOG_HORN_DIR`): `ideas.md`, `board.md`, `settings.json`, `focus.json`, `numbers.json`, `hidden.json`, `not_today.json`, lock and temporary files.
+- Your ideas, next steps and waiting items.
+- Cache files beside the scripts.
+
+**Shows and tells**
+
+- Hooks show boxes and short lines.
+- They send the agent notes, sometimes with topic names.
+- Whatever the agent sees goes to your model provider.
+
+**Changes**
+
+- Closes items when you say so, or when you answer the agent's request.
+- Updates your settings and its own notes.
+- A linked `ideas.md` or `board.md` changes where it really lives.
+- A cut-off `focus.json` (it starts with `{` but is not valid JSON) is renamed to `focus.json.damaged` and a new one is started (not in `~/.claude` or `~/.codex`).
+- "Decide on": the agent looks items up, read-only. Pick "Do" and the agent, not the tool, changes your files or project, with the usual permission prompts. "Save" writes one idea line.
+
+**Deletes**
+
+- Its unedited "needs your OK" lines, once they clear.
+- Its lock and temporary files, and old `.json` entries.
+
+**Never**
+
+- The scripts send nothing over the network.
+- It never approves or denies a permission prompt. Its own script is [pre-approved](#no-permission-prompt-for-the-plugins-own-script).
+- It never writes Claude Code or Codex settings. Give `BRAIN_FOG_HORN_DIR` its own folder.
+
+**To remove everything:** uninstall the plugin, delete the `brain-fog-horn` folder, and undo any optional setup.
+
+More: [Your files](#your-files) and [Permission prompts](#permission-prompts).
+
+## What you can say
+
+There is no command to learn. Type these phrases in your own words, in Claude Code or Codex. The tool only notes, shows and tidies its own list. It runs nothing for you and never stops you.
+
+With the Claude Code plugin you can also put `/bfh` or `/fog` in front of any phrase, for example `/fog give me a tip`. It means the same as the phrase alone. The long names `/brain-fog-horn:bfh` and `/brain-fog-horn:fog` work too. They are two small shortcut skills in the plugin that hand over to this one, and Claude does not start them on its own. Tried with `claude -p` on Claude Code 2.1.337: `/fog`, `/bfh` and `/brain-fog-horn:fog` each ran, with one tip box. The interactive window is not tried with these skills. In Codex, `$bfh` and `$fog` stand for `$brain-fog-horn` (not tried in Codex).
+
+> **`/brain-fog-horn:bfh summarize` reads the text of a session.** This is the one place the tool passes on several messages of a session. Everywhere else it keeps only a topic and the last question a session asked. For a Codex session, the topic is your first message, cut to 60 characters. Summarize reads the last 8 messages of the one session you name, cut to 700 characters each and 4,000 in all. That text can hold private notes, client details or keys. It goes to Claude in your current session, so it goes to your model provider. Nothing is saved. Do not summarize a session that holds anything you would not show Claude again.
+
+Some words work only as the **whole message**, and only right after a box. This is marked "after a box" in the table.
+
+| **Area** | **Command** | **What it does** | **Technique** |
+|---|---|---|---|
+| Save ideas | `idea: TEXT` | Saves the idea at once. You see `IDEA SAVED`. The same open idea is not saved twice. The plugin saves it even before the agent answers | Writing things down. Evidence: a review of memory aids, not ADHD-specific |
+| Save ideas | "save that idea" | Saves the idea you just talked about | Writing things down. Evidence: a review of memory aids, not ADHD-specific |
+| Save ideas | `next: TEXT` | Saves one line as the next step for this project, for example `next: open the intake form`. It is saved at once, like an idea, and you see `NEXT STEP SAVED`. Your top 3 (one line per row) and the box that pulls you back to a project show the newest next step. Saying "done for today", "signing off", "bye" or "goodnight" as a whole message shows a small reminder box, and so do the check-in boxes. With check-ins off, it never reminds you by itself | Writing the next step before you stop. Evidence: one paper with four studies (Leroy and Glomb 2018), only the summary was read here |
+| See ideas | "show my ideas" | Shows your open ideas. The newest 5 show first | (controls) Writing things down |
+| See ideas | "show every idea" | Shows the whole list | (controls) Writing things down |
+| Board | "where was I?", "what was I doing?", "I'm lost", "what next?", "refresher", "catch me up" or "sort me out" | Shows the board, then asks one question: where to pick up | Planning your return after a switch. Evidence: one paper with four studies, only the summary was read here, weak fit |
+| Board | "where did I get to?", "I've lost the plot", "I'm all over the place", "bring me up to speed", "fill me in" and similar | Same as "where was I?", in British phrasings. Also works: "where am I up to?", "I've lost my thread", "I'm all over the shop", "I'm in a muddle", "give me the gist" | Planning your return after a switch. Evidence: one paper with four studies, only the summary was read here, weak fit |
+| Board | "what's waiting on me?" or "show the board" | Shows the board: what needs you now. With the plugin, it then asks where to pick up | Seeing what is open. Awareness only |
+| Board | "show the whole board" | Shows every group, also finished sessions. Questions that waited 3 days or more stay a count line | (controls) Seeing what is open |
+| Board | "show the older questions" | Shows questions that have waited 3 to 14 days | (controls) Seeing what is open |
+| Board | "/brain-fog-horn:bfh summarize 1" or "/brain-fog-horn:bfh summarize sign-up form" | Reads the last messages of that session and gives a short plain summary: what it is, where it stopped, your next step. If your words fit more than one session, it lists each with its start time (such as "9 days ago, 2:15 pm") and short title, and you pick one. The summary opens with that session's title. `fog` works in place of `bfh` | No research behind it |
+| Top 3 | "show my top 3" | Shows your top 3 for today, or a suggestion if you have none. With the plugin, the hook draws the box, so no permission prompt appears | A short list with the top 2 or 3 marked. Evidence: expert opinion |
+| Top 3 | "yes" (after a box) | Keeps the 3 that the box suggested | (controls) A short list with the top 2 or 3 marked |
+| Top 3 | "2,1,3" (after a box) | Keeps the same 3 in your order | (controls) A short list with the top 2 or 3 marked |
+| Top 3 | "ignore" (after a box) | No top 3 today. After "change", it keeps the saved list | (controls) A short list with the top 2 or 3 marked |
+| Top 3 | "change" (after a box) | Shows new suggestions. Your saved list stays until you answer. After a "show my top 3" box, the agent does this, not the hook | (controls) A short list with the top 2 or 3 marked |
+| Top 3 | "change my top 3" | Does the same as "change", at any time. With the plugin, the hook draws the box | (controls) A short list with the top 2 or 3 marked |
+| Top 3 | "go back" (after a box that says "Your #1 is:") | Shows how to reopen that item's session | (controls) A short list with the top 2 or 3 marked |
+| Top 3 | "stop showing my top 3" | Turns the top 3 off | (controls) A short list with the top 2 or 3 marked |
+| Top 3 | "turn on my top 3" | Turns it on again | (controls) A short list with the top 2 or 3 marked |
+| Check-ins | "check in every 45 minutes" | Turns check-ins on. Use 5 to 600 minutes | Noticing your energy through the day. Evidence: weak |
+| Check-ins | "stop check-ins" | Turns check-ins off | (controls) Noticing your energy through the day |
+| Check-ins | "low" (after a box) | Shows a still picture of a clock, then "A short break may help", and one small thing that is waiting. The clock is only decoration: the tool runs no timer | Noticing your energy through the day. Evidence: weak |
+| Check-ins | "medium" (after a box) | Shows "Look away from the screen for 15 to 30 seconds. Then carry on." It does not suggest a break | No research behind it |
+| Check-ins | "high" (after a box) | Shows a small sun, then your longest-waiting item and "Or pick your own." With nothing waiting, only "Good energy." The sun is only decoration | No research behind it |
+| Check-ins | "break" or "take a break" (after a box) | Shows the BREAK TIME box. It also works once, as your very next message after you answered "low", "medium" or "high" | Short breaks. Evidence: mixed, tiredness eases a little |
+| Check-ins | "no", "skip", "ignore" or "ignore it" (after a box) | Closes the check-in box. Nothing else happens | (controls) Noticing your energy through the day |
+| Close things | "done 2" | Closes item 2, the number the board showed | Checking items off. Evidence: expert opinion |
+| Close things | "not today 2" | Hides item 2 until tomorrow. Nothing is deleted | No research behind it |
+| Close things | "that one's done" | Closes the item you just talked about | Checking items off. Evidence: expert opinion |
+| Close things | "drop idea" | Drops an idea you no longer want | Discarding. No source listed |
+| Close things | "waiting on NAME for THING" | Adds a line under "Waiting on someone else" | Writing things down. Evidence: a review of memory aids, not ADHD-specific |
+| Sessions | "list my sessions" | Shows recent sessions and what they need | (controls) Seeing what is open |
+| Sessions | "list the last two weeks of sessions" | Shows sessions of the last 14 days | (controls) Seeing what is open |
+| Sessions | "list every session" | Shows the whole of a list that stopped at 5 | (controls) Seeing what is open |
+| Decide | "decide on #12, #15 and #20" | Looks each one up, reads only. Then asks one question per item, 4 at most at a time. Each opens with a plain sentence on what it is and what happens if it waits. You get 3 options, the best one first, and "Other". Then, if a pick means work now, it asks: do those, save the list for later, or nothing. No work starts until you pick. | Plain words in place of numbers, so you do not have to remember what is behind each one. No research behind it |
+| Plan | "show me the plan" | The agent replies "Order from here:" and at most 5 numbered steps for the work under way. A finished step stays in the list with ✅. The current one says "Now:", and one that needs you says "Your turn:". No step has both. No file is written and no command runs. With nothing under way, it asks what you want to plan | No research behind it |
+| Plan | "show the plan as you go", then "stop showing the plan" | Off until you ask. Each time the agent finishes a step, its reply ends with the same list as "show me the plan". It is an instruction to the agent, so it can be missed. It lasts only for the session. A very long session may lose it: say the phrase again. No list is added after a box. Not tried in Codex | No research behind it |
+| Tips | "give me a tip" | Shows the next tip in a TIP box, with its source and how strong the evidence is | Each tip shows its own source and evidence |
+| Tips | "show all tips" | Shows the short list of the 6 tips | Each tip shows its own source and evidence |
+
+The project name of a saved idea is the name of the folder you work in. In a git repository, it is the name of the repository's top folder. In a worktree, it is the main repository's name. The home folder is called "Home", not the name of your account. Files that were saved under the account name are shown as "Home" and are not rewritten. To use another name, ask the agent to save the idea with the script's `--project NAME` option.
+
+A check-in answer counts only on your next message, in the same session, within 10 minutes. Nothing you answer is stored.
+
+Tips are off until you ask. Nothing shows at the start of a session, in a check-in or in any box on its own. Each tip shows its source and how strong the evidence is. None is medical advice. The tool names no brand and shows the link as plain text: it opens nothing and runs nothing for you. The only thing it stores is a small whole number: which tip was shown last. To see one tip, say "give me a tip" (or `fog.py tip 3` for tip 3).
+
+## What it looks like (example output)
+
+The names and work in these pictures are made up.
+
+The top 3 box. Real output on made-up projects.
+
+![The top 3 box.](docs/screens/top3.svg)
+
+The board. Real output on made-up projects.
+
+![The board: what needs you, and a count of the rest.](docs/screens/board.svg)
+
+Saving an idea. Real output on a made-up project.
+
+![An idea is typed and the tool confirms it is saved.](docs/screens/idea-saved.svg)
+
+The check-in box. Real output.
+
+![The check-in box with a small cat, asking about your energy.](docs/screens/check-in.svg)
+
+The break box, after you say "take a break". Real output.
+
+![The break box with a sleeping cat. It says you can still type.](docs/screens/break.svg)
+
+Example: one "decide on" question. Your app draws it, so this is not recorded output.
+
+![One question about issue 12 with three options and Other.](docs/screens/decide-on.svg)
+
+Example: a "show me the plan" reply. The agent writes it, so this is not recorded output.
+
+![A five-step plan with two steps ticked, a Now step and a Your turn step.](docs/screens/show-me-the-plan.svg)
+
+## FAQ
+
+### Who is this for?
+
+Anyone looking for ways to stay on track and keep their attention tuned to what matters, in an age of too many tabs, too many sessions and too many ideas. You might be in the right place if you:
+
+- get a new idea halfway through something else and do not want to lose it
+- come back to your screen and ask "wait, what was I doing?"
+- run several AI coding sessions and forget which one is waiting for you
+- are waiting on someone else and need to remember what for
+- feel scattered after a bad night's sleep, a long day or constant interruptions
+
+You need Claude Code, or Codex for part of it.
+
+### Why was this built, and what's in it?
+
+Based mostly on real life, with some research. I went looking for better ways to focus with 1,000 tabs open in my brain. That is part of why I built this. I also wanted to look for ways to improve focus and improve my productivity. While the AI works, I get bored, get an idea, switch terminals and lose my place. brain-fog-horn holds on to it for me.
+
+What's in it today:
+
+- **Idea saving.** Type `idea: ...`. You see `IDEA SAVED`, and the same open idea is not saved twice.
+- **A board.** What needs you, what waits on someone else and what is finished, across Claude Code and Codex sessions.
+- **"Where was I?"** It shows the board, then asks where to pick up.
+- **One project at a time.** Name a project to see only its items.
+- **Waiting on someone else.** Say "waiting on NAME for THING".
+- **Permission prompt notes.** A waiting prompt shows on the board with how long it has waited. It never approves or denies anything.
+- **Top 3.** At the start of a session you see your top 3, in a double-line box. Each row shows the project and a few words. Say "yes" to take the 3 that have waited longest, or "change" to pick again later. If you saved a top 3 today, a box on a session's first message tells you if your #1 is in another session. Under each row you see that project's newest next step, if you saved one.
+- **Check-ins.** Off until you set minutes. Then a CHECK-IN box with a small cat asks about your energy, or offers a break. A break starts only when you say so, and there is no timer. You can ignore it.
+- **Next steps.** Type `next: ...` before you stop. It saves one line for the project. Your top 3 and the box that pulls you back show it, so you know where to start. Say "done for today" or "bye" and a small box reminds you. If a next step for this project was already saved today, the box says it is saved and quotes it, and does not ask for another. The check-in boxes remind you too. With check-ins off, it never nags by itself.
+- **Summaries.** `/brain-fog-horn:bfh summarize 1` reads the last few messages of one session and gives a short, plain summary. It is the only part that passes on session messages. See the note at the top.
+- **Tips.** Off until you ask. Say "give me a tip" or "show all tips". Each tip shows its source and how strong the evidence is. `SOURCES.md` has the full sources.
+- **A short command.** `/bfh` or `/fog` in front of any phrase works the same as the phrase alone, with the Claude Code plugin.
+- **Decide on a list.** Say "decide on #12, #15". Each item comes back as a plain sentence with 3 options and "Other".
+- **Show me the plan.** Say "show me the plan" to see the order of the work under way, with finished steps ticked.
+- **Step updates.** Off until you ask. Say "show the plan as you go" to get that list each time a step is finished, and "stop showing the plan" to turn it off. It is an instruction to the agent, so it can be missed, and it lasts only for the session. A very long session may lose it: say the phrase again. Not tried in Codex.
+- **Plain phrases.** "Show my ideas", "that one's done" and others. No command to memorise.
+- **Plain files.** Your ideas and board are files in a folder on your computer.
+
+It never stops or limits you. It has no games yet.
+
+### What science and research is this based on?
+
+This tool grew out of my own experiences and draws on research about attention, memory, context switching, mental fatigue, ADHD and menopause. The studies below did not test brain-fog-horn itself.
+
+- **Brain fog** is not a medical diagnosis. See a doctor if it is frequent, worsening or affecting daily life ([Healthdirect](https://www.healthdirect.gov.au/symptoms/brain-fog)).
+- **Menopause:** many women notice forgetfulness or trouble concentrating. The Menopause Society says the changes are usually mild ([perimenopause](https://menopause.org/patient-education/menopause-topics/perimenopause)). Ongoing difficulty concentrating can have other causes, such as depression, so raise it with a clinician ([mental health](https://menopause.org/patient-education/menopause-topics/mental-health)).
+- **Mental fatigue:** breaks of up to 10 minutes can leave people a little less tired and more energetic. They have not been shown to reliably improve performance ([Albulescu 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/)). brain-fog-horn's check-in box can offer a break, if you turn check-ins on.
+- **Context switching:** getting back can take a while. One study looked at programmers' work sessions. In about 30% of sessions with an edit, the first came after 30 minutes; the authors think debugging may explain it ([Parnin and Rugaber](https://sites.cc.gatech.edu/reverse/repository/resumptionstrategies.pdf)). Office workers who resumed interrupted work the same day did so about 25 minutes later on average ([Mark 2005](https://ics.uci.edu/~gmark/CHI2005.pdf)).
+- **Coming back:** briefly planning how you will return helped people focus on the interrupting task, when they expected to be rushed on return ([Leroy and Glomb 2018](https://doi.org/10.1287/orsc.2017.1184), only the summary was read).
+- **External reminders:** a review found them highly effective for remembering what you meant to do. This is about memory in general, not ADHD ([Gilbert 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9971128/), only the summary and opening were read).
+- **ADHD:** a 12-week group course in time management and planning did better than supportive therapy for 88 adults ([Solanto 2010](https://pubmed.ncbi.nlm.nih.gov/20231319/)). That was therapy, not software.
+- **Sleep:** staying awake for up to 48 hours impairs attention and memory ([Lim and Dinges 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3290659)).
+- **Short videos:** greater use goes with poorer attention (only the summary was read). This does not show cause ([Nguyen 2025](https://doi.org/10.1037/bul0000498)).
+- **Multitasking:** in a driving simulator with a memory and math task, 200 students as a group did worse when doing both. Only 5 (2.5%) were strong at both and held up on at least 3 of 4 measures ([Watson and Strayer 2010](https://pubmed.ncbi.nlm.nih.gov/20702865/)). Heavy media multitaskers report a few more attention problems; tests show little or no difference. The cause is unknown ([Parry and le Roux 2021](https://cyberpsychology.eu/article/view/13303)).
+- **Productivity:** in a student lab study, medium task switching filled in more answers, right or wrong, than a lot of switching, and accuracy fell as switching rose ([Adler and Benbunan-Fich 2012](https://interruptions.net/literature/Adler-IntJHumComputStud12.pdf)). At one recruiting firm, more projects at once meant more output up to a point, then less ([Aral and co-authors](https://ide.mit.edu/wp-content/uploads/2016/04/2011.09_Aral_Brynjolfsson_Van-Alstyne_Information-Technology-and-Information-Worker-Productivity_277.pdf)).
+
+**What the tool attempts to do with this information:**
+
+| **Research** | **What the tool does** | **How well it fits** |
+|---|---|---|
+| External reminders help memory | Saves your ideas | Closest match, untested here |
+| Getting back after switching takes time | Shows a board and answers "where was I?" | Same problem, relief untested |
+| Planning your return helps | Asks where to pick up when you come back | Weak: the paper had people plan before leaving |
+| Multitasking and juggling have costs | Shows what is open and waiting | Awareness only, it limits nothing |
+| A time management course helped adults with ADHD | Keeps a list | Not supported: that was therapy |
+| Short breaks can ease tiredness a little | An energy check you can turn on, which also offers a break | Untested here |
+
+## Just say it
+
+You do not need a command.
+
+| Say | What happens |
+|---|---|
+| `idea: dark mode for the map` or "save that idea" | The idea is saved |
+| "show my ideas" | Your open ideas |
+| "where was I?" or "what was I doing?" | The board, and one question: "Where do you want to pick up?" |
+| "what's waiting on me?" or "show the board" | The board: what needs you, and a count for the rest. With the plugin, also that one question |
+| "show the whole board" | Every group, also the finished sessions. Questions that waited 3 days or more stay a count line |
+| "done 2" | Closes item 2, the one the board showed with that number |
+| "not today 2" | Hides item 2 until tomorrow. Nothing is deleted |
+| "show every idea" or "list every session" | The whole of a list that stopped at 5 |
+| "show the older questions" | Questions that have waited 3 to 14 days |
+| "waiting on Sam for the PR 12 review" | A line under "Waiting on someone else" |
+| "that one's done" or "drop idea" | The item is closed |
+| Pick one item, or "how do I get back to it?" | [The way back](#the-way-back) to its session |
+| "show my top 3", "stop showing my top 3" or "turn on my top 3" | [Your top 3](#top-3-and-pulling-back), or turns it off or on |
+| "check in every 45 minutes" or "stop check-ins" | [Turns the check-in box](#check-ins) on, or off |
+| "list my sessions" | Recent sessions and what they need |
+| "list the last two weeks of sessions" | Sessions of the last 14 days |
+
+The board is drawn in boxes, at most 52 columns wide. NEEDS YOU has its own double-line frame, and its items start with `>`. The other sections share one thin box, and their items start with `-`.
+
+```
+╔═ NEEDS YOU ══════════════════════════════════════╗
+║ > START HERE: 1. map-app: needs your OK          ║
+║   (waiting 12 min)                               ║
+║ > 2. Seed orders: repeat last year's order,      ║
+║   or browse new seeds? (yesterday)               ║
+║ > Session lines may be out of date.              ║
+╚══════════════════════════════════════════════════╝
+┌─ ALSO ───────────────────────────────────────────┐
+│ - 1 waiting on someone else (say "show the       │
+│   whole board")                                  │
+│ - 12 more finished (say "show the whole board")  │
+│ - 3 open ideas (say "show my ideas")             │
+└──────────────────────────────────────────────────┘
+```
+
+Sections with nothing in them are left out. Where a line ends with `say "..."`, say those words to see the rest. The suggested item shows once, on the START HERE line, and not again as a numbered row. A row is cut to 2 lines, with `…` at the cut. One line says that session lines may be out of date, so no row of the box repeats it. It is at the bottom of NEEDS YOU, or under ALSO when only finished or hidden sessions are listed. "list my sessions" marks each such session.
+
+**START HERE** names one item and how long it has waited. A permission prompt comes first. After that comes what has waited longest: a question under 3 days old, or a line under "Waiting on you". Older questions count only with "show the older questions". "Where do you want to pick up?" offers the same item first, marked as suggested, then up to two more by the same rule, and "Something else". Each choice names its item the same way as a top 3 row: the project (the folder name of its working folder), then a few keywords from its topic, such as `trail-map - search page progress review: asked you a question (board 2)`. The board number comes last, so a menu that numbers its own options does not show two numbers. Without a project it uses the topic. A project in the home folder is called "Home". That is 4 choices at most. When there is room, "Your ideas" and "Show my top 3" are choices too. Picking "Show my top 3" means the same as saying "show my top 3". If an item waits only because of a request that you typed by hand, with no time, it comes last.
+
+**Numbers.** Every item the board shows has a number, and "done 2" closes item 2. The number stays with the item, also when the board changes, and a closed item's number is not reused for 14 days. A number stands only for exactly what the board showed with it. If the item changed since, for example a session asked something new, the number no longer matches. Nothing is closed, and you are asked to look at the board again. The file `numbers.json` holds only a number, a check value and the time last shown for each item, never your words.
+
+**Not today** hides an item until tomorrow and deletes nothing. A session that has new activity shows again. "show the whole board" lists hidden items under NOT TODAY.
+
+Lists of ideas and sessions show the newest 5 as bullets, then say how many are left.
+
+## The way back
+
+Pick one item after "where was I?" or after you name a project, or ask "how do I get back to it?". You get the command that reopens its session:
+
+```
+Release: pick a date (Claude Code)
+To get back, run this yourself:
+cd /work/atlas && claude --resume 0b6f2c1e-example
+```
+
+For Codex the command ends with `codex resume ID`. The tool never runs it, and the board never lists it.
+
+Some items have no session to reopen: ideas, lines that wait on someone else, lines with no session recorded, and lines whose session log did not change in the last 14 days. It then says so:
+
+```
+Review: the draft
+No session to reopen: this line waits on someone else.
+Folder: not known.
+```
+
+The session id and the folder come from log files, so they are checked first. An id that is not letters, digits, `-` and `_`, or a folder with control or invisible characters, gets no command. The command is for `sh`, `bash` and `zsh` only. On Windows, or if the folder name has a backslash or one of `'` `‘` `’` `‚` `‛`, you get the folder and the resume command on separate lines, and no `cd` command. For Claude Code, if no folder in the log matches where the log is filed (this can happen with emoji or very long paths), you get no command: `start folder not certain`.
+
+## Top 3 and pulling back
+
+With the Claude Code plugin, a hook (`focus_hook.py`) runs when a session starts and on each message. It shows a double-line box that only you see. It never blocks or changes your message.
+
+- **At session start** it shows your top 3. If you have not set one today, it suggests the 3 items that have waited longest. The first line says what to do: say "yes" to keep them, or an order such as `2,1,3`, or "ignore". Only your first message in that session can answer, and only as the whole message. Any other first message leaves the suggestion unanswered, and a new session suggests again. "Ignore" means no top 3 until tomorrow. The box shows only in a new session, not in a resumed, forked, cleared or compacted one. Your message is never held back: the agent gets it as you typed it, with a short note that a box was shown.
+- **One short row for each item,** never wrapped: the number, the project, a few words about it, and how long it has waited, such as `1. map-app - Fix offline map tiles  (8 days)`. The project is the folder name of the session's working folder, the same name the board uses. The words are up to 4 keywords from the item's topic, in the same order, with filler words and the project's own name left out. The hook calls no model and writes no new words: it only picks words that are already there. If no words are left, the row shows only the project. If the row would be too long, the words are cut first, one at a time, then the project. A session started in your home folder is called Home, not your account name. If no project is known, the row shows the topic, and "Untitled" if there is none. A long name is cut on a word and ends in `…`. Stray markdown marks such as `*` are removed. The question text is not shown: say "where was I?" for the full board. If the board number of an item is not its row number, the row shows it, as in `1. (board 2) recipe-box  (4 days)`. "done 2", "not today 2" and "go back" use that board number.
+- **Ideas:** if you have open ideas, one line above the "where was I?" lines says how many, as in `Ideas: 3 open` (`Ideas: 1 idea open` for one). It is a count only: no idea text, no ranking, and it does not change the numbers. A saved next step (`next: ...`) is not counted as an idea, here or on the board. It stays in your ideas file and in `show my ideas`. No open ideas, or an ideas file that cannot be read: no line. The pull-back box has no such line.
+- **To change a saved list,** say "change" as your next message after a saved box, or say "change my top 3" any time. The hook answers "change" only after the saved box at session start. After a "show my top 3" box, the agent runs it. A saved box shows `("change" to update)` under its first line. You then get a fresh suggestion box (the 3 that have waited longest), and your saved list stays as it is until you answer it. "Yes" or an order such as `2,1,3` replaces the saved list. "Ignore" keeps it: "Okay. Your saved top 3 stays." For the hook, "change" counts only as the whole message, only right after that box, in that session, within an hour. Your message is never held back: the agent gets it, with a note that the box is the whole reply.
+- **Your list lasts until the end of the day.** An item you finish, close or put off with "not today" drops out of the list.
+- **On the first message of a session that is not your #1**, if you saved a top 3 today, you see "Your #1 is:", one row for that item, and what to say: "Say "go back" to open it. Or ignore this and carry on." A session that has just shown its top 3 at start gets no pull-back box. Nor does a first message of "show my top 3" or "change my top 3". To go back, say "go back": the agent runs `back` for that board number and shows how to reopen the session. The tool never runs that command.
+- It sees recently active sessions in the logs, not which windows are open. A session that gets new activity counts as a different item, so it leaves the list.
+- Say "stop showing my top 3" to turn it off, and "turn on my top 3" to bring it back. Both are saved in `settings.json`.
+
+The suggestion, the list after you said `2,1,3`, and the pull-back box. Every small box has the same width, 48 columns:
+
+```
+╔═ TOP 3 ══════════════════════════════════════╗
+║ Say "yes" to keep these.                     ║
+║ Or type an order, like 2 1 3.                ║
+║ Or "ignore".                                 ║
+║                                              ║
+║ 1. map-app - Fix offline map tiles  (8 days) ║
+║ 2. recipe-box - Photo upload slow  (4 days)  ║
+║ 3. trail-map - search page  (2 days)         ║
+║                                              ║
+║ Ideas: 3 open                                ║
+║ Or say "where was I?" for the full board.    ║
+╚══════════════════════════════════════════════╝
+```
+
+```
+╔═ TOP 3 ══════════════════════════════════════╗
+║ Your top 3 for today:                        ║
+║ ("change" to update)                         ║
+║                                              ║
+║ 1. (board 2) recipe-box - Photo  (4 days)    ║
+║ 2. (board 1) map-app - Fix offline  (8 days) ║
+║ 3. trail-map - search page  (2 days)         ║
+║                                              ║
+║ Ideas: 3 open                                ║
+║ Or say "where was I?" for the full board.    ║
+╚══════════════════════════════════════════════╝
+```
+
+```
+╔═ TOP 3 ══════════════════════════════════════╗
+║ Your #1 is:                                  ║
+║ 1. (board 2) recipe-box - Photo  (4 days)    ║
+║                                              ║
+║ Say "go back" to open it.                    ║
+║ Or ignore this and carry on.                 ║
+╚══════════════════════════════════════════════╝
+```
+
+The text in a box comes from your board and session logs, with control characters removed. The agent gets fixed words and a board number, never that text.
+
+## Check-ins
+
+One box, one setting. Check-ins are **off** until you set minutes: say "check in every 45 minutes" (5 to 600). Say "stop check-ins" to turn them off. The setting is saved in `settings.json`.
+
+- On the first message after those minutes, the CHECK-IN box asks: low, medium or high energy, or take a break. It shows once per interval, across all sessions, and never holds your message. A small cat sits in the box. Two cats take turns, so the box does not look the same each time. The tool stores only a counter for that.
+- **These are the only words that answer**, and only as the whole message, in any case, with a full stop or similar at the end. They count only on your next message after the box, in the same session, within 10 minutes: `"low"`, `"medium"`, `"high"`, `"break"` and `"take a break"`.
+- **Low** shows a still picture of a clock and says "A short break may help." It also suggests one small thing: a waiting permission prompt first, else the newest question of 60 characters or fewer. The box shows `Board N:` and the question itself, cut to two lines, without the project name. A permission prompt keeps the name. Say "board N" to pick it. **Medium** says to look away from the screen for 15 to 30 seconds, then carry on. **High** shows a small sun and your longest-waiting item. With nothing waiting, it says only "Good energy." **There is no research behind the look-away line or the high reply.** Nobody has shown that they help. The clock and the sun are only decoration. The tool runs no timer and no countdown, and nothing in these boxes claims that breaks improve how you work. **"take a break"** or **"break"** shows the BREAK TIME box. It works once, as your very next message after an energy answer too, for 10 minutes at most. The tool keeps only your session id and the time for that. It does not start a timer: the cat only keeps your seat.
+- `"no"`, `"skip"`, `"ignore"` and `"ignore it"` close the box quietly. Nothing is shown, and the agent is told nothing.
+- **Your message is never held back.** The agent gets it exactly as you typed it. When a box answers it, the agent also gets a fixed note: the box handled the message, and if the message answers the agent's own question, treat it as that answer. Otherwise the agent adds nothing: the box is the whole reply, and the agent does not ask what you meant. So a "high" that was meant for the agent still reaches it.
+- Your answer is not stored. The tool keeps only times, session ids for the box and the break offer, and a counter for the cats.
+- The box makes no health claims. This is not medical advice.
+
+The two check-in boxes, and the BREAK TIME box:
+
+```
+╔═ CHECK-IN ═══════════════════════════════════╗
+║  /\_/\                                       ║
+║ ( -.- )  Time for a break?                   ║
+║  > ^ <   How is your energy?                 ║
+║ (_____)  Say low, medium or high.            ║
+║                                              ║
+║  Leaving soon? Say "next: ..." first.        ║
+║  Or ignore this and carry on.                ║
+╚══════════════════════════════════════════════╝
+```
+
+```
+╔═ CHECK-IN ═══════════════════════════════════╗
+║  =^.^=  Energy check.                        ║
+║  Say low, medium or high.                    ║
+║  Or "take a break".                          ║
+║  Leaving soon? Say "next: ...".              ║
+╚══════════════════════════════════════════════╝
+```
+
+```
+╔═ BREAK TIME ═════════════════════════════════╗
+║      /\_/\                                   ║
+║     ( -.- )  zzz                             ║
+║  .-(  >o<  )-.                               ║
+║  (___________)                               ║
+║                                              ║
+║  A short break. This seat stays warm.        ║
+║  You can still type.                         ║
+╚══════════════════════════════════════════════╝
+```
+
+The replies to "low", "medium" and "high":
+
+```
+╔═ CHECK-IN ═══════════════════════════════════╗
+║      .-----.                                 ║
+║    .'  12   '.                               ║
+║   /     |     \                              ║
+║  | 9    +--  3 |                             ║
+║   \           /                              ║
+║    '.   6   .'                               ║
+║      '-----'                                 ║
+║                                              ║
+║ A short break may help. Say "take a break".  ║
+║                                              ║
+║ One small thing is waiting:                  ║
+║ Board 2: Pull recent tracks?                 ║
+╚══════════════════════════════════════════════╝
+```
+
+```
+╔═ CHECK-IN ═══════════════════════════════════╗
+║ Look away from the screen for                ║
+║ 15 to 30 seconds.                            ║
+║ Then carry on.                               ║
+╚══════════════════════════════════════════════╝
+```
+
+```
+╔═ CHECK-IN ═══════════════════════════════════╗
+║     \ | /                                    ║
+║    -- O --                                   ║
+║     / | \                                    ║
+║                                              ║
+║ Good energy. Your longest-waiting item is:   ║
+║ Board 1: map-app: needs your OK              ║
+║                                              ║
+║ Or pick your own.                            ║
+╚══════════════════════════════════════════════╝
+```
+
+**Tried:** the boxes, the answers and the hook's input and output are tested with made-up logs. **Not tried live:** a real Claude Code `SessionStart` hook, Codex, and Windows. How Claude Code shows a `systemMessage` at session start is not confirmed.
+
+## No permission prompt for the plugin's own script
+
+The skill pre-approves one thing: its own script, `fog.py`, started in the exact form the skill uses. It does this with `allowed-tools` in `SKILL.md`. So showing the board or saving an idea does not ask "allow this command?", and that request does not show on the board.
+
+- The approval covers only `python3 -I "<skill folder>/scripts/fog.py" ...`, and the same with `python -I` or `py -3 -I`. Claude Code puts the real skill folder into the rule.
+- It is not an approval for `python3` in general, for another script or for another path.
+- Your words go in single quotes, so the shell runs nothing inside them. A project name the agent types for `board --about` is first cut down to letters, digits, spaces, hyphens and underscores.
+- A command that adds anything else, such as `&&`, `;`, `|` or a second command, still asks, and a redirect to a file is checked on its own. This is from the Claude Code docs and was not tried here.
+- The approval applies only once the skill is loaded. If the agent runs the script without loading the skill, each command asks for permission. The plugin's hook notes and the `bfh` and `fog` commands tell the agent to load the skill first. Whether the agent always does so can only be seen in a live session.
+- The approval lasts only for the turn that uses the skill.
+- PowerShell commands are not pre-approved and still ask.
+- What the script can do: it writes only `ideas.md`, `board.md`, `settings.json`, `focus.json`, `hidden.json`, `numbers.json`, `not_today.json` and short-lived lock and temporary files. These are in its data folder. If `ideas.md` or `board.md` is a link to another file, it writes to that file, and puts that file's lock and temporary files next to it. It reads the session logs. It starts no other program. Your words are only stored as text.
+- Your own settings still apply. A deny or ask rule wins, and in auto mode the classifier can still stop it.
+- On one Mac, the board ran without asking. A hidden-command check is recorded in the repository's `SECURITY.md`. It was a headless run, and was **not tried** in an interactive window.
+
+"What was I working on?" does not start this skill. It is left for work-plan.
+
+An agent decides when to start a skill, so a phrase can be missed. If that happens, run `/brain-fog-horn:brain-fog-horn`. With many other skills installed, use [setup A or B](#optional-have-it-in-every-session).
+
+## Idea messages
+
+With the Claude Code plugin, a hook saves a message that starts with `idea:` (any case, spaces before it allowed). It does not depend on the agent choosing the skill.
+
+- You see `brain-fog-horn: IDEA SAVED: dark mode for the map (map-app).`, or `IDEA ALREADY SAVED`. If saving fails, you see `Not saved` and your words. That is not guaranteed: after a timeout, a crash or with no Python, you may see nothing. If no `IDEA SAVED` line shows, check with "show my ideas".
+- The agent is told that it is saved, to confirm in one line and not to act on it. The note to the agent does not repeat your idea. Your message itself still reaches the agent as usual.
+- The whole message after `idea:` is the idea. Several lines are joined into one line. A long idea is saved whole and shown cut.
+- It never blocks or changes your message. This hook also handles `next:`, `/bfh PHRASE`, `/fog PHRASE` and the [phrases below](#phrases-the-plugin-points-to-the-skill). For other messages it shows nothing and writes no files.
+- Claude Code also runs this hook on messages you did not type. Reports from helpers and other sessions are expected to start with a tag, so they are not saved. A scheduled or `/loop` message that starts with `idea:` is saved, because the hook cannot tell it from a typed one.
+- A message that is one large paste may not be saved by the hook. The agent can still save it with the skill.
+- **Codex: not supported by this hook.** A copied skill folder holds the script but does not turn the hook on. There the agent saves ideas with the skill.
+- Tried live on one Mac: `IDEA SAVED` showed. Windows is not tested.
+
+## Phrases the plugin points to the skill
+
+With the Claude Code plugin, the same hook also handles these, when the **whole message** is one of them:
+
+- a message that is `decide on` and a list of issue numbers, such as `decide on #12, #15` or `Decide on FAKE-1 and FAKE-2`. Ticket letters must be capitals. Only more numbers, commas, "and", "&", end punctuation and one note in brackets may follow the first one. A "2. " in front is allowed. 600 characters at most
+- `where was I`
+- `what was I doing`
+- `I'm lost`
+- `what next`
+- `refresher`
+- `catch me up`
+- `sort me out`
+- `what's waiting on me`
+- `show the board`
+- `where did I get to`, `where am I up to`, `I've lost the plot`, `I've lost my thread`, `I'm all over the place`, `I'm all over the shop`, `I'm in a muddle`, `bring me up to speed`, `give me the gist` and `fill me in`
+- `show my ideas`
+- `show me the plan`
+- `show the plan as you go` and `stop showing the plan` (the agent follows these from the skill's instructions, so a step update can be missed; it lasts only for the session)
+- `that one's done`
+- `done 2` and `not today 2` (any number up to 999)
+- `how do I get back to it`
+- `waiting on NAME for THING` (one line, 100 characters at most)
+- `show my top 3`, `change my top 3`, `stop showing my top 3` and `turn on my top 3`
+- `give me a tip` and `show all tips`
+- `done for today`, `I'm done for today`, `stopping for today`, `I'm stopping now`, `signing off`, `logging off`, `that's all for today`, `bye`, `goodnight` and `good night` (these show the reminder box)
+- `stop check-ins` and `check in every 45 minutes` (any number up to 999; the script accepts 5 to 600)
+
+Case, spaces around the message, punctuation at the end and a curly apostrophe do not matter. The hook saves and changes no idea or board line.
+
+For the board phrases (`where was I` to `fill me in` above), the hook also shows you the board in a box. To do this it reads your files and the session logs, and it writes only `numbers.json`, so that "done 2" finds what you saw. It tells the agent that the board is on screen, so the agent does not repeat it and asks you one question about where to pick up. The note to the agent holds the choices for that question, and the topics, marked as data. A choice has the project or topic words, a fixed phrase such as "needs your OK" and the board number at the end. It never holds a session's question or a board line's text. For a Codex session, the topic is your first message, cut to 60 characters. If the board takes more than 5 seconds, fails, or is too long, the hook shows nothing and only points the agent to the skill.
+
+For `show my top 3` and `change my top 3`, the hook draws the top 3 box too, and tells the agent to run nothing. It runs the same code as `fog.py top3` and `fog.py top3 --change`, so it writes the same things: `numbers.json` and the suggestion in `focus.json` that a later "yes" keeps. It never writes `settings.json`. The phrases that change a setting (`stop showing my top 3`, `turn on my top 3`, `check in every 45 minutes`, `stop check-ins`) are not drawn by the hook. The hook tells the agent to load the skill with the Skill tool first, and then run the command. The hook answers a bare "change" only right after the saved box at session start. After a box from `show my top 3`, the agent is told to run `top3 --change`.
+
+For `give me a tip` and `show all tips`, the hook draws the tip box. It writes at most which tip was shown last, in `focus.json`.
+
+For these phrases it tells the agent to load and use `brain-fog-horn:brain-fog-horn`, not work-plan or another skill. When the hook draws a box, its note says the box is on screen. The reminder box needs no skill. `that one's done`, `done 2`, `not today 2`, `how do I get back to it` and `waiting on NAME for THING` also occur in coding talk. For these five, it tells the agent to use the skill only if you are clearly talking about your ideas or board, and else to carry on. `waiting on ... for` followed by a duration or a bare number (`for 5 minutes`, `for 30`) is left alone. The agent still makes the final choice. Extra words, or `what was I working on`, are left alone. Another short line shaped like `waiting on ... for ...` also gets the softer note. **Not tested** in a live session. Codex: not supported by this hook.
+
+When the agent runs the board command itself, for example after you name a project to pick up, another hook (`board_hook.py`) shows you that box too. It acts only after a `Bash` call that is exactly this skill's own `fog.py` started as `python3 -I`, `python -I` or `py -3 -I`, with `board` and only `--all`, `--older`, `--ideas` or `--about`. It ignores `--json`, every other command, and any command with `;`, `&`, `|`, `$`, a backtick, a redirect, parentheses, a backslash or a new line. It runs nothing from the command: it shows the command's own output, cut of control characters. It tells the agent only, with fixed words, that the box is on screen, so the agent does not repeat it. Output over 9,000 characters is not shown, and the agent repeats the box instead. It never blocks or changes the result, and exits 0. Not tested in a live session, or on Windows, where a backslash in the path means the hook does nothing. Codex: not supported by this hook.
+
+## Your files
+
+Ideas and the board are plain Markdown files, `ideas.md` and `board.md`. Five more small files hold what the tool must remember. `settings.json` holds your choices: top 3 on or off, and the check-in minutes. `focus.json` holds only what the top 3, check-ins and tips need so they do not repeat: today's top 3, a box that waits for an answer, the time of the last check-in and the sessions it already looked at. It also holds a break offer, a counter for the cats and the number of the last tip. It never holds your energy answer. The other three: `hidden.json` records which sessions you closed on the board, `numbers.json` records which number stood for which item, and `not_today.json` records what you put off until tomorrow. They hold check values and session ids, not your words. All of them are in a `brain-fog-horn` folder in your home folder. Set `BRAIN_FOG_HORN_DIR` to use another folder. Open them in any editor. You can make `ideas.md` or `board.md` a link to a file elsewhere, such as an Obsidian vault. The script then writes to that file, and puts its short-lived lock and temporary files next to it. Nothing is deleted automatically, with one exception: the [permission prompt](#permission-prompts) hook deletes its own lines when they clear. An item closes when you say it is done or dropped, or when you tick its box yourself (`- [x]`). A ticked line is not shown as open, and stays in the file. You can type a line by hand, with no id. To close it, say which one, and the agent matches its text.
+
+When the agent asks you for something that will wait, it adds a line under "Waiting on you". When you answer, the agent moves that line to Done, where it is kept. A reply that does not answer it leaves the line open.
+
+The board also reads the session logs of Claude Code and Codex. It only reads them. The board keeps a topic and the last question of each session. Only `/bfh summarize` passes on more: the last few messages of the one session you name. It shows up to 5 sessions that asked something, then counts the rest. If more than 5 asked, the suggested item is always on screen. Sessions that finished in the last day are counted too. It also counts logs it cannot read, and Codex turns that stopped part way (for example after a crash). Codex subagent, security scan and automated runs are left out.
+
+See the Claude Code [architecture diagram](docs/architecture.svg) for how the hooks, the skill and your files fit together. For Codex, which is not tried live, see the [Codex architecture diagram](docs/architecture-codex.svg). Both also come as a page you can download: [Claude Code](docs/architecture.html), [Codex](docs/architecture-codex.html).
+
+## Permission prompts
+
+The plugin has several hooks for Claude Code. This section is about the permission hook (`permission_hook.py`), not the [idea and board hooks](#idea-messages) or the [top 3 and check-in hook](#top-3-and-pulling-back). When a session is about to ask "allow this command?", the hook adds a line under "Waiting on you":
+
+`Fix map zoom: needs your OK. Only noted, nothing approved or blocked. Answer in that session.`
+
+When the board is shown, the line also says how long it has waited, such as `waiting 12 min`, `waiting 3 hours` or `waiting 2 days`. This is worked out each time and not saved in the file. If the recorded time is missing or unreadable, nothing extra shows.
+
+**The line is only a note.** Nothing was approved or blocked. Answer the prompt in that session. Answering or closing the line on the board does not answer the prompt.
+
+- The topic is the title Claude Code generated for the session, cut to 60 characters. That title summarizes your conversation, so check it before you share the file. With no title, and always in Codex, the topic is the project folder's name (the main repository's name in a worktree). The hook never saves message text as the topic.
+- Claude's own questions and plan approvals (`AskUserQuestion`, `ExitPlanMode`) get no permission line. The board shows them from the session log.
+- A permission line does not hide that session's own row on the board, and closing the line does not either.
+- The hook never prints a decision, and never allows, denies or changes anything. The shell that starts it may write errors, such as a missing `py`, to stderr.
+- From the request it saves only the session id, the tool name and the helper agent's id. It does not save the command, arguments or paths. It also saves the topic and the time.
+- The line clears when the same tool, in the same main or helper agent, finishes or fails. It also clears when a message is submitted, the reply ends or the session ends. That includes messages Claude Code submits itself, such as a background helper's report.
+- Clearing deletes the line, only if it is exactly as the hook wrote it and has no note under it. The `check` value on the line records that. If you edit the line, tick it or write under it, the hook leaves it. Close it yourself when you are done.
+- If you deny a prompt and the reply stops there, the line can stay until your next message or the session ends.
+- Two calls of the same tool by the same agent share one line, so one finishing can clear it while the other still waits.
+- **A line can appear when you see no prompt**, for example from a background run or `claude -p`.
+- **Network prompts from the sandbox get no line.**
+- A copied skill folder (`scripts/install.sh`) holds the script but does not turn on this hook. The plugin install does.
+- The hook needs `python3`, `python` or `py` on your path. It starts each of the three that is there, in that order. The first reads the request, and any later one gets nothing and does nothing.
+- The command is joined with `;` so that Windows PowerShell 5.1 can read it. The hook is not tested on Windows.
+
+**Tried once:** a real permission prompt in Claude Code on a Mac. **Not tested:** Codex and Windows.
+
+## Install
+
+<!-- install:begin -->
+Pick your platform. Steps expand below. The [Install section of the collection README](../../../../README.md#install) has the full guide.
+
+<details>
+<summary><b>Claude Code (terminal CLI)</b> — recommended</summary>
+
+```bash
+claude plugin marketplace add evemcgivern/agent-skills
+claude plugin install brain-fog-horn@evemcgivern-skills
+```
+
+The `brain-fog-horn` plugin holds this skill and its hooks and commands. Run it as `/brain-fog-horn:brain-fog-horn`. Inside a session, the same thing is `/plugin marketplace add evemcgivern/agent-skills`, then `/plugin install brain-fog-horn@evemcgivern-skills`.
+
+Update later with `claude plugin marketplace update evemcgivern-skills`, then `claude plugin update brain-fog-horn@evemcgivern-skills`.
+
+To install only this skill, copy it from a clone of the repo:
+
+```bash
+git clone https://github.com/evemcgivern/agent-skills.git && cd agent-skills
+scripts/install.sh brain-fog-horn   # into ~/.claude/skills/brain-fog-horn
+```
+
+Add `--project <repo-path>` for one repository only, or `--force` to replace a copy you already have.
+
+</details>
+
+<details>
+<summary><b>Claude Code desktop app: not supported</b></summary>
+
+Version 1 is for the command line (CLI) only.
+
+Use the terminal CLI instead.
+
+</details>
+
+<details>
+<summary><b>Codex CLI</b> — works with a limit</summary>
+
+```bash
+git clone https://github.com/evemcgivern/agent-skills.git && cd agent-skills
+scripts/install.sh --target codex brain-fog-horn   # into ~/.agents/skills/brain-fog-horn
+```
+
+Add `--project <repo-path>` to install into that repository's `.agents/skills/brain-fog-horn/` instead. Or copy this folder by hand to `~/.agents/skills/brain-fog-horn/`, or `.agents/skills/brain-fog-horn/` in a repository; keep every file in it together. Start a new session and invoke the skill by name. See the [Codex skills docs](https://developers.openai.com/codex/skills-and-plugins).
+
+**Limit:** Not yet tested in Codex. A copied skill folder turns on no hooks. Optional hooks for permission notes, top 3 and check-ins are not tested.
+
+The names are `$brain-fog-horn`, `$bfh` and `$fog`. The two short ones are small skills inside this folder, in `codex-aliases/`, so there is nothing more to copy. Not tried in Codex yet.
+
+</details>
+
+<details>
+<summary><b>Other agents, command line only: Gemini CLI, Antigravity CLI, OpenCode, Cline</b> — works with a limit</summary>
+
+Copy this whole folder to the place your command-line agent reads. Editor extensions and desktop apps are not supported.
+
+- Gemini CLI, Antigravity CLI, OpenCode: `~/.agents/skills/brain-fog-horn/` for personal use, or `<repo>/.agents/skills/brain-fog-horn/` for one repository.
+- Cline CLI: `<repo>/.cline/skills/brain-fog-horn/` or `~/.cline/skills/brain-fog-horn/`.
+
+**Limit:** Not yet tested in these agents. A copied skill folder turns on no hooks.
+
+</details>
+
+<details>
+<summary><b>Claude app: not supported</b></summary>
+
+The Claude app has no access to your local files.
+
+Use Claude Code or Codex on your computer instead.
+
+</details>
+
+<details>
+<summary><b>ChatGPT: not supported</b></summary>
+
+ChatGPT has no access to your local files.
+
+Use Claude Code or Codex on your computer instead.
+
+</details>
+
+<!-- install:end -->
+
+## Optional: have it in every session
+
+Do A, B, both or neither. The plugin never edits these files itself. Install the skill first. Each step only adds a short reminder to the agent.
+
+**Back up first.** Copy `settings.json`, `config.toml` or your instructions file before you change it.
+
+**What was tested:** only setup A on Claude Code, and with an earlier, shorter reminder text. Setup B and everything for Codex are not tested.
+
+**If you have many other skills installed, do A or B.** In one test on a Mac with a large skill collection, none of the six phrases tried started this skill without a reminder. With the Claude Code hook in A (earlier reminder text), all six did. With only this plugin loaded, all six did without it. Each was tried once.
+
+### A. A hook
+
+**Claude Code** (tested on a Mac with an earlier, shorter reminder, passed with `--settings`; this exact text, editing `settings.json` and Windows are not tested). Add this to `~/.claude/settings.json` (on Windows, `%USERPROFILE%\.claude\settings.json`). If the file already has `hooks` or `SessionStart`, add the entry inside them. Do not add a second key with the same name.
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'brain-fog-horn is installed. When the user writes a line starting idea:, or says save that idea, show my ideas, where was I, what was I doing, what is waiting on me, show the board, waiting on NAME for THING, done 2, not today 2, or that one is done, use the brain-fog-horn skill. Do not use it when the user asks what was I working on.'"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Start a new session. To check it, run `/hooks`. To remove it, delete that entry and start a new session.
+
+**Codex** (not tested). Add this to `~/.codex/config.toml`:
+
+```toml
+[[hooks.SessionStart]]
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "echo 'brain-fog-horn is installed. When the user writes a line starting idea:, or says save that idea, show my ideas, where was I, what was I doing, what is waiting on me, show the board, waiting on NAME for THING, done 2, not today 2, or that one is done, use the brain-fog-horn skill. Do not use it when the user asks what was I working on.'"
+```
+
+Codex skips a new hook until you trust it: run `/hooks` and approve it. To remove it, delete those lines. If you already keep hooks in `~/.codex/hooks.json`, add it there instead, because Codex warns when both files hold hooks. See the [Codex hooks docs](https://developers.openai.com/codex/hooks).
+
+Removing the plugin does not remove a hook you added.
+
+### B. A prompt to copy and paste
+
+The agent edits your own instructions file. Read the change before you approve it.
+
+**Claude Code** (not tested):
+
+```text
+Add this section to the end of my user CLAUDE.md (~/.claude/CLAUDE.md, or the one under CLAUDE_CONFIG_DIR). Do not change anything else. Show me the change and wait for my yes before you save.
+
+## brain-fog-horn
+When I write a line starting "idea:", or say "save that idea", "show my ideas", "where was I?", "what was I doing?", "what's waiting on me?", "show the board", "waiting on NAME for THING", "done 2", "not today 2" or "that one's done", use the brain-fog-horn skill. "What was I working on?" is not for brain-fog-horn.
+```
+
+**Codex, `AGENTS.md`** (not tested):
+
+```text
+Add this section to the end of my global Codex instructions: AGENTS.override.md in my Codex home (~/.codex, or CODEX_HOME) if that file exists and is not empty, otherwise AGENTS.md there. Do not change anything else. Show me the change and wait for my yes before you save.
+
+## brain-fog-horn
+When I write a line starting "idea:", or say "save that idea", "show my ideas", "where was I?", "what was I doing?", "what's waiting on me?", "show the board", "waiting on NAME for THING", "done 2", "not today 2" or "that one's done", use the brain-fog-horn skill. "What was I working on?" is not for brain-fog-horn.
+```
+
+**Codex, `config.toml` instead** (not tested). Use this or `AGENTS.md`, not both:
+
+```text
+Edit config.toml in my Codex home (~/.codex, or CODEX_HOME). Add the text below to the top-level key developer_instructions. A top-level key goes above the first [table] line. If the key already exists, keep its text and add this after it. Do not change anything else. Show me the change and wait for my yes before you save.
+
+When the user writes a line starting "idea:", or says "save that idea", "show my ideas", "where was I?", "what was I doing?", "what's waiting on me?", "show the board", "waiting on NAME for THING", "done 2", "not today 2" or "that one's done", use the brain-fog-horn skill. "What was I working on?" is not for brain-fog-horn.
+```
+
+To undo B, delete the text you added.
+
+### Codex: let it write your files
+
+If you run Codex with `sandbox_mode = "workspace-write"`, it may refuse to write outside the project, or ask each time. You can allow the data folder in `config.toml` (not tested). Replace the path with the full path of your `brain-fog-horn` folder:
+
+```toml
+[sandbox_workspace_write]
+writable_roots = ["/full/path/to/brain-fog-horn"]
+```
+
+If `[sandbox_workspace_write]` or `writable_roots` already exists, add to it.
+
+## Optional: permission prompts in Codex
+
+**Codex on Windows is not supported yet. Do not add these hooks there.** On macOS this is not tested. This makes Codex run the same script. Install the skill first.
+
+Add this to `~/.codex/hooks.json` (or `hooks.json` under `CODEX_HOME`). If the file already has `hooks`, add each entry inside it. Replace each path with the full path of your installed skill folder. A personal install is in `~/.agents/skills/brain-fog-horn`.
+
+```json
+{
+  "hooks": {
+    "PermissionRequest": [{"hooks": [{"type": "command", "command": "python3 -I \"/full/path/to/brain-fog-horn/scripts/permission_hook.py\"; exit 0", "timeout": 10}]}],
+    "PostToolUse": [{"hooks": [{"type": "command", "command": "python3 -I \"/full/path/to/brain-fog-horn/scripts/permission_hook.py\"; exit 0", "timeout": 10}]}],
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python3 -I \"/full/path/to/brain-fog-horn/scripts/permission_hook.py\"; exit 0", "timeout": 10}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": "python3 -I \"/full/path/to/brain-fog-horn/scripts/permission_hook.py\"; exit 0", "timeout": 10}]}],
+    "Interrupt": [{"hooks": [{"type": "command", "command": "python3 -I \"/full/path/to/brain-fog-horn/scripts/permission_hook.py\"; exit 0", "timeout": 3}]}],
+    "SessionEnd": [{"hooks": [{"type": "command", "command": "python3 -I \"/full/path/to/brain-fog-horn/scripts/permission_hook.py\"; exit 0", "timeout": 3}]}]
+  }
+}
+```
+
+Run `/hooks` and approve the new hooks. Codex skips them until you do.
+
+To remove them, delete those entries. Remove them before you move or delete the skill folder. See the [Codex hooks docs](https://developers.openai.com/codex/hooks).
+
+## Optional: top 3 and check-ins in Codex
+
+**Codex on Windows is not supported yet. Do not add these hooks there.** This is not tested. Codex has `SessionStart` and `UserPromptSubmit` hooks that can show a message, so the same script can run there. Install the skill first. The hook writes only `focus.json` and `numbers.json` in the data folder, and never `settings.json`. It never edits your own files. Codex shows a hook's message as a warning, so the boxes may look different there. Nothing in Codex is tried live.
+
+Add this to `~/.codex/hooks.json` (or `hooks.json` under `CODEX_HOME`). If the file already has `hooks`, add each entry inside it. Replace each path with the full path of your installed skill folder.
+
+```json
+{
+  "hooks": {
+    "SessionStart": [{"hooks": [{"type": "command", "command": "python3 -I \"/full/path/to/brain-fog-horn/scripts/focus_hook.py\"; exit 0", "timeout": 8}]}],
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python3 -I \"/full/path/to/brain-fog-horn/scripts/focus_hook.py\"; exit 0", "timeout": 8}]}]
+  }
+}
+```
+
+Run `/hooks` and approve the new hooks. To remove them, delete those entries. Without the hook, "show my top 3" and "check in every 45 minutes" still work through the skill, but no box appears by itself.
+
+## Known limits
+
+- **Not medical advice. Not clinically tested.** There is no claim that it works or that it treats anything.
+- **Not fully private.** The plugin has no network calls and no telemetry. But whatever the agent reads, including your ideas, the board and session summaries, goes to your model provider. `/bfh summarize` also sends the last few messages of one session to your model provider.
+- **Session log formats may change.** Claude Code and Codex do not promise them. Session lines can be wrong or out of date. The board counts the logs it cannot read.
+- **Permission prompt lines have had one live try**, in Claude Code on a Mac: a line appeared, showed its waiting time and cleared after the answer. Codex is not tried. They need the plugin in Claude Code, or [the optional hooks in Codex](#optional-permission-prompts-in-codex). A line can stay too long or clear too soon. See [Permission prompts](#permission-prompts).
+- **Top 3 and check-ins are tested with made-up data only.** A live Claude Code session start, Codex and Windows are not tried. The check-in box shows on a message, so it cannot appear while you are away.
+- **Windows is not tested.**
+- **The resume command has not been tried live.** `claude --resume ID` and `codex resume ID` were not run, and the tests use made-up logs. For Claude Code, the folder is the first one in the log that matches where the log is filed, which is not a documented format. Two folders can match the same name. If the session is not found, try the folder you started it in. The command is not checked against a folder that was moved or deleted.
+- A line marked "Claude Code and Codex" gets the command for one of the two, named in the answer.
+- **Codex and other agents are not tested** with this skill. The board reads Codex logs, but using the skill from inside Codex has not been tried.
+- A phrase can fail to start the skill, above all with many other skills installed. See setup A and B.
+- The phrases work only inside a session. Nothing reminds you while the agent is closed.
+
+---
+
+So far I have only tried it on my own Mac, so treat it as an early version.
+
+**Not medical advice.** That covers the tool, its messages and this README. It is not clinically tested. It does not diagnose or treat anything. Take symptoms or sleep changes to a clinician.

@@ -6,3 +6,5 @@ __pycache__/
 .DS_Store
 node_modules/
 *.code-workspace
+site/index.html
+site/brain-fog-horn/phrases.html

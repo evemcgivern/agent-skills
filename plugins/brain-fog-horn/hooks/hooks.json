@@ -1,0 +1,103 @@
+{
+  "description": "Note permission prompts on the brain-fog-horn board (observe only). Save messages that start \"idea:\" or \"next:\". Point a few whole phrases, and \"decide on\" with an issue number, to the skill. Show the board, top 3, a tip or a leaving reminder for their phrases, and the board after Claude runs the board command. Show your top 3 at session start. Say once per session if your saved number 1 is elsewhere, and ask a check-in when one is due (box only). Never blocks.",
+  "hooks": {
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; python -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; py -3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; exit 0",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; python -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; py -3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; exit 0",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/board_hook.py\"; python -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/board_hook.py\"; py -3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/board_hook.py\"; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; python -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; py -3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; python -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; py -3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; exit 0",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/idea_hook.py\"; python -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/idea_hook.py\"; py -3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/idea_hook.py\"; exit 0",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/focus_hook.py\"; python -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/focus_hook.py\"; py -3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/focus_hook.py\"; exit 0",
+            "timeout": 8
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; python -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; py -3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; python -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; py -3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/permission_hook.py\"; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/focus_hook.py\"; python -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/focus_hook.py\"; py -3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/brain-fog-horn/scripts/focus_hook.py\"; exit 0",
+            "timeout": 8
+          }
+        ]
+      }
+    ]
+  }
+}

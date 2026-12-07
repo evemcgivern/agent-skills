@@ -1,6 +1,6 @@
 # Eve McGivern's Agent Skills
 
-[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Skills](https://img.shields.io/badge/skills-40-blue.svg)](#skills)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Skills](https://img.shields.io/badge/skills-42-blue.svg)](#skills)
 
 Skills for Claude Code, Codex and other agents that read `SKILL.md` folders (Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot and more), packaged as a Claude Code plugin marketplace. Each skill is a folder with a `SKILL.md`. [Compatibility](#compatibility) shows where each skill works; under [Install](#install), pick your tool and one click opens the steps.
 
@@ -23,7 +23,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 `.agents/skills` is read by Codex, Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot, OpenCode and Windsurf; Claude Code reads `.claude/skills` instead, and Cline reads `.cline/skills` or `.claude/skills`. Antigravity CLI replaced Gemini CLI for unpaid and Google One users on 2026-06-18.
 
 <details>
-<summary><b>All 40 skills</b> (✔ full, ◐ partial, ✖ no)</summary>
+<summary><b>All 42 skills</b> (✔ full, ◐ partial, ✖ no)</summary>
 
 | Skill | Plugin | Claude Code | Claude app | Codex | ChatGPT | Other agents |
 |---|---|:-:|:-:|:-:|:-:|:-:|
@@ -51,6 +51,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 | [`program-setup`](plugins/app-governance-kit/skills/program-setup/README.md) | app-governance-kit | ✔ | ✔ | ✔ | ✔ | ✔ |
 | [`rationalization`](plugins/app-governance-kit/skills/rationalization/README.md) | app-governance-kit | ✔ | ✔ | ✔ | ✔ | ✔ |
 | [`software-lifecycle`](plugins/app-governance-kit/skills/software-lifecycle/README.md) | app-governance-kit | ✔ | ✖ | ✔ | ✖ | ✔ |
+| [`brain-fog-horn`](plugins/brain-fog-horn/skills/brain-fog-horn/README.md) | brain-fog-horn | ✔ | ✖ | ◐ | ✖ | ◐ |
 | [`audit-background-processes`](plugins/engineering-practices/skills/audit-background-processes/README.md) | engineering-practices | ✔ | ✖ | ✔ | ✖ | ✔ |
 | [`background-jobs`](plugins/engineering-practices/skills/background-jobs/README.md) | engineering-practices | ✔ | ✔ | ✔ | ✔ | ✔ |
 | [`launch-chrome-debug`](plugins/engineering-practices/skills/launch-chrome-debug/README.md) | engineering-practices | ✔ | ✖ | ✔ | ✖ | ✔ |
@@ -84,6 +85,7 @@ claude plugin install writing@evemcgivern-skills
 claude plugin install role-ready-application@evemcgivern-skills
 claude plugin install app-governance-kit@evemcgivern-skills
 claude plugin install engineering-practices@evemcgivern-skills
+claude plugin install brain-fog-horn@evemcgivern-skills
 ```
 
 Inside a session, the same thing is `/plugin marketplace add evemcgivern/agent-skills`, then `/plugin install <plugin>@evemcgivern-skills`. Skills then appear as `/<plugin>:<skill>`, for example `/writing:clearly`.
@@ -122,7 +124,7 @@ These agents load `SKILL.md` folders directly. Copy the whole skill folder to th
 - Windsurf: `<repo>/.agents/skills/<skill>/`.
 - Cline: `<repo>/.cline/skills/<skill>/`, `<repo>/.claude/skills/<skill>/` or `~/.cline/skills/<skill>/`.
 
-Five skills have limits in these agents (agent-doctor, efficient-frontier-routing, fable-chief-agent, orchestrator, stay-within-limits); see [Compatibility](#compatibility).
+Six skills have limits in these agents (agent-doctor, brain-fog-horn, efficient-frontier-routing, fable-chief-agent, orchestrator, stay-within-limits); see [Compatibility](#compatibility).
 </details>
 
 <details>
@@ -222,6 +224,12 @@ Everyday engineering skills: service debugging, background jobs, transactional e
 - [`spec-workflow`](plugins/engineering-practices/skills/spec-workflow/README.md) v0.2.0 — Drive spec-driven development through the spec-workflow MCP server: create specs, request approvals, check status, execute tasks from tasks.md and log implementations.
 - [`spec-workflow-drift`](plugins/engineering-practices/skills/spec-workflow-drift/README.md) v0.2.1 — Detect drift between spec-workflow specs (.spec-workflow/) and the code: map which source files each spec covers, list files no spec documents, flag stale specs, and write a coverage report.
 - [`transactional-email`](plugins/engineering-practices/skills/transactional-email/README.md) v0.2.0 — Set up and audit transactional email for a web app — provider choice (Resend or Postmark), SPF/DKIM/DMARC with verification commands, templates in code, deliverability testing, the transactional-vs-marketing compliance line, and unsubscribe handling.
+
+### `brain-fog-horn`
+
+Save ideas the moment you have them, and see what is waiting on you and on other people across Claude Code and Codex sessions. Not medical advice. Not clinically tested.
+
+- [`brain-fog-horn`](plugins/brain-fog-horn/skills/brain-fog-horn/README.md) v0.1.0 — Save ideas by saying so, ask "where was I?", and see what is waiting on you and on someone else, in plain local Markdown files.
 
 ## Keeping versions current
 

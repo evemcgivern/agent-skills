@@ -33,9 +33,12 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# A short name that only hands over to another skill is part of its plugin, not a skill to copy.
+is_shortcut() { [ ! -f "$1/VERSION" ] && grep -qx 'disable-model-invocation: true' "$1/SKILL.md"; }
+
 available=()
 for d in "$ROOT"/plugins/*/skills/*/; do
-  [ -f "$d/SKILL.md" ] && available+=("$(basename "$d")")
+  [ -f "$d/SKILL.md" ] && ! is_shortcut "$d" && available+=("$(basename "$d")")
 done
 
 if [ "$list" -eq 1 ]; then
@@ -64,7 +67,7 @@ for s in "${skills[@]}"; do
     ""|*[!A-Za-z0-9._-]*|.|..|-*) echo "invalid skill name: $s" >&2; status=1; continue ;;
   esac
   src=$(compgen -G "$ROOT/plugins/*/skills/$s" | head -n 1 || true)
-  if [ -z "$src" ] || [ ! -f "$src/SKILL.md" ]; then
+  if [ -z "$src" ] || [ ! -f "$src/SKILL.md" ] || is_shortcut "$src"; then
     echo "not found: $s" >&2; status=1; continue
   fi
   if [ -e "$dest/$s" ] && [ "$force" -ne 1 ]; then

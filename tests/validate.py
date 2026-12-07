@@ -18,8 +18,25 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def skill_dirs():
-    return sorted(p for p in ROOT.glob("plugins/*/skills/*") if p.is_dir())
+def is_shortcut(d):
+    """A short name that only hands over to another skill: typed by the user, no VERSION."""
+    text = d / "SKILL.md"
+    return (not (d / "VERSION").is_file() and text.is_file()
+            and "\ndisable-model-invocation: true\n" in text.read_text(encoding="utf-8"))
+
+
+def skill_dirs(root=None):
+    return sorted(p for p in (root or ROOT).glob("plugins/*/skills/*")
+                  if p.is_dir() and not is_shortcut(p))
+
+
+def check_shortcuts():
+    for d in sorted(p for p in ROOT.glob("plugins/*/skills/*") if p.is_dir() and is_shortcut(p)):
+        fields, _ = parse_frontmatter(d / "SKILL.md")
+        if not fields or fields.get("name") != d.name:
+            fail(d.name, "shortcut name != directory name")
+        elif not fields.get("description", "").startswith("Shortcut only"):
+            fail(d.name, "shortcut description must start 'Shortcut only'")
 
 
 ALLOWED_FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
@@ -216,7 +233,7 @@ def check_compatibility(path=None, root=None):
         fail("compatibility.json", f"'hosts' must have exactly {sorted(COMPAT_HOSTS)}")
     if not isinstance(data.get("levels"), dict) or set(data["levels"]) != set(COMPAT_LEVELS):
         fail("compatibility.json", f"'levels' must have exactly {sorted(COMPAT_LEVELS)}")
-    names = {d.name: d for d in sorted(p for p in root.glob("plugins/*/skills/*") if p.is_dir())}
+    names = {d.name: d for d in skill_dirs(root)}
     for name in sorted(set(skills) - set(names)):
         fail("compatibility.json", f"entry {name!r} has no skill folder")
     for name, d in names.items():
@@ -292,12 +309,16 @@ def check_install_sections():
                 level = entry[col]["level"] if sub is None else entry[col][sub]["level"]
             except (KeyError, TypeError):
                 continue
+            if entry.get("cli_only") and prefix == "<b>Claude Code desktop app":
+                level = "no"
             unsupported = "not supported" in summary
             if unsupported != (level == "no"):
                 fail(name, f"Install '{prefix[3:]}' says {'not supported' if unsupported else 'supported'}"
                            f" but compatibility.json level is {level!r}")
             if level == "no":
                 continue
+            if entry.get("cli_only") and prefix == "<b>Other agents":
+                needles = needles[:1]
             for needle in needles:
                 want = needle.format(s=name, p=plugin)
                 if want not in body:
@@ -334,6 +355,7 @@ def main():
         return 1
     for d in dirs:
         check_skill(d)
+    check_shortcuts()
     check_leaks()
     check_marketplace()
     check_release_config()

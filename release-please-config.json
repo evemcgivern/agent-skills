@@ -147,6 +147,12 @@
       "version-file": "VERSION",
       "changelog-path": "CHANGELOG.md"
     },
+    "plugins/brain-fog-horn/skills/brain-fog-horn": {
+      "release-type": "simple",
+      "package-name": "brain-fog-horn",
+      "version-file": "VERSION",
+      "changelog-path": "CHANGELOG.md"
+    },
     "plugins/engineering-practices/skills/audit-background-processes": {
       "release-type": "simple",
       "package-name": "audit-background-processes",

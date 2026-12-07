@@ -1,0 +1,9 @@
+{
+  "name": "brain-fog-horn",
+  "description": "Save ideas the moment you have them, and see what is waiting on you and on other people across Claude Code and Codex sessions.",
+  "author": {
+    "name": "Eve McGivern"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/evemcgivern/agent-skills"
+}
