@@ -366,5 +366,19 @@ class BreaksAndFocus(unittest.TestCase):
                     self.assertIn(phrase, text)
 
 
+class AfterTheShortcut(unittest.TestCase):
+    """/fog hands over the bare words, so each row must match them alone."""
+
+    def test_bare_words_have_a_row(self):
+        for word in ("wakeup", "cleanup"):
+            with self.subTest(word=word):
+                self.assertRegex(TEXT, r'(?m)^\| "%s"' % word)
+
+    def test_the_shortcut_says_to_run_the_command(self):
+        text = (SKILL.parent / "fog" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("run the command that skill gives for it", text)
+        self.assertIn("unless the script printed it", text)
+
+
 if __name__ == "__main__":
     unittest.main()

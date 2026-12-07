@@ -92,8 +92,9 @@ MARKS = re.compile(r"[*`~#\[\]<>|]")  # stray markdown in a topic
 # What the agent is told. Fixed words only: no text from a log or a file.
 ADD_NOTHING = "The box is the whole reply. Add nothing."
 NOTE_BOX = ("brain-fog-horn hook: a box for the user is already on screen. Do "
-            "not repeat, redraw, summarize or comment on it. " + ADD_NOTHING +
-            " Carry on with the user's message, and write no line about the box.")
+            "not repeat, redraw, summarize or comment on it, and write no line "
+            "about the box. The box does not answer the user's message. Carry on "
+            "with the user's message in full, and run any command it asks for.")
 ANSWER_NOTE = ("brain-fog-horn hook: brain-fog-horn already handled this message as "
                "an answer to its {box} and showed the result. " + ADD_NOTHING +
                " If the message also answers a question you asked in this "
