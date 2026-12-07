@@ -1,5 +1,12 @@
 # Changelog: brain-fog-horn
 
+## [0.3.0](https://github.com/evemcgivern/agent-skills/compare/brain-fog-horn-v0.2.0...brain-fog-horn-v0.3.0) (2026-12-07)
+
+
+### Features
+
+* **brain-fog-horn:** add breaks and focus ([#147](https://github.com/evemcgivern/agent-skills/issues/147)) ([3e112fb](https://github.com/evemcgivern/agent-skills/commit/3e112fb3f233860e508a6bd3c8de1e1b0a31edd6))
+
 ## [0.2.0](https://github.com/evemcgivern/agent-skills/compare/brain-fog-horn-v0.1.0...brain-fog-horn-v0.2.0) (2026-12-07)
 
 
