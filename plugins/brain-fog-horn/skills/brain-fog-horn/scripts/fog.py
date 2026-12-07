@@ -1459,7 +1459,7 @@ def parser() -> argparse.ArgumentParser:
     how.add_argument("--minutes", type=int)
     how.add_argument("--off", action="store_true")
     sub = command("tip", cmd_tip, "show a tip, only when asked")
-    sub.add_argument("number", nargs="?", help="show tip N, 1 to 6")
+    sub.add_argument("number", nargs="?", help="show tip N, 1 to 9")
     sub.add_argument("--all", action="store_true", help="show the short list")
     sub = command("recent", cmd_recent, "show the last messages of one board item")
     sub.add_argument("target", help="a board number, or words from its topic")

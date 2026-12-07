@@ -44,6 +44,27 @@ Every tip in the tool, with its full source and how strong the evidence is. The 
 - **Link:** https://www.simplypsychology.org/adhd-motivation.html
 - **Evidence:** weak (three cases of listening therapy, not everyday sound)
 
+## 7. Short nap
+
+- **Tip:** A short nap can help you feel more alert.
+- **Source:** A review of 11 studies
+- **Link:** https://pmc.ncbi.nlm.nih.gov/articles/PMC8507757/
+- **Evidence:** a review of 11 studies; not tested in adults with ADHD for this
+
+## 8. Bright light
+
+- **Tip:** Bright light helps a little with daytime alertness.
+- **Source:** A review of 29 studies
+- **Link:** https://pmc.ncbi.nlm.nih.gov/articles/PMC8848614
+- **Evidence:** a review of 29 studies, modest quality; not tested in adults with ADHD for this
+
+## 9. Caffeine
+
+- **Tip:** Caffeine can ease afternoon sleepiness. Skip it if it is not right for you.
+- **Source:** A study of 12 sleepy drivers
+- **Link:** https://pubmed.ncbi.nlm.nih.gov/9401427/
+- **Evidence:** one small study, abstract only; not tested in adults with ADHD for this
+
 ## Labels in the phrase table
 
 The README table "What you can say" gives these labels. All three rest on advice in one page, not on a trial.

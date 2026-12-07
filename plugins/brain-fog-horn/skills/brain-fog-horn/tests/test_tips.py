@@ -15,10 +15,10 @@ BRANDS = ("Headspace", "Calm", "brain.fm", "Glassdoor", "Sunsama", "YouTube")
 
 class TipBoxes(Base):
     def test_each_tip_is_a_48_wide_box_with_source_evidence_and_the_notice(self):
-        """Each of the six tips shows as a TIP box 48 columns wide, with a Source
+        """Each of the nine tips shows as a TIP box 48 columns wide, with a Source
         line, an Evidence line and "Not medical advice."."""
         fog = focus.load_fog()
-        for number in range(1, 7):
+        for number in range(1, 10):
             done = self.fog("tip", str(number))
             self.assertEqual(done.returncode, 0, done.stderr)
             rows = done.stdout.splitlines()
@@ -50,22 +50,22 @@ class TipBoxes(Base):
             self.assertEqual("".join(rows[start:end]), tip[3])
 
     def test_the_tip_numbers_in_the_data_match_the_list(self):
-        """There are six tips, in the fixed order of the list."""
-        self.assertEqual(len(tips.TIPS), 6)
+        """There are nine tips, in the fixed order of the list."""
+        self.assertEqual(len(tips.TIPS), 9)
         names = [t[0] for t in tips.TIPS]
         self.assertEqual(names[0], "Start tiny")
         self.assertEqual(names[4], "Count down from 5")
 
 
 class NextTip(Base):
-    def test_the_counter_cycles_one_to_six_then_back_to_one(self):
-        """Asking for a tip seven times shows tips 1 to 6, then tip 1 again."""
+    def test_the_counter_cycles_one_to_nine_then_back_to_one(self):
+        """Asking for a tip ten times shows tips 1 to 9, then tip 1 again."""
         seen = []
-        for _ in range(7):
+        for _ in range(10):
             done = self.fog("tip", "--json")
             self.assertEqual(done.returncode, 0, done.stderr)
             seen.append(json.loads(done.stdout)["number"])
-        self.assertEqual(seen, [1, 2, 3, 4, 5, 6, 1])
+        self.assertEqual(seen, [1, 2, 3, 4, 5, 6, 7, 8, 9, 1])
 
     def test_the_state_file_holds_only_a_small_whole_number(self):
         """After a tip, the state file has the key "tips" with a whole number, and
@@ -96,8 +96,8 @@ class NextTip(Base):
 
 
 class AllTips(Base):
-    def test_the_short_list_names_all_six_tips(self):
-        """"tip --all" shows a TIPS box that lists the six tips by number, with the
+    def test_the_short_list_names_all_nine_tips(self):
+        """"tip --all" shows a TIPS box that lists the nine tips by number, with the
         notice."""
         done = self.fog("tip", "--all")
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -108,15 +108,38 @@ class AllTips(Base):
 
 
 class BadNumbers(Base):
-    def test_numbers_outside_one_to_six_give_a_plain_error_line(self):
-        """"tip 7", "tip 0" and "tip abc" print one plain line on the error
+    def test_numbers_outside_one_to_nine_give_a_plain_error_line(self):
+        """"tip 10", "tip 0" and "tip abc" print one plain line on the error
         stream, show no box and write nothing to the screen."""
-        for bad in ("7", "0", "abc", "2.5"):
+        for bad in ("10", "0", "abc", "2.5"):
             done = self.fog("tip", bad)
             self.assertEqual(done.returncode, 1, bad)
             self.assertEqual(done.stdout, "")
             self.assertEqual(done.stderr.strip(),
-                             "Tip number must be a whole number from 1 to 6.")
+                             "Tip number must be a whole number from 1 to 9.")
+
+
+class BreakTips(Base):
+    def test_the_three_break_tips_and_their_sources(self):
+        expected = {
+            7: ("A short nap can help you feel more alert.",
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC8507757/"),
+            8: ("Bright light helps a little with daytime alertness.",
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC8848614"),
+            9: ("Caffeine can ease afternoon sleepiness. Skip it if it is not right for you.",
+                "https://pubmed.ncbi.nlm.nih.gov/9401427/"),
+        }
+        for number, (text, link) in expected.items():
+            self.assertEqual(tips.TIPS[number - 1][1], text)
+            self.assertEqual(tips.TIPS[number - 1][3], link)
+            self.assertIn("not tested in adults with ADHD", tips.TIPS[number - 1][4])
+            section = (SKILL / "SOURCES.md").read_text(encoding="utf-8").split(f"## {number}. ")[1]
+            self.assertIn(text, section)
+            self.assertIn(link, section)
+
+    def test_tip_10_is_refused(self):
+        done = self.fog("tip", "10")
+        self.assertEqual(done.returncode, 1)
 
 
 class NoBrands(Base):
