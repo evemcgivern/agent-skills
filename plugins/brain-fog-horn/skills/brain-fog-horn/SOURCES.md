@@ -74,3 +74,12 @@ The README table "What you can say" gives these labels. All three rest on advice
 - **A short list with the top 2 or 3 marked:** expert opinion. The page says to identify and highlight the 2 or 3 most important items.
 - **Checking items off:** expert opinion. The page says that checking off completed tasks can give a sense of reward.
 - **Noticing your energy through the day:** weak. The page says to find your most productive times.
+
+## Where "simpler" gets its ideas
+
+The rules for "simpler" are in this tool's own words. No text is copied from these. This gives no claim that the result is easier to understand.
+
+- **[i-have-adhd](https://github.com/ayghri/i-have-adhd) by Ayoub Ghriss.** MIT License, Copyright (c) 2026 Ayoub Ghriss. Ideas used: the action first, numbered steps, short groups, no filler, no idioms.
+- **[clearly](https://github.com/evemcgivern/agent-skills/tree/main/plugins/writing/skills/clearly) and [table](https://github.com/evemcgivern/agent-skills/tree/main/plugins/writing/skills/table).** Skills in the writing plugin by Eve McGivern, MIT License. `clearly` itself draws on the next two and on i-have-adhd.
+- **ASD-STE100 Simplified Technical English** (https://www.asd-ste100.org/). A copyrighted specification. This uses ideas from ASD-STE100, such as short sentences, active voice and one word for one thing. It copies none of its rules or dictionary and does not claim to meet it.
+- **William Strunk Jr., *The Elements of Style*.** Reached by way of `clearly`.

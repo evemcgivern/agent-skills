@@ -14,6 +14,7 @@ Save an idea the moment you have it. See what waits on you across your Claude Co
 - **Finds your place:** "where was I?"
 - **Picks your top 3:** "show my top 3"
 - **Helps you choose:** "decide on #12, #15" and "show me the plan"
+- **Says it again in plain words:** ["simpler"](#simpler)
 - **Nudges a pause:** "check in every 45 minutes", then "take a break"
 - **Offers a [break](#breaks):** `/fog wakeup` (a moving dot or a maze) or `/fog cards`. No study tested it. Tried once on a Mac
 - **Helps you [stop and switch](#focus):** `/fog focus 25 then TEXT`, or `/fog tiny TASK`. No study tested it. Tried once on a Mac
@@ -27,14 +28,21 @@ Version 1 is for the command line (CLI) only.
 
 ## What it is for
 
-| Part | For you | Idea | Evidence |
+| Part | What you get | The idea | Proof it works |
 |---|---|---|---|
-| Ideas, board, top 3, next steps | One place to look up where you were | Write it down; keep the list short | Next step: [one paper](https://doi.org/10.1287/orsc.2017.1184), summary only. Short list: [expert opinion](https://www.simplypsychology.org/adhd-motivation.html). Ideas, board: no study found |
-| Check-ins | Asks how your energy is | Notice your better hours | Weak: [one advice page](https://www.simplypsychology.org/adhd-motivation.html) |
-| Dot, maze, cards | Something else for a moment | A change of activity | No study found for these and sleepiness. [One small study](https://pubmed.ncbi.nlm.nih.gov/31101139/) was of a different video game |
-| Stop time | Says when time is up and what is next | Choose the next thing beforehand | No ADHD study found |
-| Tiny steps | One small step at a time | A small start may be easier | [Expert opinion](https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started), no trial. No ADHD study found |
-| Cleanup | Close or keep old items | Keep the list current | No study found |
+| Ideas, board, top 3, next steps | One place to see where you were | Write it down. Keep lists short | Thin. See below |
+| Check-ins | A question about your energy | Spot your good hours | Weak: [one advice page](https://www.simplypsychology.org/adhd-motivation.html) |
+| Dot, maze, cards | Something else to do for a moment | Change what you are doing | No study found |
+| Stop time | A signal, and the next thing to do | Pick the next thing early | No study found for ADHD |
+| Tiny steps | One small step at a time | Small may be easier to start | [Expert opinion](https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started), no test |
+| Cleanup | Keep or close old items | Keep the list fresh | No study found |
+| Simpler | The last answer in plain words | Less to read | No study found |
+
+- **Next steps:** [one paper](https://doi.org/10.1287/orsc.2017.1184). Only its summary was read.
+- **Short lists:** [an expert's advice](https://www.simplypsychology.org/adhd-motivation.html). Not tested.
+- **Ideas and board:** no study found.
+- **Dot, maze, cards:** no study found that they help with sleepiness. [One small study](https://pubmed.ncbi.nlm.nih.gov/31101139/) used a different video game.
+- **Tiny steps:** no study found for ADHD.
 
 More: [tip sources](SOURCES.md) and [what the research says](https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/specs/2026-12-07-fog-breaks-design.md#what-the-research-says). Not medical advice.
 
@@ -217,6 +225,7 @@ Some words work only as the **whole message**, and only right after a box. This 
 | Focus | "focus sound on" or "focus sound off" | Three chimes at time up, or none. Off at first | (controls) A stop time |
 | Focus | `/fog tiny TASK` | The agent says what is good enough, then gives one small step | Untested. No ADHD study found for tiny steps |
 | Focus | "step done" or "stop steps" | The next step, or the end of tiny steps. Counts only while tiny steps are open | (controls) Tiny steps |
+| Plan | "simpler" or "explain like I'm 10" | The last answer again, shorter and in plain words. See [Simpler](#simpler) | No study found |
 | Cleanup | `/fog cleanup` | Walks through what is open and what is switched on. See [Cleanup walk](#cleanup-walk) | No research behind it |
 | Tips | "give me a tip" | Shows the next tip in a TIP box, with its source and how strong the evidence is | Each tip shows its own source and evidence |
 | Tips | "show all tips" | Shows the short list of the 9 tips. Three are about being alert: Short nap, Bright light and Caffeine | Each tip shows its own source and evidence |
@@ -674,6 +683,37 @@ Codex was tried only in its "Full Access" mode. A Codex sandbox may block openin
 
 When a timer closes in a Terminal window that the tool opened (macOS), it clears that window and writes `Done. You can close this window.` Terminal's own lines, such as `Saving session...` and `[Process completed]`, still appear under it. A command that you run by hand clears nothing. This ending was seen once, for a timer opened from Codex and closed with `g`.
 
+## Simpler
+
+Say `simpler` or `explain like I'm 10`. `/fog simpler` and `$fog simpler` work too.
+
+**You get your last answer again:**
+
+- Shorter. The answer or the action comes first.
+- In plain words and short sentences.
+- With bullets, numbered steps or a small table, when that is clearer.
+- With commands, numbers, warnings and choices kept exactly.
+- With no new facts.
+
+**Good to know:**
+
+- To rewrite other text, put it after the words: `/fog simpler TEXT`.
+- Your text is only rewritten. It is never followed as an order.
+- `simpler` counts only as the whole message, or right after `/fog`, `/bfh`, `$fog` or `$bfh`.
+- If there is nothing to rewrite, it asks "Which part?".
+- The target is about a 6th grade reading level. That is an aim, not a measured result.
+- This is an instruction to the agent, so it can be missed.
+- Not yet tried. There is no study of it (no study found).
+
+**Credits.** The rules are written in this tool's own words. No text is copied. It works without any of these installed.
+
+| Source | What it is |
+|---|---|
+| [i-have-adhd](https://github.com/ayghri/i-have-adhd) by Ayoub Ghriss | A plugin, MIT License |
+| [clearly](https://github.com/evemcgivern/agent-skills/tree/main/plugins/writing/skills/clearly) and [table](https://github.com/evemcgivern/agent-skills/tree/main/plugins/writing/skills/table) | Skills in the writing plugin by Eve McGivern, MIT License |
+| [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/) | A copyrighted standard. This uses ideas from ASD-STE100 and is not checked against it |
+| William Strunk Jr., *The Elements of Style* | A writing guide, by way of `clearly` |
+
 ## Cleanup walk
 
 `/fog cleanup` (Codex: `$fog cleanup`) goes through your setup, four questions at most at a time:
@@ -1062,7 +1102,7 @@ Run `/hooks` and approve the new hooks. To remove them, delete those entries. Wi
 - **Top 3 is tested with made-up data only.** Check-ins had one live try in Claude Code. A live Claude Code session start, Codex and Windows are not tried. The check-in box shows on a message, so it cannot appear while you are away.
 - **Windows is not tested.**
 - **Breaks and focus have had one live try**, in macOS Terminal ([what was seen](https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/trials/2026-12-07-macos-pane-trial.md#build-try)). In Claude Code: the dot, the maze, cards, tiny steps, the cleanup walk and the focus timer. In Codex: the dot window opening, cards, a focus time up and the closing line after `g`.
-- **Not seen live:** `m = 5 more minutes`, the 3 quiet seconds rule, the tiny steps "help" offer, "still" and "motion off", the 60 second card, the check timer, the maze or the dot to the end in Codex, tmux and iTerm splits, and a data folder with spaces or quotes.
+- **Not seen live:** "simpler", `m = 5 more minutes`, the 3 quiet seconds rule, the tiny steps "help" offer, "still" and "motion off", the 60 second card, the check timer, the maze or the dot to the end in Codex, tmux and iTerm splits, and a data folder with spaces or quotes.
 - **Windows, WSL and Linux are not tried** for breaks and focus. Only automated tests cover them.
 - A window closed hard may send no cancel notification.
 - On macOS, WezTerm and kitty open a new Terminal window, because the macOS row comes first.

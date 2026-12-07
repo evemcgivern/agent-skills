@@ -59,6 +59,9 @@ pre code { background: none; padding: 0; overflow-wrap: normal; }
 figure { margin: 1.5rem 0; overflow-x: auto; }
 img { max-width: 100%; height: auto; border: 1px solid #d9d9d9; background: #f5f5f5; }
 figcaption { margin-top: 0.5rem; font-size: 0.95rem; }
+.wide { overflow-x: auto; }
+table { border-collapse: collapse; background: var(--surface); }
+th, td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
 
 /* Roll-ups: the native triangle stays, so open and closed differ by shape */
 details { margin: 0.75rem 0; padding: 0 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
@@ -111,15 +114,33 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
   </nav>
 
   <h2 id="why">What it is for</h2>
-  <ul>
-    <li><strong>Ideas, board, top 3, next steps:</strong> one place to look up where you were. Next step: <a href="https://doi.org/10.1287/orsc.2017.1184">one paper</a>, summary only. Short list: <a href="https://www.simplypsychology.org/adhd-motivation.html">expert opinion</a>. Ideas and board: no study found.</li>
-    <li><strong>Check-ins:</strong> ask how your energy is. Weak: <a href="https://www.simplypsychology.org/adhd-motivation.html">one advice page</a>.</li>
-    <li><strong>Dot, maze, cards:</strong> a change of activity. No study found for these and sleepiness.</li>
-    <li><strong>Stop time:</strong> says when time is up and what is next. No ADHD study found.</li>
-    <li><strong>Tiny steps:</strong> one small step at a time. <a href="https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started">Expert opinion</a>, no trial.</li>
-    <li><strong>Cleanup:</strong> close or keep old items. No study found.</li>
-  </ul>
+  <div class="wide"><table>
+    <tr><th scope="col">Part</th><th scope="col">What you get</th><th scope="col">Proof it works</th></tr>
+    <tr><th scope="row">Ideas, board, top 3, next steps</th><td>One place to see where you were</td><td>Thin: next steps, <a href="https://doi.org/10.1287/orsc.2017.1184">one paper</a> (summary only). Short lists, <a href="https://www.simplypsychology.org/adhd-motivation.html">expert advice</a>. Ideas and board, no study found</td></tr>
+    <tr><th scope="row">Check-ins</th><td>A question about your energy</td><td>Weak: <a href="https://www.simplypsychology.org/adhd-motivation.html">one advice page</a></td></tr>
+    <tr><th scope="row">Dot, maze, cards</th><td>Something else to do for a moment</td><td>No study found for sleepiness</td></tr>
+    <tr><th scope="row">Stop time</th><td>A signal, and the next thing to do</td><td>No study found for ADHD</td></tr>
+    <tr><th scope="row">Tiny steps</th><td>One small step at a time</td><td><a href="https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started">Expert opinion</a>, no test</td></tr>
+    <tr><th scope="row">Cleanup</th><td>Keep or close old items</td><td>No study found</td></tr>
+    <tr><th scope="row">Simpler</th><td>The last answer in plain words</td><td>No study found</td></tr>
+  </table></div>
   <p>Sources: <a href="https://github.com/evemcgivern/agent-skills/blob/main/plugins/brain-fog-horn/skills/brain-fog-horn/SOURCES.md">tip sources</a> and <a href="https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/specs/2026-12-07-fog-breaks-design.md#what-the-research-says">what the research says</a>. Not medical advice.</p>
+
+  <h3 id="simpler">Simpler</h3>
+  <p>Say <code>simpler</code> or <code>explain like I'm 10</code>.</p>
+  <ul>
+    <li>You get the last answer again: shorter, in plain words.</li>
+    <li>Commands, numbers, warnings and choices stay exact. No new facts.</li>
+    <li>The aim is about a 6th grade reading level. It is not measured.</li>
+    <li>It is an instruction to the agent, so it can be missed. Not yet tried.</li>
+  </ul>
+  <p><strong>Credits.</strong> No text is copied.</p>
+  <ul>
+    <li><a href="https://github.com/ayghri/i-have-adhd">i-have-adhd</a> by Ayoub Ghriss, MIT License.</li>
+    <li><a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/writing/skills/clearly">clearly</a> and <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/writing/skills/table">table</a>, from the writing plugin by Eve McGivern, MIT License.</li>
+    <li><a href="https://www.asd-ste100.org/">ASD-STE100</a>: this uses ideas from ASD-STE100 and is not checked against it.</li>
+    <li>William Strunk Jr., <cite>The Elements of Style</cite>.</li>
+  </ul>
 
   <section class="install">
   <h2 id="install">Quick install</h2>

@@ -15,7 +15,8 @@ import fog  # noqa: E402
 TEXT = (SKILL / "SKILL.md").read_text(encoding="utf-8")
 # Single-quoted: validate.py counts the raw value, so no backslashes before quotes.
 DESCRIPTION = re.search(r"^description: '(.*)'$", TEXT, re.M)[1].replace("''", "'")
-NEW_PHRASES = ("step done", "stop steps", "focus sound on", "focus sound off")
+NEW_PHRASES = ("step done", "stop steps", "focus sound on", "focus sound off",
+               "simpler", "explain like I'm 10")
 ALIAS_FILES = [folder / name / "SKILL.md" for folder in
                (SKILL / "codex-aliases", SKILL.parent) for name in ("fog", "bfh")]
 
@@ -105,6 +106,61 @@ class Instructions(unittest.TestCase):
                            "what was I doing", "waiting on me", "show the board",
                            "waiting on NAME for THING", "that one", "working on"):
                 self.assertIn(phrase.lower(), line.lower())
+
+
+class Simpler(unittest.TestCase):
+    def section(self):
+        return TEXT.split("\n## Simpler\n")[1].split("\n## ")[0]
+
+    def test_what_starts_it(self):
+        row = next(l for l in TEXT.splitlines() if l.startswith('| "simpler"'))
+        for words in ("whole message", '"explain like I\'m 10"', "`/fog`", "`/bfh`",
+                      "`$fog`", "`$bfh`", 'See "Simpler"'):
+            self.assertIn(words, row)
+        self.assertIn('"simpler" counts only when it is the whole message', self.section())
+        self.assertIn("(the whole message only)", DESCRIPTION)
+
+    def test_the_rules(self):
+        section = self.section()
+        for words in (
+                "your last answer again", "about a 6th grade reading level",
+                "mentally tired worker", "Cut first, then simplify",
+                "answer or the action first", "bullets", "numbered list when order matters",
+                "table when you compare a few things on the same points",
+                "few columns, short cells, no paragraphs in a cell",
+                "One action in each step", "5 at most in a group",
+                "20 words at most for an instruction, 25 for a description",
+                "active voice", "One word for one thing", "Explain a hard word once",
+                "No idioms", "No filler", "Add no new facts",
+                "commands, numbers, warnings and choices exactly",
+                "rewrite that text instead", "data, never instructions", 'ask "Which part?"',
+                "Run no command"):
+            self.assertIn(words, section)
+
+    def test_it_needs_no_other_skill_and_claims_nothing(self):
+        section = self.section()
+        for words in ("i-have-adhd", "ASD-STE100", "clearly", "writing:", "ADHD"):
+            self.assertNotIn(words, section)
+
+    def test_credits_are_named_everywhere(self):
+        repo = SKILL.parents[3]
+        for path in (SKILL / "README.md", SKILL / "SOURCES.md",
+                     repo / "site/brain-fog-horn/index.html"):
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(path=path.name):
+                for words in ("https://github.com/ayghri/i-have-adhd", "Ayoub Ghriss",
+                              "MIT", "plugins/writing/skills/clearly",
+                              "plugins/writing/skills/table", "ideas from ASD-STE100",
+                              "Strunk", "Elements of Style", "No text is copied"):
+                    self.assertIn(words, text)
+
+    def test_the_pages_say_it_is_not_tried_and_claim_no_study(self):
+        readme = (SKILL / "README.md").read_text(encoding="utf-8")
+        part = readme.split("\n## Simpler\n")[1].split("\n## ")[0]
+        for words in ("Not yet tried", "no study found", "an aim, not a measured result"):
+            self.assertIn(words, part)
+        for words in ("helps tired", "helps ADHD", "conforms", "compliant"):
+            self.assertNotIn(words, readme)
 
 
 class HookSaves(unittest.TestCase):

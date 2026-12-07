@@ -65,4 +65,4 @@ The finished feature, tried by the owner in macOS Terminal, 2026-12-07.
 - Codex ran in Full Access, so no permission prompt was seen.
 - The released 0.2.0 plugin's hooks were also installed in Codex, so the new message-hook behaviour was **not** tried there.
 
-Not seen: `m = 5 more minutes`, the 3 quiet seconds rule, the tiny steps "help" offer, "still" and "motion off", the 60 second card, the check timer, the maze or the dot to the end in Codex, tmux and iTerm splits, a data folder with spaces or quotes, Windows, WSL and Linux.
+Not seen: "simpler" (added after the try), `m = 5 more minutes`, the 3 quiet seconds rule, the tiny steps "help" offer, "still" and "motion off", the 60 second card, the check timer, the maze or the dot to the end in Codex, tmux and iTerm splits, a data folder with spaces or quotes, Windows, WSL and Linux.
