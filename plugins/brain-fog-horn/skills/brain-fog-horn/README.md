@@ -617,9 +617,9 @@ A stop time for work you enjoy, and tiny steps for work that drains you.
 
 `/fog focus 25 then open the report` opens a timer pane for 1 to 240 minutes. It shows the minutes left and your "then" line, and redraws once a minute. In tmux, iTerm, Terminal, Windows Terminal and kitty it asks to leave the keyboard where it is (not tried). Elsewhere it may take it.
 
-- While it counts, the pane offers only `e = end`. Click the pane first if you want to use it.
-- At time up it says `Time is up.` in words, sends one notification that names the next thing, and offers `g = go   m = 5 more   e = end`. It ignores every other key, including Enter, Escape and `q`.
-- `g` shows your "then" line for a few seconds and closes. It opens and runs nothing. `m` adds 5 minutes, twice at most. `e` closes the pane.
+- While it counts, the pane offers only `e = close`. Click the pane first if you want to use it.
+- At time up it says `Time is up.` in words, sends one notification that names the next thing, and offers three keys, one to a line: `g = switch now`, `m = 5 more minutes`, `e = close`. It ignores every other key, including Enter, Escape and `q`.
+- `g` shows your "then" line for a few seconds and closes. It opens and runs nothing. `m` adds 5 minutes, twice at most; after that only the `g` and `e` lines show. `e` closes the pane.
 - "focus sound on" adds one chime at time up. It is off until you ask.
 - If time up is not answered while the pane stays open, your next chat message also shows once, for example: `Time was up at 3:25. Next: open the report`. This needs the Claude Code plugin, or [the optional hook in Codex](#optional-top-3-and-check-ins-in-codex).
 - One timer at a time. A second one says how many minutes are left and asks: replace it, or keep it.
@@ -633,7 +633,7 @@ A stop time for work you enjoy, and tiny steps for work that drains you.
 
 ### Check timer (for fog-study)
 
-`fog.py focus --check` opens a 10 minute pane that sends one fixed notification, `10 minutes in. Where are you?`, and offers only `e = end`. It does not start while another timer is open, and says so.
+`fog.py focus --check` opens a 10 minute pane that sends one fixed notification, `10 minutes in. Where are you?`, and offers only `e = close`. It does not start while another timer is open, and says so.
 
 ### Where it opens
 

@@ -25,8 +25,7 @@ CHECK_MINUTES = 10
 CHECK_TEXT = "10 minutes in. Where are you?"
 CANCEL_TEXT = "Focus run cancelled."
 
-_GO, _MORE, _END = "g = go", "m = 5 more", "e = end"
-_GAP = "   "
+_GO, _MORE, _END = "g = switch now", "m = 5 more minutes", "e = close"
 
 
 def time_up_text(then: str) -> str:
@@ -63,7 +62,7 @@ class Timer:
         self._then = fog.plain(pane.then)
         self._sent: bool | None = None  # what happened to the time-up notification
         self._went: float | None = None  # "g" was pressed
-        self._keys: tuple[int, str] | None = None  # the labels row last drawn
+        self._keys: tuple[int, list[str]] | None = None  # first row and labels last drawn
 
     def start(self, now: float) -> list[str]:
         self.pane.ends_at = now + self.pane.minutes * 60
@@ -82,7 +81,7 @@ class Timer:
             key = self._key(event)
             if key not in [label[0] for label in self._offered()]:
                 continue
-            self._keys = None  # the screen changes: the old row takes no press
+            self._keys = None  # the screen changes: the old rows take no press
             if key == "e":
                 self.done = True
                 actions.append("close")
@@ -126,17 +125,17 @@ class Timer:
                 return [TOO_SMALL]
             self.bold = set(range(len(lines)))
             return lines
-        keys = _GAP.join(self._offered())
+        keys = self._offered()  # one to a row
         head, then, tail = self._text(now)
         head, tail = ([row for text in part for row in _wrap(text, cols)]
                       for part in (head, tail))
-        tail += ["", keys]
+        tail += ["", *keys]
         # Only the "then" text gives up rows, so "Time is up." is always there.
         lines = head + _cut(_wrap(then, cols), rows - len(head) - len(tail),
                             cols) + tail
-        if len(keys) > cols or len(lines) > rows:
+        if max(map(len, keys)) > cols or len(lines) > rows:
             return [TOO_SMALL]
-        self._keys = (len(lines) - 1, keys)
+        self._keys = (len(lines) - len(keys), keys)
         return lines
 
     def cancel(self) -> list[str]:
@@ -175,10 +174,8 @@ class Timer:
         if isinstance(event, Key):
             return event.name
         if isinstance(event, Mouse) and event.kind == "press" and self._keys:
-            row, line = self._keys
-            if event.y == row:
-                for label in self._offered():
-                    at = line.index(label)
-                    if at <= event.x < at + len(label):
-                        return label[0]
+            first, labels = self._keys
+            at = event.y - first
+            if 0 <= at < len(labels) and 0 <= event.x < len(labels[at]):
+                return labels[at][0]
         return ""

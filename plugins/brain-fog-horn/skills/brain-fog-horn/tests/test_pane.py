@@ -21,7 +21,7 @@ from term import Key, Mouse
 START = 1000.0
 ABANDONED = ["No timer is running yet.", "Press g to start 25 minutes.",
              "Close this window to stop."]
-KEYS = "g = go   m = 5 more   e = end"
+KEYS = ["g = switch now", "m = 5 more minutes", "e = close"]
 
 
 class FakeTerminal:
@@ -196,11 +196,12 @@ class TimerRun(Case):
 
     def test_a_click_lands_on_the_label_drawn_at_the_top_left(self):
         made, seen = self.make(minutes=1), []
-        click = Mouse("press", KEYS.index("m = 5"), 4)
+        click = Mouse("press", 0, 5)
         terminal = self.go(made, [wait(60), (0.1, [click]),
                                   self.saw(made, seen), press("e")])
         self.assertIn("\x1b[1;1H\x1b[2KTime is up.", terminal.text)
-        self.assertIn(f"\x1b[5;1H\x1b[2K{KEYS}", terminal.text)
+        for row, label in enumerate(KEYS, 5):
+            self.assertIn(f"\x1b[{row};1H\x1b[2K{label}", terminal.text)
         self.assertEqual((seen[0].state, seen[0].more_used), ("running", 1))
 
     def test_a_run_overdue_at_a_key_still_sends_time_up(self):
@@ -218,7 +219,8 @@ class TimerRun(Case):
         made = self.make(minutes=1, then="read the next part " * 60)
         terminal = self.go(made, [wait(60), press("e")])
         self.assertIn("Time is up.", terminal.text)
-        self.assertIn(KEYS, terminal.text)
+        for label in KEYS:
+            self.assertIn(label, terminal.text)
         self.assertNotIn(games.TOO_SMALL, terminal.text)
 
 

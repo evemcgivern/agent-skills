@@ -58,7 +58,7 @@ The owner chose A. They chose to design the break tools and the focus pane toget
 ## Missed time up, keys and the way back
 
 - If time up has not been answered in the pane, the next chat message also shows once: "Time was up at 3:25. Next: open the report." Messages say a notification was "sent", never "delivered".
-- The timer pane opens without taking the keyboard. It shows `g = go   m = 5 more   e = end` and ignores every other key, including Enter. Break tools take the keyboard and give it back when they close.
+- The timer pane opens without taking the keyboard. It shows `g = switch now`, `m = 5 more minutes` and `e = close`, one to a line (owner wording, 2026-12-07), and ignores every other key, including Enter. Break tools take the keyboard and give it back when they close.
 - A break ends with "Back to: <next step>" when one is saved, and nothing moves on that screen.
 - A flipped card stays until a key is pressed, 60 seconds at most. This replaces the 20 seconds above.
 - "motion off" and "motion on" are saved settings with the same effect as "still". Time up is shown in words, not colour alone. The timer redraws once a minute. A window too small says "make this window bigger".
@@ -110,16 +110,16 @@ Try the first row that fits. A tmux session wins everywhere.
 - The pane shows the minutes left and the "then" line. It can sit open while you work.
 - **At time up:** one Mac notification naming the next thing, and the pane changes.
 - A chime is optional and off by default. "focus sound on" and "focus sound off" set it. One chime, never repeated.
-- The pane offers "go", "5 more" and "end". "5 more" can be taken twice. After that only "go" and "end" are offered. Each time up sends one notification. "end" closes the pane and nothing else happens.
+- The pane offers "switch now", "5 more minutes" and "close" (owner wording, 2026-12-07). "5 more minutes" can be taken twice. After that only "switch now" and "close" are offered. Each time up sends one notification. "close" closes the pane and nothing else happens.
 - A run starts only after the pane reports it is ready, within 6 seconds. If it does not, print the command to run by hand and say plainly that no timer is running.
-- "go" shows the "then" line large for a few seconds and closes. It opens and runs nothing.
+- "switch now" shows the "then" line large for a few seconds and closes. It opens and runs nothing.
 - One focus run at a time. Starting a second says how many minutes are left and asks: replace it, or keep the current one.
 - Closing the pane or window cancels the run and sends one "focus run cancelled" notification. A run left behind by a crash is removed by the next command.
 - The run is kept in its own file, not `focus.json`.
 
 ## Focus pane: check mode
 
-For the study companion: a fixed-length timer that sends one fixed notification, "10 minutes in. Where are you?", and offers only "end". If a stop time is already running, it does not start, and says so.
+For the study companion: a fixed-length timer that sends one fixed notification, "10 minutes in. Where are you?", and offers only "close" (owner wording, 2026-12-07). If a stop time is already running, it does not start, and says so.
 
 ## Focus: tiny steps
 

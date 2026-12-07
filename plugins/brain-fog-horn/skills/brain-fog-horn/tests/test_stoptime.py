@@ -8,7 +8,7 @@ import runs
 import stoptime
 from term import Key, Mouse
 
-KEYS = "g = go   m = 5 more   e = end"
+KEYS = ["g = switch now", "m = 5 more minutes", "e = close"]
 
 
 def focus_timer(minutes=25, then="open the report", sound=False):
@@ -42,11 +42,11 @@ class TimerTest(pane_base.NoLaunch):
         timer = focus_timer()
         timer.start(0.0)
         self.assertEqual(timer.frame(48, 12, 0.0),
-                         ["25 min left", "Then: open the report", "", "e = end"])
+                         ["25 min left", "Then: open the report", "", "e = close"])
         check = check_timer()
         check.start(0.0)
         self.assertEqual(check.frame(48, 12, 0.0),
-                         ["10 min left", "Study check", "", "e = end"])
+                         ["10 min left", "Study check", "", "e = close"])
 
     def test_time_up_notifies_once_and_changes_the_pane(self):
         timer = focus_timer(minutes=25, then="open the report")
@@ -73,14 +73,14 @@ class TimerTest(pane_base.NoLaunch):
         timer = focus_timer(minutes=1)
         timer.start(0.0)
         timer.tick(60.0)
-        self.assertIn(KEYS, timer.frame(48, 12, 60.0))
+        self.assertEqual(timer.frame(48, 12, 60.0)[-3:], KEYS)
         self.assertEqual(timer.feed([Key("m")], 61.0), ["save"])
         self.assertEqual((timer.pane.state, timer.pane.ends_at), ("running", 361.0))
         self.assertIn("5 min left", timer.frame(48, 12, 61.0))
         timer.tick(361.0)
         timer.feed([Key("m")], 362.0)
         timer.tick(662.0)
-        self.assertIn("g = go   e = end", timer.frame(48, 12, 663.0))
+        self.assertEqual(timer.frame(48, 12, 663.0)[-3:], ["", KEYS[0], KEYS[2]])
         self.assertEqual(timer.feed([Key("m")], 664.0), [])
         self.assertEqual(timer.pane.more_used, stoptime.MORE_MAX)
 
@@ -140,17 +140,16 @@ class TimerTest(pane_base.NoLaunch):
 
     def test_a_press_on_a_label_works_like_its_key(self):
         timer = time_up_timer()
-        row = timer.frame(48, 12, 1.0).index(KEYS)
-        for event in (Mouse("press", 7, row), Mouse("press", 0, row - 1),
+        row = timer.frame(48, 12, 1.0).index(KEYS[0])
+        for event in (Mouse("press", len(KEYS[0]), row), Mouse("press", 0, row - 1),
                       Mouse("drag", 0, row), Mouse("release", 0, row),
-                      Mouse("press", 40, row)):
+                      Mouse("press", 0, row + 3), Mouse("press", 40, row + 1)):
             self.assertEqual(timer.feed([event], 1.0), [], event)
-        self.assertEqual(timer.feed([Mouse("press", KEYS.index("5"), row)], 1.0),
-                         ["save"])
+        self.assertEqual(timer.feed([Mouse("press", 4, row + 1)], 1.0), ["save"])
         self.assertEqual(timer.pane.more_used, 1)
-        # The old row is gone until the next frame is drawn.
+        # The old rows are gone until the next frame is drawn.
         self.assertEqual(timer.feed([Mouse("press", 0, row)], 1.0), [])
-        row = timer.frame(48, 12, 2.0).index("e = end")
+        row = timer.frame(48, 12, 2.0).index("e = close")
         self.assertEqual(timer.feed([Mouse("press", 0, row)], 2.0), ["close"])
 
     def test_redraws_once_a_minute(self):
@@ -161,7 +160,7 @@ class TimerTest(pane_base.NoLaunch):
     def test_time_up_is_in_words(self):
         timer = time_up_timer()
         frame = timer.frame(48, 12, 1.0)
-        self.assertEqual(frame, ["Time is up.", "Next: open the report", "", KEYS])
+        self.assertEqual(frame, ["Time is up.", "Next: open the report", "", *KEYS])
         self.assertNotIn("\x1b", "".join(frame))
         self.assertEqual(timer.bold, set())
 
@@ -174,7 +173,7 @@ class TimerTest(pane_base.NoLaunch):
         timer.feed([Key("m")], 1.0)
         timer.tick(301.0)
         self.assertEqual(timer.frame(48, 12, 301.0),
-                         ["Time is up.", "Next: open the report", "", KEYS])
+                         ["Time is up.", "Next: open the report", "", *KEYS])
 
     def test_check_mode_offers_only_end_and_its_fixed_text(self):
         timer = check_timer()
@@ -184,7 +183,7 @@ class TimerTest(pane_base.NoLaunch):
         self.assertEqual(timer.feed([Key("m")], 601.0), [])
         self.assertEqual(timer.feed([Key("g")], 601.0), [])
         self.assertEqual(timer.frame(48, 12, 601.0),
-                         [stoptime.CHECK_TEXT, "", "e = end"])
+                         [stoptime.CHECK_TEXT, "", "e = close"])
         self.assertEqual(timer.feed([Key("e")], 602.0), ["close"])
 
     def test_time_up_after_a_long_gap_notifies_once(self):
@@ -212,15 +211,15 @@ class TimerTest(pane_base.NoLaunch):
         timer = focus_timer(minutes=1, then="read the next part " * 60)
         timer.start(0.0)
         running = timer.frame(48, 14, 0.0)
-        self.assertEqual((running[0], running[-1]), ("1 min left", "e = end"))
+        self.assertEqual((running[0], running[-1]), ("1 min left", "e = close"))
         self.assertTrue(running[-3].endswith("..."))
         timer.tick(60.0)
         timer.notified(True)
         frame = timer.frame(48, 14, 60.0)
         self.assertEqual(len(frame), 14)
-        self.assertEqual((frame[0], frame[-1]), ("Time is up.", KEYS))
+        self.assertEqual((frame[0], frame[-3:]), ("Time is up.", KEYS))
         self.assertIn("Notification sent.", frame)
-        self.assertTrue(frame[-4].endswith("..."))
+        self.assertTrue(frame[-6].endswith("..."))
         self.assertTrue(all(stoptime.term._fit(line, 48) == line for line in frame))
         timer.feed([Key("g")], 61.0)
         large = timer.frame(48, 14, 61.0)
@@ -234,7 +233,7 @@ class TimerTest(pane_base.NoLaunch):
         self.assertEqual(timer.frame(5, 12, 0.0), [stoptime.TOO_SMALL])
         self.assertEqual(timer.frame(48, 2, 0.0), [stoptime.TOO_SMALL])
         self.assertEqual(len(notices(timer.tick(60.0))), 1)
-        self.assertEqual(timer.frame(20, 12, 60.0), [stoptime.TOO_SMALL])
+        self.assertEqual(timer.frame(17, 12, 60.0), [stoptime.TOO_SMALL])
 
 
 if __name__ == "__main__":

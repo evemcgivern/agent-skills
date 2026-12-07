@@ -50,9 +50,9 @@ class MissedTimeUp(NoLaunch):
 
     def test_answered_time_up_shows_nothing(self):
         found = self.pane()
-        runs.remove(found.id)  # "go" or "end"
+        runs.remove(found.id)  # "switch now" or "close"
         self.assertIsNone(self.say("hello"))
-        self.pane(state="running", ends_at=time.time() + 300)  # "5 more"
+        self.pane(state="running", ends_at=time.time() + 300)  # "5 more minutes"
         self.assertIsNone(self.say("hello again"))
 
     def test_missed_line_note_has_no_user_text(self):
