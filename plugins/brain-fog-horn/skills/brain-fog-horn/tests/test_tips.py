@@ -124,7 +124,7 @@ class BreakTips(Base):
         expected = {
             7: ("A short nap can help you feel more alert.",
                 "https://pmc.ncbi.nlm.nih.gov/articles/PMC8507757/"),
-            8: ("Bright light helps a little with daytime alertness.",
+            8: ("Bright light may help you feel a little more alert in the daytime.",
                 "https://pmc.ncbi.nlm.nih.gov/articles/PMC8848614"),
             9: ("Caffeine can ease afternoon sleepiness. Skip it if it is not right for you.",
                 "https://pubmed.ncbi.nlm.nih.gov/9401427/"),
@@ -136,6 +136,24 @@ class BreakTips(Base):
             section = (SKILL / "SOURCES.md").read_text(encoding="utf-8").split(f"## {number}. ")[1]
             self.assertIn(text, section)
             self.assertIn(link, section)
+
+    def test_the_break_tips_name_the_article_and_state_the_limits(self):
+        expected = {
+            7: ("Effects of a Short Daytime Nap on the Cognitive Performance", "IJERPH 2021",
+                ("small effect", "lab studies", "modest quality", "15 to 90 minutes",
+                 "mean 55")),
+            8: ("Alerting effects of light in healthy individuals", "Neural Regen Res 2022",
+                ("self-reported only (SMD 0.22)",
+                 "objective alertness showed no significant effect")),
+            9: ("Suppression of sleepiness in drivers", "Psychophysiology 1997",
+                ("Reyner and Horne", "driving simulator")),
+        }
+        for number, (title, journal, notes) in expected.items():
+            _, _, source, _, evidence = tips.TIPS[number - 1]
+            self.assertIn(title, source)
+            self.assertIn(journal, source)
+            for note in notes:
+                self.assertIn(note, source + "; " + evidence)
 
     def test_tip_10_is_refused(self):
         done = self.fog("tip", "10")

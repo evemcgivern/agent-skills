@@ -45,19 +45,26 @@ TIPS = (
      "weak (three cases of listening therapy, not everyday sound)"),
     ("Short nap",
      "A short nap can help you feel more alert.",
-     "A review of 11 studies",
+     'A review of 11 studies, "Effects of a Short Daytime Nap on the Cognitive '
+     'Performance: A Systematic Review and Meta-Analysis" (IJERPH 2021)',
      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8507757/",
-     "a review of 11 studies; not tested in adults with ADHD for this"),
+     "a review of 11 studies, small effect, lab studies, modest quality, "
+     "naps of 15 to 90 minutes (mean 55); not tested in adults with ADHD for this"),
     ("Bright light",
-     "Bright light helps a little with daytime alertness.",
-     "A review of 29 studies",
+     "Bright light may help you feel a little more alert in the daytime.",
+     'A review of 29 studies, "Alerting effects of light in healthy individuals: '
+     'a systematic review and meta-analysis" (Neural Regen Res 2022)',
      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8848614",
-     "a review of 29 studies, modest quality; not tested in adults with ADHD for this"),
+     "a review of 29 studies, modest quality; the daytime gain was self-reported "
+     "only (SMD 0.22), objective alertness showed no significant effect; "
+     "not tested in adults with ADHD for this"),
     ("Caffeine",
      "Caffeine can ease afternoon sleepiness. Skip it if it is not right for you.",
-     "A study of 12 sleepy drivers",
+     'A study of 12 sleepy drivers, Reyner and Horne, "Suppression of sleepiness '
+     'in drivers: combination of caffeine with a short nap" (Psychophysiology 1997)',
      "https://pubmed.ncbi.nlm.nih.gov/9401427/",
-     "one small study, abstract only; not tested in adults with ADHD for this"),
+     "one small study in a driving simulator, abstract only; "
+     "not tested in adults with ADHD for this"),
 )
 NOT_ADVICE = "Not medical advice."
 SOURCES_FILE = "SOURCES.md"  # in the skill folder: every tip with its full source

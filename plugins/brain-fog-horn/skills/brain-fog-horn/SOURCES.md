@@ -47,23 +47,23 @@ Every tip in the tool, with its full source and how strong the evidence is. The 
 ## 7. Short nap
 
 - **Tip:** A short nap can help you feel more alert.
-- **Source:** A review of 11 studies
+- **Source:** A review of 11 studies, "Effects of a Short Daytime Nap on the Cognitive Performance: A Systematic Review and Meta-Analysis" (IJERPH 2021)
 - **Link:** https://pmc.ncbi.nlm.nih.gov/articles/PMC8507757/
-- **Evidence:** a review of 11 studies; not tested in adults with ADHD for this
+- **Evidence:** a review of 11 studies, small effect, lab studies, modest quality, naps of 15 to 90 minutes (mean 55); not tested in adults with ADHD for this
 
 ## 8. Bright light
 
-- **Tip:** Bright light helps a little with daytime alertness.
-- **Source:** A review of 29 studies
+- **Tip:** Bright light may help you feel a little more alert in the daytime.
+- **Source:** A review of 29 studies, "Alerting effects of light in healthy individuals: a systematic review and meta-analysis" (Neural Regen Res 2022)
 - **Link:** https://pmc.ncbi.nlm.nih.gov/articles/PMC8848614
-- **Evidence:** a review of 29 studies, modest quality; not tested in adults with ADHD for this
+- **Evidence:** a review of 29 studies, modest quality; the daytime gain was self-reported only (SMD 0.22), objective alertness showed no significant effect; not tested in adults with ADHD for this
 
 ## 9. Caffeine
 
 - **Tip:** Caffeine can ease afternoon sleepiness. Skip it if it is not right for you.
-- **Source:** A study of 12 sleepy drivers
+- **Source:** A study of 12 sleepy drivers, Reyner and Horne, "Suppression of sleepiness in drivers: combination of caffeine with a short nap" (Psychophysiology 1997)
 - **Link:** https://pubmed.ncbi.nlm.nih.gov/9401427/
-- **Evidence:** one small study, abstract only; not tested in adults with ADHD for this
+- **Evidence:** one small study in a driving simulator, abstract only; not tested in adults with ADHD for this
 
 ## Labels in the phrase table
 
