@@ -101,6 +101,56 @@ class Box(Base):
         self.assertEqual(len([s for s in shown if s]), 1)
 
 
+class AfterTop3(Base):
+    """A TOP 3 box asks a question, so the check-in waits a full interval."""
+
+    def on(self):
+        settings.save(checkin_minutes=45, top3=True)
+        self.write_state(checkin={"last": time.time() - 50 * 60, "sid": "", "at": 0})
+        self.session(1)
+
+    def test_no_check_in_right_after_the_start_box(self):
+        self.on()
+        self.assertIn("TOP 3", self.text(self.hook("SessionStart", source="startup",
+                                                   session_id="a")))
+        self.assertIsNone(self.say("fix the login bug", session_id="a"))
+        self.assertLess(time.time() - self.state()["checkin"]["last"], 30)
+
+    def test_no_check_in_beside_the_first_message_box(self):
+        self.on()
+        self.fog("top3")
+        self.fog("top3", "--yes")
+        self.due()  # the commands above restarted the interval
+        out = self.text(self.say("hello", session_id="a"))
+        self.assertIn("TOP 3", out)
+        self.assertNotIn("CHECK-IN", out)
+        self.assertEqual(self.state()["checkin"]["sid"], "")  # nothing was asked
+        self.assertLess(time.time() - self.state()["checkin"]["last"], 30)
+
+    def due(self):
+        self.write_state(**dict(self.state(), checkin={
+            "last": time.time() - 50 * 60, "sid": "", "at": 0}))
+
+    def saved(self):
+        self.on()
+        self.fog("top3")
+        self.fog("top3", "--yes")
+        self.due()
+
+    def test_a_check_in_shows_when_the_saved_items_are_all_done(self):
+        self.saved()
+        (self.root / "claude" / "projects" / "-work" / "sess-1.jsonl").unlink()
+        out = self.text(self.say("hello", session_id="a"))
+        self.assertNotIn("TOP 3", out)
+        self.assertIn("CHECK-IN", out)
+
+    def test_a_check_in_shows_when_number_1_is_this_session(self):
+        self.saved()
+        out = self.text(self.say("hello", session_id="sess-1"))
+        self.assertNotIn("TOP 3", out)
+        self.assertIn("CHECK-IN", out)
+
+
 class Answers(Base):
     def asked(self, sid="a"):
         settings.save(checkin_minutes=45, top3=False)
@@ -211,7 +261,7 @@ class Answers(Base):
 
 
 class WithTheTop3(Base):
-    def test_both_boxes_can_show_in_one_message(self):
+    def test_the_check_in_waits_after_the_top_3_box(self):
         self.session(1, 90)
         self.session(2, 30)
         self.start()
@@ -222,8 +272,7 @@ class WithTheTop3(Base):
         self.write_state(**state)
         text = self.text(self.say("hello", session_id="elsewhere"))
         self.assertIn("Your #1 is", text)
-        self.assertIn("CHECK-IN", text)
-        self.assertLess(text.index("TOP 3"), text.index("CHECK-IN"))
+        self.assertNotIn("CHECK-IN", text)
 
     def test_checkin_commands_are_documented_forms(self):
         import fog
