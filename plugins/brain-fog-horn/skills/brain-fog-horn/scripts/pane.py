@@ -83,6 +83,9 @@ class _View:
     def close(self, now: float) -> None:
         pass  # only a timer has something to say
 
+    def drawn(self) -> None:
+        pass  # only a timer has something that waits for the screen
+
 
 class _Game(_View):
     def __init__(self, pane, now: float):
@@ -114,6 +117,7 @@ class _Timer(_View):
         self._timer = stoptime.Timer(pane)
         self._notifier, self._chimer = notifier, chimer
         self._raiser = raiser  # takes nothing: brings this window forward
+        self._slow: list[str] = []  # done once the screen shows the change
 
     def frame(self, cols: int, rows: int, now: float):
         lines = self._timer.frame(cols, rows, now)
@@ -128,29 +132,43 @@ class _Timer(_View):
         self._act(self._timer.tick(now))
         self._act(self._timer.cancel())
 
+    def drawn(self) -> None:
+        """The notification, the raise and the chimes. A slow one must not
+        hold up the screen, so they come after it is drawn."""
+        import runs
+
+        waiting, self._slow = self._slow, []
+        for action in waiting:
+            if self.done:
+                return
+            if action == "front":
+                self._timer.raised(self._raiser())
+            elif action == "chime":
+                # Beside the pane: three plays would hold up the screen and keys.
+                threading.Thread(target=self._chimer, daemon=True).start()
+            elif runs.load(self._timer.pane.id) is None:
+                self.done = True  # replaced: say nothing
+            else:
+                self._timer.notified(self._notifier(action[len("notify:"):]))
+
     def _act(self, actions: list[str]) -> None:
         import runs
 
         for action in actions:
             if self.done:
                 return
-            if action.startswith("notify:"):
-                if runs.load(self._timer.pane.id) is None:
-                    self.done = True  # replaced: say nothing
-                    return
-                self._timer.notified(self._notifier(action[len("notify:"):]))
-            elif action == "front":
-                self._timer.raised(self._raiser())
-            elif action == "chime":
-                # Beside the pane: three plays would hold up the screen and keys.
-                threading.Thread(target=self._chimer, daemon=True).start()
-            elif action == "save":
+            if action == "save":
                 try:
                     runs.update(self._timer.pane)
                 except fogfile.SaveError:
                     pass  # the timer goes on
             elif action == "close":
+                self.drawn()  # no later frame: send what waits, then end
                 self.done = True
+            else:
+                if action == "front":
+                    self._timer.raised(True)  # no key counts until it is done
+                self._slow.append(action)
 
 
 class _Waiting(_View):
@@ -204,6 +222,9 @@ def _loop(view, terminal, clock, notifier, chimer, raiser, closing) -> None:
             cols, rows = terminal.size()
             lines, bold = view.frame(cols, rows, clock())
             screen.draw(lines, cols, rows, bold)
+            view.drawn()
+            if view.done:
+                return
             events = terminal.read(games.FRAME_S)  # waits, so nothing spins
         except OSError:
             closing.set()  # the window is gone

@@ -242,19 +242,22 @@ class Front(NoLaunch):
                               "SSH_TTY": "/dev/t"}, "Darwin")):
             self.assertIsNone(self.way(env, system), (env, system))
 
-    def test_front_writes_runs_and_never_raises(self):
+    def test_front_says_if_it_tried_and_never_raises(self):
         written = []
         run = mock.Mock(return_value=mock.Mock(returncode=0))
         way = ("\x1b[5t", [["open", "-a", "Terminal"]])
         with mock.patch.object(notify, "front_way", lambda *a: way), \
                 mock.patch.object(notify.subprocess, "run", run):
             self.assertTrue(notify.front(written.append))
+            # A failed command may still have moved the window.
             run.return_value.returncode = 1
-            self.assertFalse(notify.front(written.append))
+            self.assertTrue(notify.front(written.append))
             run.side_effect = OSError("gone")
-            self.assertFalse(notify.front(written.append))
+            self.assertTrue(notify.front(written.append))
         self.assertEqual(written[0], "\x1b[5t")
         with mock.patch.object(notify, "front_way", lambda *a: None):
+            self.assertFalse(notify.front(written.append))
+        with mock.patch.object(notify, "front_way", side_effect=ValueError):
             self.assertFalse(notify.front(written.append))
 
 

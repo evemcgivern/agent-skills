@@ -187,7 +187,9 @@ def front_way(env: Mapping[str, str], system: str,
 
 
 def front(write: Callable[[str], object]) -> bool:
-    """True if the system was asked to bring the window forward. Never raises."""
+    """True if it tried to bring the window forward, even if that then failed:
+    the window may have moved. Never raises."""
+    way = None
     try:
         way = front_way(os.environ, platform.system(), shutil.which)
         if way is None:
@@ -195,9 +197,11 @@ def front(write: Callable[[str], object]) -> bool:
         sequence, commands = way
         if sequence:
             write(sequence)
-        return all([_run(argv, {}) for argv in commands])
+        for argv in commands:
+            _run(argv, {})
     except Exception:  # a window left behind must not stop a timer
-        return False
+        pass
+    return way is not None
 
 
 if __name__ == "__main__":  # to try it: the window should come forward

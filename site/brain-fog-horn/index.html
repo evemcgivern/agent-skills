@@ -249,7 +249,7 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
     <li>"motion off" and "motion on": slow jumps and no card flip, or movement again. Add "still" to a command for one run.</li>
     <li><code>/fog focus 25 then TEXT</code>: a timer pane, 1 to 240 minutes, with a bar that empties once a minute. At time up it sends one notification that names the next thing, and offers <code>g = switch now</code>, <code>m = 5 more minutes</code> (twice at most) and <code>e = close</code>.</li>
     <li>"focus sound on" and "focus sound off": three short chimes at time up, or none. Off at first.</li>
-    <li>At time up the timer pane asks to come forward (tmux, Apple's Terminal, iTerm, kitty, WezTerm; nowhere else; not tried yet) and then throws away keys for 3 seconds.</li>
+    <li>At time up the timer pane asks to come forward (tmux, Apple's Terminal, iTerm, kitty, WezTerm; nowhere else; not tried yet) and then counts keys and clicks only after 3 quiet seconds: if you are still typing, nothing happens until you stop.</li>
     <li><code>/fog tiny TASK</code>: the agent says what is good enough, then gives one small step. Say "step done" or "stop steps". After each step it offers to open or draft it: say "help". It never sends, publishes, deletes or overwrites (an instruction to the agent, not tried live).</li>
     <li><code>/fog cleanup</code>: goes through open board items, ideas and next steps, and what is switched on. It closes only what you pick.</li>
     <li>"give me a tip" has three new tips: Short nap, Bright light and Caffeine, each with its source and how strong it is. Not medical advice.</li>

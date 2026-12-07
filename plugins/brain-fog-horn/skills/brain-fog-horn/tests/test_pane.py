@@ -196,7 +196,7 @@ class TimerRun(Case):
 
     def test_notify_failure_is_shown_in_the_pane(self):
         self.ok = False
-        terminal = self.go(self.make(minutes=1), [wait(60), press("e")])
+        terminal = self.go(self.make(minutes=1), [wait(60), wait(0.1), press("e")])
         self.assertIn("The notification could not be sent.", terminal.text)
 
     def test_go_draws_the_then_line_bold_and_closes(self):
@@ -208,7 +208,7 @@ class TimerRun(Case):
     def test_a_click_lands_on_the_label_drawn_at_the_top_left(self):
         made, seen = self.make(minutes=1), []
         click = Mouse("press", 0, 5)
-        terminal = self.go(made, [wait(60), (0.1, [click]),
+        terminal = self.go(made, [wait(60), wait(0.1), (0.1, [click]),
                                   self.saw(made, seen), press("e")])
         self.assertIn("\x1b[1;1H\x1b[2KTime is up.", terminal.text)
         for row, label in enumerate(KEYS, 5):
@@ -216,7 +216,8 @@ class TimerRun(Case):
         self.assertEqual((seen[0].state, seen[0].more_used), ("running", 1))
 
     def test_a_run_overdue_at_a_key_still_sends_time_up(self):
-        self.go(self.make(minutes=1), [press("e", after=9999)])
+        # A key from before the screen changed closes nothing.
+        self.go(self.make(minutes=1), [press("e", after=9999), press("e")])
         self.assertEqual(self.sent, ["Time is up. Next: open the report"])
 
     def test_then_text_is_cleaned_before_it_is_drawn(self):
@@ -236,14 +237,34 @@ class TimerRun(Case):
 
 
 class Front(Case):
-    def test_the_window_is_raised_at_time_up_and_then_deaf(self):
+    def test_after_a_raise_typing_does_nothing_until_it_stops(self):
         self.can_raise = True
         made, seen = self.make(minutes=1), []
         self.go(made, [wait(60), press("m", "g", "e"), press("e", after=2),
-                       self.saw(made, seen), press("e", after=2)])
+                       press("m", after=2), self.saw(made, seen),
+                       press("e", after=4)])
         self.assertEqual(len(self.raises), 1)
         self.assertEqual((seen[0].state, seen[0].more_used), ("timeup", 0))
         self.assertIsNone(runs.load(made.id))
+
+    def test_time_up_is_drawn_before_anything_slow(self):
+        made, drawn = self.make(minutes=1, sound=True), []
+        terminal = FakeTerminal([wait(60), press("e")])
+
+        def slow(name, result):
+            def run(*_args):
+                drawn.append((name, "Time is up." in terminal.text))
+                return result
+            return run
+
+        pane.run(made, terminal, terminal.clock, slow("notify", True),
+                 slow("chime", True), raiser=slow("front", False))
+        for thread in threading.enumerate():
+            if thread is not threading.current_thread():
+                thread.join(2)
+        self.assertEqual(sorted(drawn), [("chime", True), ("front", True),
+                                         ("notify", True)])
+        self.assertEqual(drawn[0][0], "notify")
 
     def test_nothing_is_raised_while_it_counts(self):
         self.go(self.make(), [press("e")])

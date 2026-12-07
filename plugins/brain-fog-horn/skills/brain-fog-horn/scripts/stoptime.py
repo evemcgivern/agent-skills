@@ -21,7 +21,7 @@ from term import Key, Mouse  # noqa: E402
 MORE_MAX = 2
 MORE_S = 300
 GO_SHOW_S = 4
-DEAF_S = 3  # after the window came forward: keys typed then are dropped
+QUIET_S = 3  # after a raise, keys count only after this long with none
 CHECK_MINUTES = 10
 BAR_CELLS = 10
 
@@ -72,8 +72,8 @@ class Timer:
         self._sent: bool | None = None  # what happened to the time-up notification
         self._went: float | None = None  # "g" was pressed
         self._keys: tuple[int, list[str]] | None = None  # first row and labels last drawn
-        self._deaf_until = 0.0
-        self._came_forward = False  # the next tick starts the 3 seconds
+        self._quiet_at = 0.0  # input before this is dropped, and moves it on
+        self._raising = False  # the next tick starts the 3 seconds
 
     def start(self, now: float) -> list[str]:
         self.pane.ends_at = now + self.pane.minutes * 60
@@ -85,12 +85,15 @@ class Timer:
         self._sent = ok
 
     def raised(self, ok: bool) -> None:
-        """The pane says whether it brought the window forward."""
-        self._came_forward = ok
+        """The pane says whether it is bringing, or tried to bring, the window
+        forward."""
+        self._raising = ok
 
     def feed(self, events: list, now: float) -> list[str]:
         actions: list[str] = []
-        if self._came_forward or now < self._deaf_until:
+        if self._raising or now < self._quiet_at:
+            if events and not self._raising:
+                self._quiet_at = now + QUIET_S  # still typing
             return actions  # meant for another window
         for event in events:
             if self.done or self._went is not None:
@@ -117,8 +120,8 @@ class Timer:
     def tick(self, now: float) -> list[str]:
         if self.done:
             return []
-        if self._came_forward:  # counted from here: raising can be slow
-            self._came_forward, self._deaf_until = False, now + DEAF_S
+        if self._raising:  # counted from here: raising can be slow
+            self._raising, self._quiet_at = False, now + QUIET_S
         if self._went is not None:
             if now < self._went + GO_SHOW_S:
                 return []

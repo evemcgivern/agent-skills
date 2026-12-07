@@ -164,7 +164,7 @@ class TimerTest(pane_base.NoLaunch):
         self.assertEqual(timer.frame(48, 12, 1.0)[0], "██████████ 5 min left")
         self.assertEqual(timer.frame(48, 12, 181.0)[0], "████░░░░░░ 2 min left")
 
-    def test_keys_are_dropped_for_3_seconds_after_the_window_comes_forward(self):
+    def test_after_a_raise_keys_count_only_after_3_quiet_seconds(self):
         timer = focus_timer(minutes=1)
         timer.start(0.0)
         timer.tick(60.0)
@@ -172,12 +172,16 @@ class TimerTest(pane_base.NoLaunch):
         every = [Key("g"), Key("m"), Key("e")]
         self.assertEqual(timer.feed(every, 60.0), [])  # typed before the change
         timer.tick(65.0)  # a slow system: the 3 seconds count from here
-        self.assertEqual(timer.feed(every, 65.0), [])
-        timer.frame(48, 12, 66.0)
-        row = timer.frame(48, 12, 66.0).index(KEYS[2])
-        self.assertEqual(timer.feed([Mouse("press", 0, row)], 67.9), [])
-        timer.tick(68.0)
-        self.assertEqual(timer.feed([Key("e")], 68.0), ["close"])
+        # Still typing: each dropped key or click starts the 3 seconds again.
+        for second in (65.0, 67.9, 70.8, 73.7):
+            timer.tick(second)
+            self.assertEqual(timer.feed(every, second), [], second)
+        row = timer.frame(48, 12, 74.0).index(KEYS[2])
+        self.assertEqual(timer.feed([Mouse("press", 0, row)], 76.6), [])
+        self.assertEqual(timer.feed([], 79.0), [])  # no input restarts nothing
+        self.assertEqual(timer.feed([Key("x")], 79.0), [])  # any key does
+        self.assertEqual(timer.feed([Key("e")], 81.9), [])
+        self.assertEqual(timer.feed([Key("e")], 85.0), ["close"])
 
     def test_keys_work_at_once_where_the_window_stays_put(self):
         timer = time_up_timer()
