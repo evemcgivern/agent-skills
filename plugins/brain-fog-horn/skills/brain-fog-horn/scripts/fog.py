@@ -48,7 +48,8 @@ OLDER_S = 3 * DAY_S  # a question left this long is only counted
 FORGET_S = 14 * DAY_S
 HIDDEN = "hidden.json"  # session id -> last activity when the user closed it
 SAVING = ("idea", "close", "wait-you", "wait-other", "clear-session", "board-done",
-          "not-today", "top3", "checkin")
+          "not-today", "top3", "checkin", "focus", "focus-sound", "motion", "wakeup",
+          "cards")
 DOUBLE = ("NEEDS YOU", "TOP 3", "CHECK-IN")  # boxes with the double-line frame
 NUMBERS = "numbers.json"  # shown number -> a hash of what it stood for
 NOT_TODAY = "not_today.json"  # hash of an item -> the day it was put off
@@ -1379,6 +1380,34 @@ def cmd_checkin(args):
     return focus.command_checkin(args)
 
 
+def cmd_wakeup(args):
+    import breaks
+    return breaks.command_wakeup(args)
+
+
+def cmd_cards(args):
+    import breaks
+    return breaks.command_cards(args)
+
+
+def cmd_focus(args):
+    import breaks
+    try:
+        return breaks.command_focus(args)
+    except breaks.Refused as error:
+        raise Refused(str(error)) from error
+
+
+def cmd_focus_sound(args):
+    import breaks
+    return breaks.command_focus_sound(args)
+
+
+def cmd_motion(args):
+    import breaks
+    return breaks.command_motion(args)
+
+
 def cmd_tip(args):
     import tips
     try:
@@ -1458,6 +1487,23 @@ def parser() -> argparse.ArgumentParser:
     how = sub.add_mutually_exclusive_group()
     how.add_argument("--minutes", type=int)
     how.add_argument("--off", action="store_true")
+    sub = command("wakeup", cmd_wakeup, "a short change of activity: dot or maze")
+    sub.add_argument("game", nargs="?", choices=("dot", "maze"))
+    sub.add_argument("--still", action="store_true", help="slow jumps, no gliding")
+    sub = command("cards", cmd_cards, "three cards, pick one")
+    sub.add_argument("--still", action="store_true", help="no card flip")
+    sub = command("focus", cmd_focus, "start a focus run or a check timer")
+    sub.add_argument("--minutes", type=int)
+    sub.add_argument("--replace", action="store_true", help="end the running timer")
+    sub.add_argument("--check", action="store_true", help="the 10 minute check timer")
+    sub.add_argument("then", nargs="?", help="what to open when time is up")
+    sub.set_defaults(usage_error=sub.error)
+    for name, run, help_text in (
+            ("focus-sound", cmd_focus_sound, "a chime at time up, on or off"),
+            ("motion", cmd_motion, "motion in the games, on or off")):
+        how = command(name, run, help_text).add_mutually_exclusive_group(required=True)
+        how.add_argument("--on", action="store_true")
+        how.add_argument("--off", action="store_true")
     sub = command("tip", cmd_tip, "show a tip, only when asked")
     sub.add_argument("number", nargs="?", help="show tip N, 1 to 9")
     sub.add_argument("--all", action="store_true", help="show the short list")
@@ -1481,6 +1527,11 @@ def main(argv=None) -> int:
         if stop.code == 2 and argv[:1] and argv[0] in SAVING:
             print(f"Not saved: {' '.join(argv[1:])}", file=sys.stderr)
         raise
+    try:
+        import runs
+        runs.sweep()  # files of panes that died: they may hold typed text
+    except Exception:
+        pass  # never a reason to fail the command
     try:
         result, lines = args.run(args)
     except Choose as choice:

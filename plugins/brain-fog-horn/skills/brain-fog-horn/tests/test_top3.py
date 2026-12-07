@@ -9,9 +9,13 @@ from focus_base import Base
 import settings  # noqa: E402  (focus_base sets the import path)
 
 
+DEFAULTS = {"top3": True, "checkin_minutes": 0, "focus_sound": False,
+            "motion": True}
+
+
 class SettingsFile(Base):
     def test_defaults_when_there_is_no_file(self):
-        self.assertEqual(settings.load(), {"top3": True, "checkin_minutes": 0})
+        self.assertEqual(settings.load(), DEFAULTS)
 
     def test_bad_files_give_defaults_and_do_not_crash(self):
         self.dir.mkdir()
@@ -21,13 +25,12 @@ class SettingsFile(Base):
                         b"[" * 100000, b" " * 70000 + b"{}"):
             with self.subTest(content=content[:20]):
                 (self.dir / "settings.json").write_bytes(content)
-                self.assertEqual(settings.load(),
-                                 {"top3": True, "checkin_minutes": 0})
+                self.assertEqual(settings.load(), DEFAULTS)
 
     def test_one_good_part_is_kept(self):
         self.dir.mkdir()
         (self.dir / "settings.json").write_text('{"top3": false, "checkin_minutes": "x"}')
-        self.assertEqual(settings.load(), {"top3": False, "checkin_minutes": 0})
+        self.assertEqual(settings.load(), dict(DEFAULTS, top3=False))
 
     def test_bad_state_file_is_ignored(self):
         self.dir.mkdir()
@@ -38,7 +41,8 @@ class SettingsFile(Base):
     def test_save_keeps_the_other_setting(self):
         settings.save(checkin_minutes=45)
         settings.save(top3=False)
-        self.assertEqual(settings.load(), {"top3": False, "checkin_minutes": 45})
+        self.assertEqual(settings.load(),
+                         dict(DEFAULTS, top3=False, checkin_minutes=45))
 
 
 class Commands(Base):

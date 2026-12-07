@@ -1,7 +1,7 @@
 """The small settings file and the small state file in the data folder.
 
-settings.json holds what the user chose: top 3 on or off, and the check-in
-minutes (0 is off). focus.json holds only what is needed to not repeat a box:
+settings.json holds what the user chose: top 3 on or off, the check-in
+minutes (0 is off), the focus sound and motion in the games. focus.json holds only what is needed to not repeat a box:
 the top 3 for today, a box waiting for an answer, the time of the last check-in
 and the sessions that were already looked at. It never holds an energy answer.
 
@@ -23,7 +23,8 @@ import fogfile
 SETTINGS = "settings.json"
 STATE = "focus.json"
 MIN_MINUTES, MAX_MINUTES = 5, 600
-DEFAULTS = {"top3": True, "checkin_minutes": 0}
+DEFAULTS = {"top3": True, "checkin_minutes": 0, "focus_sound": False,
+            "motion": True}
 STATE_KEYS = {"top3", "suggest", "checkin", "cats", "tips", "seen"}
 FILE_LIMIT = 65536
 KEYS_MAX = 3
@@ -64,8 +65,9 @@ def minutes_ok(value) -> bool:
 
 def clean_settings(found: dict) -> dict:
     result = dict(DEFAULTS)
-    if isinstance(found.get("top3"), bool):
-        result["top3"] = found["top3"]
+    for key in ("top3", "focus_sound", "motion"):
+        if isinstance(found.get(key), bool):
+            result[key] = found[key]
     if minutes_ok(found.get("checkin_minutes")):
         result["checkin_minutes"] = found["checkin_minutes"]
     return result
