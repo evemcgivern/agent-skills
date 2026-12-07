@@ -21,6 +21,7 @@ MORE_MAX = 2
 MORE_S = 300
 GO_SHOW_S = 4
 CHECK_MINUTES = 10
+BAR_CELLS = 10
 
 CHECK_TEXT = "10 minutes in. Where are you?"
 CANCEL_TEXT = "Focus run cancelled."
@@ -30,6 +31,12 @@ _GO, _MORE, _END = "g = switch now", "m = 5 more minutes", "e = close"
 
 def time_up_text(then: str) -> str:
     return f"Time is up. Next: {then}"
+
+
+def _bar(left: int, total: int) -> str:
+    """Full at the start, with less filled as the minutes go."""
+    full = min(BAR_CELLS, -(-BAR_CELLS * left // max(total, 1)))
+    return "█" * full + "░" * (BAR_CELLS - full)
 
 
 def _wrap(text: str, cols: int) -> list[str]:
@@ -158,7 +165,9 @@ class Timer:
         """The lines above the "then" text, that text, and the lines under it."""
         check = self.pane.kind == "check"
         if self.pane.state != "timeup":
-            left = f"{runs.minutes_left(self.pane, now)} min left"
+            minutes = runs.minutes_left(self.pane, now)
+            total = MORE_S // 60 if self.pane.more_used else self.pane.minutes
+            left = f"{_bar(minutes, total)} {minutes} min left"
             if check:
                 return [left, "Study check"], "", []
             return [left], f"Then: {self._then}", []

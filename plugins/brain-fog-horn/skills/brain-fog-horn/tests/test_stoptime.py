@@ -42,11 +42,11 @@ class TimerTest(pane_base.NoLaunch):
         timer = focus_timer()
         timer.start(0.0)
         self.assertEqual(timer.frame(48, 12, 0.0),
-                         ["25 min left", "Then: open the report", "", "e = close"])
+                         ["██████████ 25 min left", "Then: open the report", "", "e = close"])
         check = check_timer()
         check.start(0.0)
         self.assertEqual(check.frame(48, 12, 0.0),
-                         ["10 min left", "Study check", "", "e = close"])
+                         ["██████████ 10 min left", "Study check", "", "e = close"])
 
     def test_time_up_notifies_once_and_changes_the_pane(self):
         timer = focus_timer(minutes=25, then="open the report")
@@ -76,7 +76,7 @@ class TimerTest(pane_base.NoLaunch):
         self.assertEqual(timer.frame(48, 12, 60.0)[-3:], KEYS)
         self.assertEqual(timer.feed([Key("m")], 61.0), ["save"])
         self.assertEqual((timer.pane.state, timer.pane.ends_at), ("running", 361.0))
-        self.assertIn("5 min left", timer.frame(48, 12, 61.0))
+        self.assertIn("██████████ 5 min left", timer.frame(48, 12, 61.0))
         timer.tick(361.0)
         timer.feed([Key("m")], 362.0)
         timer.tick(662.0)
@@ -152,6 +152,18 @@ class TimerTest(pane_base.NoLaunch):
         row = timer.frame(48, 12, 2.0).index("e = close")
         self.assertEqual(timer.feed([Mouse("press", 0, row)], 2.0), ["close"])
 
+    def test_the_bar_empties_with_the_minutes(self):
+        for timer in (focus_timer(minutes=10), check_timer()):
+            timer.start(0.0)
+            self.assertEqual(timer.frame(48, 12, 240.0)[0], "██████░░░░ 6 min left")
+            self.assertEqual(timer.frame(48, 12, 599.0)[0], "█░░░░░░░░░ 1 min left")
+
+    def test_five_more_starts_the_bar_again(self):
+        timer = time_up_timer()
+        timer.feed([Key("m")], 1.0)
+        self.assertEqual(timer.frame(48, 12, 1.0)[0], "██████████ 5 min left")
+        self.assertEqual(timer.frame(48, 12, 181.0)[0], "████░░░░░░ 2 min left")
+
     def test_redraws_once_a_minute(self):
         timer = focus_timer(minutes=25)
         timer.start(0.0)
@@ -211,7 +223,7 @@ class TimerTest(pane_base.NoLaunch):
         timer = focus_timer(minutes=1, then="read the next part " * 60)
         timer.start(0.0)
         running = timer.frame(48, 14, 0.0)
-        self.assertEqual((running[0], running[-1]), ("1 min left", "e = close"))
+        self.assertEqual((running[0], running[-1]), ("██████████ 1 min left", "e = close"))
         self.assertTrue(running[-3].endswith("..."))
         timer.tick(60.0)
         timer.notified(True)

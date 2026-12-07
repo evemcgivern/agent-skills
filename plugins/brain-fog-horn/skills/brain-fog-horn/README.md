@@ -628,7 +628,7 @@ A stop time for work you enjoy, and tiny steps for work that drains you.
 
 ### Stop time
 
-`/fog focus 25 then open the report` opens a timer pane for 1 to 240 minutes. It shows the minutes left and your "then" line, and redraws once a minute. In tmux, iTerm, Terminal, Windows Terminal and kitty it asks to leave the keyboard where it is (not tried). Elsewhere it may take it.
+`/fog focus 25 then open the report` opens a timer pane for 1 to 240 minutes. It shows a bar that empties, the minutes left (for example `██████░░░░ 6 min left`) and your "then" line, and redraws once a minute. "5 more minutes" starts the bar again. In tmux, iTerm, Terminal, Windows Terminal and kitty it asks to leave the keyboard where it is (not tried). Elsewhere it may take it.
 
 - While it counts, the pane offers only `e = close`. Click the pane first if you want to use it.
 - At time up it says `Time is up.` in words, sends one notification that names the next thing, and offers three keys, one to a line: `g = switch now`, `m = 5 more minutes`, `e = close`. It ignores every other key, including Enter, Escape and `q`.
