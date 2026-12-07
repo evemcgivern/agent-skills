@@ -2,6 +2,7 @@
 Synthetic data only."""
 
 import json
+import os
 import re
 import unittest
 from datetime import date, timedelta
@@ -173,6 +174,30 @@ class Cleanup(pane_base.NoLaunch):
         # One readable file that holds the heading is enough to say "on".
         self.write(codex / "AGENTS.md", "## brain-fog-horn\n")
         self.assertEqual(self.values()["setup_b"], "on")
+
+    def test_a_file_over_one_mib_is_unknown(self):
+        claude = self.root / "claude"
+        marks = "brain-fog-horn is installed\n## brain-fog-horn\n"
+        full = marks + "x" * (1024 * 1024 - len(marks))
+        for name in ("settings.json", "CLAUDE.md"):
+            self.write(claude / name, full)
+        found = self.values()
+        self.assertEqual((found["setup_a_claude"], found["setup_b"]), ("on", "on"))
+        for name in ("settings.json", "CLAUDE.md"):
+            self.write(claude / name, full + "x")
+        found = self.values()
+        self.assertEqual((found["setup_a_claude"], found["setup_b"]),
+                         ("unknown", "unknown"))
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "no named pipes on this system")
+    def test_a_named_pipe_is_unknown_and_does_not_block(self):
+        codex = self.root / "codex"
+        codex.mkdir(parents=True)
+        for name in ("config.toml", "hooks.json", "AGENTS.md"):
+            os.mkfifo(codex / name)  # a plain open would wait for a writer
+        found = self.values()
+        for name in ("codex_hooks", "setup_a_codex", "setup_b"):
+            self.assertEqual(found[name], "unknown", name)
 
     def test_cleanup_writes_nothing(self):
         self.run_cleanup()

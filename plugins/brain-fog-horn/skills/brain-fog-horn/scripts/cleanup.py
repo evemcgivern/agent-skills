@@ -3,6 +3,8 @@ next steps, and what is switched on. This only lists. It never writes."""
 
 from __future__ import annotations
 
+import os
+import stat
 import sys
 from pathlib import Path
 
@@ -13,6 +15,7 @@ import fog  # noqa: E402
 import sessions  # noqa: E402
 import settings  # noqa: E402
 
+FILE_LIMIT = 1024 * 1024  # a bigger config file is not read
 Refused = fog.Refused  # fog.py runs as __main__, so its own class is another one
 HOOKS = SCRIPTS.parent.parent.parent / "hooks" / "hooks.json"  # in the plugin only
 EVERY_SESSION = 'see "Optional: have it in every session"'
@@ -38,19 +41,37 @@ def ideas() -> list:
     return found
 
 
+def content(path: Path) -> bytes | None:
+    """The bytes of a regular file of at most FILE_LIMIT, else None. Raises
+    OSError if it cannot be opened or read."""
+    # O_NONBLOCK: opening a named pipe must not wait for a writer.
+    handle = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+                     | getattr(os, "O_BINARY", 0))
+    try:
+        if not stat.S_ISREG(os.fstat(handle).st_mode):
+            return None
+        with open(handle, "rb", closefd=False) as file:
+            data = file.read(FILE_LIMIT + 1)
+    finally:
+        os.close(handle)
+    return None if len(data) > FILE_LIMIT else data
+
+
 def holds(paths, *marks: str) -> str:
     """"on" if one of the files holds one of the marks, "unknown" if one that may
-    hold it cannot be read, else "off". A missing file holds nothing."""
+    hold it cannot be read (see `content`), else "off". A missing file holds nothing."""
     result = "off"
     for path in paths:
         try:
-            data = path.read_bytes()
+            data = content(path)
         except (FileNotFoundError, NotADirectoryError):
             continue
         except OSError:
             result = "unknown"
             continue
-        if any(mark.encode() in data for mark in marks):
+        if data is None:
+            result = "unknown"
+        elif any(mark.encode() in data for mark in marks):
             return "on"
     return result
 
