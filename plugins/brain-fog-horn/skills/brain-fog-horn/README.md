@@ -25,6 +25,19 @@ Version 1 is for the command line (CLI) only.
 
 > **None of this is medical advice.** That covers the tool, its messages and this README. It is not clinically tested. It does not diagnose or treat anything. Take symptoms or sleep changes to a clinician.
 
+## What it is for
+
+| Part | For you | Idea | Evidence |
+|---|---|---|---|
+| Ideas, board, top 3, next steps | One place to look up where you were | Write it down; keep the list short | Next step: [one paper](https://doi.org/10.1287/orsc.2017.1184), summary only. Short list: [expert opinion](https://www.simplypsychology.org/adhd-motivation.html). Ideas, board: no study found |
+| Check-ins | Asks how your energy is | Notice your better hours | Weak: [one advice page](https://www.simplypsychology.org/adhd-motivation.html) |
+| Dot, maze, cards | Something else for a moment | A change of activity | No study found for these and sleepiness. [One small study](https://pubmed.ncbi.nlm.nih.gov/31101139/) was of a different video game |
+| Stop time | Says when time is up and what is next | Choose the next thing beforehand | No ADHD study found |
+| Tiny steps | One small step at a time | A small start may be easier | [Expert opinion](https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started), no trial. No ADHD study found |
+| Cleanup | Close or keep old items | Keep the list current | No study found |
+
+More: [tip sources](SOURCES.md) and [what the research says](../../../../docs/superpowers/specs/2026-12-07-fog-breaks-design.md#what-the-research-says). Not medical advice.
+
 **Start here:** [install it](#install), then type `idea: try brain-fog-horn`. With the Claude Code plugin, a [hook saves it](#idea-messages). If another phrase does not start the skill, use [setup A or B](#optional-have-it-in-every-session).
 
 **How it works:** see the [Claude Code architecture diagram](docs/architecture.svg) and the [Codex architecture diagram](docs/architecture-codex.svg). The Codex path is not tried live. Each shows you, the app, the skill, your files, the session logs, the question tool and the pane window for breaks and the focus timer, which opens from the script and can send a notification back to you. The pane features are not yet tried.
