@@ -72,9 +72,9 @@
 
     <!-- Slug: brain-fog-horn-architecture -->
     <div class="diagram-container">
-      <svg viewBox="0 0 1280 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="brain-fog-horn-architecture-title brain-fog-horn-architecture-desc">
+      <svg viewBox="0 0 1280 824" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="brain-fog-horn-architecture-title brain-fog-horn-architecture-desc">
         <title id="brain-fog-horn-architecture-title">brain-fog-horn architecture</title>
-        <desc id="brain-fog-horn-architecture-desc">Architecture diagram showing how Claude Code hooks draw boxes straight to your screen, while the skill command reads session logs and keeps plain files on your computer. You say a phrase, or type /bfh or /fog. When you say "decide on" with issue numbers, Claude asks you about each one through the question tool, with three options each. Say "show me the plan" and Claude answers with a short numbered plan, with no script and no file. Say "show the plan as you go" and Claude ends its reply with that list after each step. With /fog, a small pane window can open for a break game or a focus timer, and a timer pane sends a system notification at time up; a time up you did not answer shows once in chat, only while its pane is still open. Tiny steps and a cleanup walk also run through the skill. The break tools and the focus timer have not been tried live as finished features.</desc>
+        <desc id="brain-fog-horn-architecture-desc">How brain-fog-horn works in Claude Code. You say a phrase, or type /bfh or /fog. Hooks draw boxes straight to your screen. Claude loads the skill and runs its script, which reads session logs and keeps plain files on your computer. For "decide on" and the cleanup walk, Claude asks you and you pick. In tiny steps you get one small step at a time, and you can say "help". For "show me the plan" and "simpler", no script runs: Claude writes the answer itself. A pane window can open for a break game or a focus timer with a time bar. At time up the pane draws its screen first, then sends a notification, asks to come to the front, and plays three chimes if sound is on. Its keys are g to switch now, m for 5 more minutes and e to close. Where it asks to come forward, keys count only after 3 quiet seconds. A star marks what was not tried live: "simpler", the "help" offer, m, e and the 3 quiet seconds. Breaks, the timer, tiny steps and cleanup were tried once, on one Mac. Windows and Linux were not tried.</desc>
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
           <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
@@ -172,32 +172,39 @@
         <rect x="568" y="448" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
         <text x="586" y="457" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MODEL</text>
         <text x="660" y="482" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Claude</text>
-        <text x="660" y="498" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">loads skill, runs commands</text>
-        <text x="660" y="510" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">"show me the plan" / "as you go"</text>
+        <text x="660" y="498" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">plan, "simpler"*: no script,</text>
+        <text x="660" y="510" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">it writes the answer itself</text>
         <!-- Node: Skill, /bfh and /fog -->
         <rect x="840" y="440" width="200" height="80" rx="6" fill="#f5f5f5"/>
         <rect x="840" y="440" width="200" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
         <rect x="848" y="448" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
         <text x="866" y="457" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SKILL</text>
-        <text x="940" y="482" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Skill, /bfh and /fog</text>
-        <text x="940" y="498" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ideas, board, tiny, cleanup</text>
-        <text x="940" y="510" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">pre-approved command</text>
+        <text x="940" y="478" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Skill, /bfh and /fog</text>
+        <text x="940" y="492" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ideas, board, cleanup walk</text>
+        <text x="940" y="503" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">tiny steps, say "help"*</text>
+        <text x="940" y="514" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">pre-approved script</text>
         <!-- Node: Question tool -->
         <rect x="560" y="576" width="200" height="80" rx="6" fill="#f5f5f5"/>
         <rect x="560" y="576" width="200" height="80" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
         <rect x="568" y="584" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
         <text x="584" y="593" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TOOL</text>
         <text x="660" y="618" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Question tool</text>
-        <text x="660" y="634" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">asks you, 3 options each</text>
-        <text x="660" y="646" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">your pick comes back</text>
+        <text x="660" y="634" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">for "decide on" and the</text>
+        <text x="660" y="646" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">cleanup walk. You pick.</text>
                 <!-- Node: Pane window -->
-        <rect x="840" y="576" width="200" height="80" rx="6" fill="#f5f5f5"/>
-        <rect x="840" y="576" width="200" height="80" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="5,4"/>
-        <rect x="848" y="584" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
-        <text x="864" y="593" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PANE</text>
-        <text x="940" y="618" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Pane window</text>
-        <text x="940" y="634" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">break games, focus timer</text>
-        <text x="940" y="646" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">not yet tried live</text>
+        <rect x="800" y="576" width="256" height="144" rx="6" fill="#f5f5f5"/>
+        <rect x="800" y="576" width="256" height="144" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.40)" stroke-width="1"/>
+        <rect x="808" y="584" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="824" y="593" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PANE</text>
+        <text x="928" y="604" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Pane window</text>
+        <text x="928" y="620" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">break games, or a focus timer</text>
+        <text x="928" y="632" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">with a bar that empties</text>
+        <line x1="816" y1="640" x2="1040" y2="640" stroke="rgba(45,49,66,0.20)" stroke-width="0.8"/>
+        <text x="928" y="656" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">At time up: screen first, then</text>
+        <text x="928" y="668" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">a notification, window to front,</text>
+        <text x="928" y="680" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">3 chimes if sound is on</text>
+        <text x="928" y="692" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">g switch · m 5 more* · e close*</text>
+        <text x="928" y="704" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">keys wait for 3 quiet seconds*</text>
         <!-- Callout 1 -->
         <text x="156" y="148" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">It only notes a permission prompt.</text>
         <text x="156" y="168" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">It never approves or denies one,</text>
@@ -214,24 +221,24 @@
         <line x1="1062" y1="508" x2="1042" y2="508" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
         <circle cx="1040" cy="508" r="2" fill="#2d3142"/>
         <!-- Legend strip -->
-        <line x1="40" y1="684" x2="1240" y2="684" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
-        <text x="40" y="702" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
-        <rect x="40" y="716" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
-        <text x="60" y="724" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Draws boxes on your screen</text>
-        <rect x="240" y="716" width="14" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
-        <text x="260" y="724" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">You</text>
-        <rect x="320" y="716" width="14" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
-        <text x="340" y="724" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Claude Code and Claude</text>
-        <rect x="500" y="716" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <text x="520" y="724" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Plugin command</text>
-        <rect x="640" y="716" width="14" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
-        <text x="660" y="724" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Stored data</text>
-        <line x1="780" y1="721" x2="808" y2="721" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
-        <text x="816" y="724" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Event or data</text>
-        <line x1="920" y1="721" x2="948" y2="721" stroke="#bf4520" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
-        <text x="956" y="724" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Box shown to you</text>
-        <rect x="1088" y="716" width="14" height="10" rx="2" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="5,4"/>
-        <text x="1108" y="724" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Not yet tried live</text>
+        <line x1="40" y1="732" x2="1240" y2="732" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="40" y="750" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+        <rect x="40" y="764" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="60" y="772" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Draws boxes on your screen</text>
+        <rect x="240" y="764" width="14" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+        <text x="260" y="772" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">You</text>
+        <rect x="320" y="764" width="14" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="340" y="772" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Claude Code and Claude</text>
+        <rect x="500" y="764" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="520" y="772" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Plugin command</text>
+        <rect x="640" y="764" width="14" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="660" y="772" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Stored data</text>
+        <line x1="780" y1="769" x2="808" y2="769" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="816" y="772" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Event or data</text>
+        <line x1="920" y1="769" x2="948" y2="769" stroke="#bf4520" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+        <text x="956" y="772" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Box shown to you</text>
+        <text x="1088" y="772" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">* Not tried live</text>
+        <text x="40" y="800" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Breaks, the timer, tiny steps and the cleanup walk: tried once, on one Mac, in Terminal. Windows, WSL and Linux: not tried.</text>
       </svg>
     </div>
   </div>

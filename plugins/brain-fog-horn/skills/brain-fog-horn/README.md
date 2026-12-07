@@ -48,7 +48,7 @@ More: [tip sources](SOURCES.md) and [what the research says](https://github.com/
 
 **Start here:** [install it](#install), then type `idea: try brain-fog-horn`. With the Claude Code plugin, a [hook saves it](#idea-messages). If another phrase does not start the skill, use [setup A or B](#optional-have-it-in-every-session).
 
-**How it works:** see the [Claude Code architecture diagram](docs/architecture.svg) and the [Codex architecture diagram](docs/architecture-codex.svg). In Codex only `$fog` breaks, cards and the timer were tried live. Each shows you, the app, the skill, your files, the session logs, the question tool and the pane window for breaks and the focus timer, which opens from the script and can send a notification back to you. The pane features had one live try, in macOS Terminal; the diagrams were drawn before it.
+**How it works:** see the [Claude Code architecture diagram](docs/architecture.svg) and the [Codex architecture diagram](docs/architecture-codex.svg). In Codex only `$fog` breaks, cards and the timer were tried live. Each shows you, the app, the skill, your files, the session logs, the question tool and the pane window for breaks and the focus timer, which opens from the script and can send a notification back to you. The pane features had one live try, in macOS Terminal. The diagrams mark what was not tried.
 
 **Jump to:** [Install](#quick-install) · [What it touches](#what-it-reads-writes-changes-and-deletes) · [What you can say](#what-you-can-say) · [Examples](#what-it-looks-like-example-output) · [Breaks](#breaks) · [Focus](#focus) · [FAQ](#faq) · [Known limits](#known-limits)
 
@@ -859,7 +859,7 @@ When the agent asks you for something that will wait, it adds a line under "Wait
 
 The board also reads the session logs of Claude Code and Codex. It only reads them. The board keeps a topic and the last question of each session. Only `/bfh summarize` passes on more: the last few messages of the one session you name. It shows up to 5 sessions that asked something, then counts the rest. If more than 5 asked, the suggested item is always on screen. Sessions that finished in the last day are counted too. It also counts logs it cannot read, and Codex turns that stopped part way (for example after a crash). Codex subagent, security scan and automated runs are left out.
 
-See the Claude Code [architecture diagram](docs/architecture.svg) for how the hooks, the skill and your files fit together. For Codex, which is not tried live, see the [Codex architecture diagram](docs/architecture-codex.svg). Both also come as a page you can download: [Claude Code](docs/architecture.html), [Codex](docs/architecture-codex.html).
+See the Claude Code [architecture diagram](docs/architecture.svg) for how the hooks, the skill and your files fit together. For Codex, which is barely tried live, see the [Codex architecture diagram](docs/architecture-codex.svg). Both also come as a page you can download: [Claude Code](docs/architecture.html), [Codex](docs/architecture-codex.html).
 
 </details>
 

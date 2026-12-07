@@ -74,7 +74,7 @@
     <div class="diagram-container">
       <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="brain-fog-horn-architecture-codex-title brain-fog-horn-architecture-codex-desc">
         <title id="brain-fog-horn-architecture-codex-title">brain-fog-horn architecture in Codex</title>
-        <desc id="brain-fog-horn-architecture-codex-desc">Architecture diagram of the brain-fog-horn skill in Codex, not yet tried live: the agent loads the skill and runs its script, which saves plain files on your computer and reads Codex session logs without writing them, while permission notes, the top 3 and check-ins need optional hooks, and other hook boxes are not supported. The agent can also ask you about each item through its question tool, with three options each, also not tried live in Codex. For "show me the plan" the agent answers with a short numbered plan, with no script and no file, also not tried live in Codex. With "show the plan as you go", the agent ends its reply with that list after each step, also not tried live in Codex. With $fog, the script can open a pane window for a break game or a focus timer, and a timer pane sends a system notification at time up; the missed time-up line in chat needs the optional hook. Tiny steps and a cleanup walk also run through the skill. None of this has been tried live as a finished feature.</desc>
+        <desc id="brain-fog-horn-architecture-codex-desc">How brain-fog-horn works in Codex. You say a phrase, or type $bfh, $fog or $brain-fog-horn. The agent loads the skill and runs its script, which keeps plain files on your computer and only reads session logs. For "decide on" and the cleanup walk, the agent asks you and you pick. Tiny steps offer "help". For "show me the plan" and "simpler", no script runs: the agent writes the answer itself. A pane window can open for a break game or a focus timer with a time bar. At time up the pane draws its screen first, then sends a notification, asks to come to the front, and plays three chimes if sound is on. Its keys are g to switch now, m for 5 more minutes and e to close. Where it asks to come forward, keys count only after 3 quiet seconds. Permission notes, top 3, check-ins and a missed time up need optional hooks. Tried once in Codex, in Full Access: the dot window opening, cards, a timer's time-up screen, chimes, window to front, and closing with g. A star or a dashed box marks what was not tried there, including the new message-hook behaviour.</desc>
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
           <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
@@ -83,10 +83,6 @@
 
         <rect width="100%" height="100%" fill="#f5f5f5"/>
 
-        <!-- Zone: the Codex path, not tried live -->
-        <rect x="336" y="244" width="904" height="132" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="5,4"/>
-        <rect x="716" y="248" width="144" height="12" rx="2" fill="#f5f5f5"/>
-        <text x="788" y="257" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">NOT TRIED LIVE IN CODEX</text>
         <!-- Arrows first -->
         <line x1="200" y1="320" x2="344" y2="320" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
         <line x1="544" y1="320" x2="688" y2="320" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
@@ -94,8 +90,8 @@
         <line x1="1132" y1="280" x2="1132" y2="212" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
         <line x1="1132" y1="360" x2="1132" y2="440" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
         <line x1="788" y1="360" x2="788" y2="440" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
-        <path d="M 1032,296 H 968 Q 960,296 960,288 V 180 Q 960,172 952,172 H 888" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
-        <path d="M 788,132 V 100 Q 788,92 780,92 H 128 Q 120,92 120,100 V 280" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 1032,296 H 968 Q 960,296 960,288 V 180 Q 960,172 952,172 H 928" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 788,104 V 80 Q 788,72 780,72 H 128 Q 120,72 120,80 V 280" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
         <!-- Arrow labels -->
         <rect x="246" y="302" width="52" height="12" rx="2" fill="#f5f5f5"/>
         <text x="272" y="311" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">YOU SAY</text>
@@ -109,8 +105,8 @@
         <text x="1160" y="407" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">READS</text>
         <rect x="968" y="222" width="40" height="12" rx="2" fill="#f5f5f5"/>
         <text x="988" y="231" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">OPENS</text>
-        <rect x="432" y="74" width="56" height="12" rx="2" fill="#f5f5f5"/>
-        <text x="460" y="83" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">NOTIFIES</text>
+        <rect x="428" y="54" width="64" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="460" y="63" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">NOTIFIES*</text>
         <!-- Label: ASKS -->
         <rect x="796" y="394" width="36" height="12" rx="2" fill="#f5f5f5"/>
         <text x="814" y="403" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ASKS</text>
@@ -133,15 +129,15 @@
         <rect x="696" y="288" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
         <text x="714" y="297" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SKILL</text>
         <text x="788" y="322" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">brain-fog-horn</text>
-        <text x="788" y="338" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">runs a script, except for</text>
-        <text x="788" y="350" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">"show me the plan" / "as you go"</text>
+        <text x="788" y="338" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">runs a script. Plan* and</text>
+        <text x="788" y="350" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">"simpler"*: no script</text>
         <rect x="1032" y="280" width="200" height="80" rx="6" fill="#f5f5f5"/>
         <rect x="1032" y="280" width="200" height="80" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
         <rect x="1040" y="288" width="32" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
         <text x="1056" y="297" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CMD</text>
         <text x="1132" y="322" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">fog.py commands</text>
-        <text x="1132" y="338" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ideas, board, tiny, cleanup</text>
-        <text x="1132" y="350" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">run with python3 -I</text>
+        <text x="1132" y="338" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ideas*, board*, cleanup*</text>
+        <text x="1132" y="350" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">tiny steps*, "help"*</text>
         <rect x="1032" y="132" width="200" height="80" rx="6" fill="#f5f5f5"/>
         <rect x="1032" y="132" width="200" height="80" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
         <rect x="1040" y="140" width="36" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
@@ -156,40 +152,47 @@
         <text x="1132" y="482" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Session logs</text>
         <text x="1132" y="498" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Codex, and Claude Code if any</text>
         <text x="1132" y="510" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">read only, never written</text>
-        <rect x="40" y="440" width="320" height="96" rx="6" fill="#f5f5f5"/>
-        <rect x="40" y="440" width="320" height="96" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(90,101,128,0.40)" stroke-width="1"/>
+        <rect x="40" y="440" width="320" height="108" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="440" width="320" height="108" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(90,101,128,0.40)" stroke-width="1"/>
         <rect x="48" y="448" width="48" height="12" rx="2" fill="transparent" stroke="rgba(90,101,128,0.40)" stroke-width="0.8"/>
         <text x="72" y="457" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">HOOKS</text>
         <text x="200" y="482" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Needs hook setup in Codex</text>
         <text x="200" y="498" fill="#5a6580" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Permission notes, top 3, check-ins and</text>
         <text x="200" y="510" fill="#5a6580" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">a missed time up need optional hooks.</text>
-        <text x="200" y="522" fill="#5a6580" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Other hook boxes: no. Not tested.</text>
+        <text x="200" y="522" fill="#5a6580" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">No other hook boxes. Hooks not tried,</text>
+        <text x="200" y="534" fill="#5a6580" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">nor the new message-hook behavior.</text>
         <!-- Node: Question tool -->
         <rect x="688" y="440" width="200" height="96" rx="6" fill="#f5f5f5"/>
         <rect x="688" y="440" width="200" height="96" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="5,4"/>
         <rect x="696" y="448" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
         <text x="712" y="457" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TOOL</text>
         <text x="788" y="482" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Question tool</text>
-        <text x="788" y="498" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">asks you, 3 options each</text>
-        <text x="788" y="510" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">your pick comes back</text>
-        <text x="788" y="522" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Not tried live in Codex</text>
+        <text x="788" y="498" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">for "decide on" and the</text>
+        <text x="788" y="510" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">cleanup walk. You pick.</text>
+        <text x="788" y="522" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Not tried in Codex</text>
         <!-- Node: Pane window -->
-        <rect x="688" y="132" width="200" height="80" rx="6" fill="#f5f5f5"/>
-        <rect x="688" y="132" width="200" height="80" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="5,4"/>
-        <rect x="696" y="140" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
-        <text x="712" y="149" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PANE</text>
-        <text x="788" y="174" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Pane window</text>
-        <text x="788" y="190" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">break games, focus timer</text>
-        <text x="788" y="202" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">not yet tried live</text>
+        <rect x="664" y="104" width="264" height="144" rx="6" fill="#f5f5f5"/>
+        <rect x="664" y="104" width="264" height="144" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.40)" stroke-width="1"/>
+        <rect x="672" y="112" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="688" y="121" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PANE</text>
+        <text x="796" y="132" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Pane window</text>
+        <text x="796" y="148" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">break games, or a focus timer</text>
+        <text x="796" y="160" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">with a bar that empties*</text>
+        <line x1="680" y1="168" x2="912" y2="168" stroke="rgba(45,49,66,0.20)" stroke-width="0.8"/>
+        <text x="796" y="184" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">At time up: screen, notification*,</text>
+        <text x="796" y="196" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">window to front,</text>
+        <text x="796" y="208" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">3 chimes if sound is on</text>
+        <text x="796" y="220" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">g switch · m 5 more* · e close*</text>
+        <text x="796" y="232" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">keys wait for 3 quiet seconds*</text>
         <!-- Callout 1 -->
-        <text x="356" y="148" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">Not tried live in Codex. The board</text>
-        <text x="356" y="168" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">reads Codex logs, but using the skill</text>
-        <text x="356" y="188" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">from inside Codex has not been tried.</text>
+        <text x="356" y="148" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">Tried once, in Full Access: the dot,</text>
+        <text x="356" y="168" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">cards and a timer. The maze and</text>
+        <text x="356" y="188" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">a full dot run were not tried.</text>
         <line x1="444" y1="200" x2="444" y2="278" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
         <circle cx="444" cy="280" r="2" fill="#2d3142"/>
         <!-- Callout 2 -->
         <text x="420" y="484" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">In Codex, type $bfh, $fog or</text>
-        <text x="420" y="504" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">$brain-fog-horn. Not tried there.</text>
+        <text x="420" y="504" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">$brain-fog-horn. Only $fog tried.</text>
         <line x1="412" y1="490" x2="362" y2="490" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
         <circle cx="360" cy="490" r="2" fill="#2d3142"/>
         <!-- Legend strip -->
@@ -208,7 +211,7 @@
         <rect x="520" y="676" width="14" height="10" rx="2" fill="rgba(45,49,66,0.02)" stroke="rgba(90,101,128,0.40)" stroke-width="1"/>
         <text x="540" y="684" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Needs hook setup</text>
         <rect x="660" y="676" width="14" height="10" rx="2" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="5,4"/>
-        <text x="680" y="684" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Not tried live in Codex</text>
+        <text x="680" y="684" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Dashed or *: not tried</text>
         <line x1="840" y1="681" x2="868" y2="681" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
         <text x="876" y="684" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Command or data</text>
         <line x1="990" y1="681" x2="1018" y2="681" stroke="#bf4520" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
