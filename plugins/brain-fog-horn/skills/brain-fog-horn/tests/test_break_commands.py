@@ -132,9 +132,11 @@ class Commands(pane_base.NoLaunch):
             opener.write_launcher(self.dir, pane_id, argv, platform.system())
             return opener.NONE
 
-        with mock.patch.object(opener, "open_pane", never_ready):
+        # Only the macOS launcher can clear: checked on every system.
+        with mock.patch.object(opener, "open_pane", never_ready), \
+                mock.patch.object(platform, "system", lambda: "Darwin"):
             result, _ = self.run_cmd(["focus", "--check"])
-        [launcher] = self.dir.glob("pane-*.[cs]*[!n]")
+        [launcher] = self.dir.glob("pane-*.command")
         self.assertTrue(result["launcher"].endswith(launcher.name))
         self.assertNotIn("--tidy", launcher.read_text(encoding="utf-8"))
 

@@ -36,7 +36,7 @@ Version 1 is for the command line (CLI) only.
 | Tiny steps | One small step at a time | A small start may be easier | [Expert opinion](https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started), no trial. No ADHD study found |
 | Cleanup | Close or keep old items | Keep the list current | No study found |
 
-More: [tip sources](SOURCES.md) and [what the research says](../../../../docs/superpowers/specs/2026-12-07-fog-breaks-design.md#what-the-research-says). Not medical advice.
+More: [tip sources](SOURCES.md) and [what the research says](https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/specs/2026-12-07-fog-breaks-design.md#what-the-research-says). Not medical advice.
 
 **Start here:** [install it](#install), then type `idea: try brain-fog-horn`. With the Claude Code plugin, a [hook saves it](#idea-messages). If another phrase does not start the skill, use [setup A or B](#optional-have-it-in-every-session).
 

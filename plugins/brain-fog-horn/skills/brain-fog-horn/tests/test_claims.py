@@ -36,6 +36,10 @@ class Claims(unittest.TestCase):
         self.assertIn("These tools are untested.", README)
         self.assertIn("https://pubmed.ncbi.nlm.nih.gov/31101139/", README)
 
+    def test_no_link_leaves_the_plugin_for_the_specs(self):
+        # An installed copy has no docs/superpowers folder.
+        self.assertNotRegex(README, r"\]\((\.\./)+docs/")
+
     def test_no_claim_that_it_wakes_treats_or_helps_adhd(self):
         new = section(README, "## Breaks") + section(README, "## Focus")
         for pattern in (r"wakes? you", r"treats?\b", r"helps? (with )?adhd", r"cures?\b"):
