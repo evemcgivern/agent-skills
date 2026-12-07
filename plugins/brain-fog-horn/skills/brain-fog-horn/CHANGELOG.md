@@ -1,5 +1,12 @@
 # Changelog: brain-fog-horn
 
+## [0.2.0](https://github.com/evemcgivern/agent-skills/compare/brain-fog-horn-v0.1.0...brain-fog-horn-v0.2.0) (2026-12-07)
+
+
+### Features
+
+* **brain-fog-horn:** add focus plugin ([#134](https://github.com/evemcgivern/agent-skills/issues/134)) ([b771a65](https://github.com/evemcgivern/agent-skills/commit/b771a658885e0513646f8ac51474334e791e3c5a)), closes [#126](https://github.com/evemcgivern/agent-skills/issues/126)
+
 ## 0.1.0
 
 - Correct the research claims in the tips, the README and `SOURCES.md` after a citation check. A label with no source now says "No source listed".
