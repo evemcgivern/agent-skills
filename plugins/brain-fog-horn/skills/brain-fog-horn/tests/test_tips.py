@@ -179,8 +179,8 @@ class Routing(Base):
         skill description, in the skill table and in a rule."""
         for phrase in ("give me a tip", "show all tips"):
             self.assertIn(phrase, idea_hook.PHRASES)
-            description = re.search(r'^description: "(.*)"$', SKILL_TEXT, re.M)[1]
-            self.assertIn(f'\\"{phrase}\\"', description)
+            description = re.search(r"^description: '(.*)'$", SKILL_TEXT, re.M)[1]
+            self.assertIn(f'"{phrase}"', description)
             self.assertTrue(re.search(rf'^\| "{phrase}" \|', SKILL_TEXT, re.M))
         self.assertTrue(re.search(r"^19\. Tips are off until the user asks", SKILL_TEXT,
                                   re.M))

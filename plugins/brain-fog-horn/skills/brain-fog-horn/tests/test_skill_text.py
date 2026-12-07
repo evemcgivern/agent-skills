@@ -13,7 +13,11 @@ sys.path.insert(0, str(SKILL / "scripts"))
 import fog  # noqa: E402
 
 TEXT = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-DESCRIPTION = re.search(r'^description: "(.*)"$', TEXT, re.M)[1].replace('\\"', '"')
+# Single-quoted: validate.py counts the raw value, so no backslashes before quotes.
+DESCRIPTION = re.search(r"^description: '(.*)'$", TEXT, re.M)[1].replace("''", "'")
+NEW_PHRASES = ("step done", "stop steps", "focus sound on", "focus sound off")
+ALIAS_FILES = [folder / name / "SKILL.md" for folder in
+               (SKILL / "codex-aliases", SKILL.parent) for name in ("fog", "bfh")]
 
 
 class StartPhrases(unittest.TestCase):
@@ -157,7 +161,7 @@ class BoardReply(unittest.TestCase):
                              (fog.SAY_SESSIONS, "`sessions --hours 336`")):
             phrase = say.split('"')[1]
             self.assertEqual(rows[f'"{phrase}"'], command)
-            self.assertIn(f'\\"{phrase}\\"', TEXT.split("---")[1])  # in the description
+            self.assertIn(f'"{phrase}"', DESCRIPTION)
 
     def test_no_command_line_hints_in_the_box(self):
         source = (SKILL / "scripts" / "fog.py").read_text(encoding="utf-8")
@@ -216,7 +220,8 @@ class PermissionNote(unittest.TestCase):
 class Commands(unittest.TestCase):
     def test_documented_commands_parse(self):
         names = ("idea", "ideas", "board", "board-done", "close", "sessions",
-                 "wait-you", "wait-other", "top3", "checkin")
+                 "wait-you", "wait-other", "top3", "checkin", "wakeup", "cards",
+                 "focus", "focus-sound", "motion", "tiny", "cleanup", "not-today")
         found = [code for code in re.findall(r"`([^`\n]+)`", TEXT)
                  if code.split()[0] in names and " " in code]
         self.assertGreaterEqual(len(found), 7)
@@ -308,6 +313,34 @@ class Fallbacks(unittest.TestCase):
 
     def test_hand_typed_lines_are_closed_by_text(self):
         self.assertIn("exact text", TEXT)
+
+class BreaksAndFocus(unittest.TestCase):
+    def test_new_phrases_are_in_the_description(self):
+        for phrase in NEW_PHRASES:
+            self.assertIn(f'"{phrase}"', DESCRIPTION)
+        self.assertIn("### Cleanup walk", TEXT)
+        self.assertLessEqual(len(DESCRIPTION), 1024)
+
+    def test_every_new_command_in_the_skill_parses(self):
+        names = ("wakeup", "cards", "focus", "focus-sound", "tiny")
+        section = TEXT.split("## Breaks and focus\n")[1].split("\n## ")[0]
+        found = [code for code in re.findall(r"`([^`\n]+)`", section)
+                 if code.split()[0] in names]
+        self.assertGreaterEqual(len(found), 6)
+        for code in found:
+            with self.subTest(code=code):
+                fog.parser().parse_args(shlex.split(code))
+
+    def test_check_mode_command_is_written_exactly(self):
+        self.assertIn('python3 -I "${CLAUDE_SKILL_DIR}/scripts/fog.py" focus --check --json',
+                      TEXT)
+
+    def test_aliases_name_the_new_phrases(self):
+        for path in ALIAS_FILES:
+            text = path.read_text(encoding="utf-8")
+            for phrase in NEW_PHRASES:
+                with self.subTest(path=path, phrase=phrase):
+                    self.assertIn(phrase, text)
 
 
 if __name__ == "__main__":

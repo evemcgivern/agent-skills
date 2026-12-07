@@ -167,7 +167,7 @@ class Documented(Base):
         skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn('"change"', readme)
         self.assertIn(CHANGE_LINE, readme)
-        self.assertIn('\\"change my top 3\\"', skill.splitlines()[2])
+        self.assertIn('"change my top 3"', skill.splitlines()[2])
         self.assertIn("`top3 --change`", skill)
         self.assertTrue(re.search(r'^\| "change my top 3"', skill, re.M))
         import idea_hook
