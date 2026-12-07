@@ -99,20 +99,51 @@ For another agent, see [Install](#install).
 
 ## What it reads, writes, changes and deletes
 
-**Reads**
+Everything stays on your computer. **The scripts send nothing over the network.** They have no network code and do not call `curl` or `wget`.
 
-- Claude Code and Codex session logs: topic, folder and last question. A Codex topic is your first message, cut short.
-- For `summarize`, the last few messages of one session you name.
-- With the plugin, every message, to spot its phrases.
-- Its own files, and `.git` files to name your project.
-- For `/fog cleanup`, these Claude Code and Codex config files, only to say what is on: `settings.json`, `CLAUDE.md`, `hooks.json`, `config.toml`, `AGENTS.md` and `AGENTS.override.md`.
+Your chat still goes to your model provider, as any chat does. That covers your messages, the notes the hooks send the agent (sometimes with topic names), and anything the agent reads for you, such as `/bfh summarize`.
 
-**Writes**
+**The data folder** is `~/brain-fog-horn`, or the folder `BRAIN_FOG_HORN_DIR` names. Give it a folder of its own.
 
-- In `~/brain-fog-horn` (or `BRAIN_FOG_HORN_DIR`): `ideas.md`, `board.md`, `settings.json`, `focus.json`, `numbers.json`, `hidden.json`, `not_today.json`, lock and temporary files.
-- Your ideas, next steps and waiting items.
-- Cache files beside the scripts.
-- The files for breaks and focus, in the same folder:
+| Kind | What | Who, and when |
+|---|---|---|
+| **Create** | The data folder | The script, if it is missing |
+| **Create** | `ideas.md` and `board.md` | The script, at the first idea or board line |
+| **Create** | `settings.json`, `focus.json`, `numbers.json`, `hidden.json`, `not_today.json` | The script and hooks, the first time each is needed |
+| **Create** | `wakeup.json`, `tiny.json`, pane files and launcher files | The script, for breaks, timers and tiny steps. See the next table |
+| **Create** | Lock files (`.lock`, `.lock.break`) and temporary files (`.tmp`) | The script and hooks, at each save. Gone a moment later |
+| **Create** | Python's cache folder, `__pycache__`, beside the scripts | Python, the first time it runs a script |
+| **Create** | A "needs your OK" line on the board | The permission hook, when a session asks for permission |
+| **Create** | A line under "Waiting on you" | The agent, by itself, when it asks you to do something that will wait |
+| **Create** | One idea line, `Decided: ...` | The agent, when you pick "Save" after "decide on" |
+| **Create** | A new empty file (Linux only) | The agent, only when you say "help" in tiny steps, to open a blank document |
+| **Read** | Every message you send, and messages Claude Code sends itself | The plugin's hooks, to spot `idea:`, `next:`, answer words and phrases. Other messages are not stored |
+| **Read** | Claude Code session logs in `~/.claude/projects` (or `CLAUDE_CONFIG_DIR`) and Codex logs in `~/.codex/sessions` (or `CODEX_HOME`) | The board, top 3, session lists and check-ins. The permission hook reads one log for its title. It keeps only a topic, a folder and the last question. A Codex topic is your first message, cut to 60 characters |
+| **Read** | The last 8 messages of one session you name | Only `/bfh summarize`. Nothing is saved |
+| **Read** | `.git` files in your project folder | The script and hooks, to name your project |
+| **Read** | Its own files in the data folder | The script and hooks |
+| **Read** | Claude Code and Codex config files: `settings.json`, `CLAUDE.md`, `hooks.json`, `config.toml`, `AGENTS.md`, `AGENTS.override.md` | Only `/fog cleanup`, to say what is on. It changes none of them |
+| **Read** | Each item in "decide on": a file, or a GitHub issue with `gh issue view` | The agent, read only. `gh` uses the network |
+| **Update** | `ideas.md` and `board.md`: new lines, closed lines | The script, when you save, or say done, dropped or not today. Closed lines stay in the file |
+| **Update** | A linked `ideas.md` or `board.md`, for example in an Obsidian vault | The script writes to the file the link points to. Its lock and temporary files go next to that file |
+| **Update** | `settings.json` | The script, when you change top 3, check-ins, focus sound or motion |
+| **Update** | `focus.json`, `numbers.json`, `hidden.json`, `not_today.json` | The script and hooks, as boxes, numbers and closed or hidden items change |
+| **Update** | A pane file | The pane writes its own state and times. The message hook marks `missed_shown`, so a missed time-up line shows once |
+| **Update** | A broken `focus.json` (it starts with `{` but is not valid JSON) | Renamed to `focus.json.damaged` (numbered if taken), and a new one starts. Not in `~/.claude` or `~/.codex` |
+| **Update** | The Terminal window the tool opened for a timer (macOS) | When the timer closes, the pane clears the window and what scrolled off it |
+| **Update** | Keyboard and mouse input in the pane | Raw keys and mouse while the pane runs (on Windows, the console mode). Put back when it closes. No terminal setting is changed |
+| **Update** | Your files or project | Only the agent, after you pick "Do" in "decide on", with your usual permission prompts |
+| **Delete** | Its own "needs your OK" lines | The permission hook, when the prompt clears, and only if you did not edit the line |
+| **Delete** | Lock and temporary files | The script and hooks, right after each save |
+| **Delete** | Old entries in its `.json` files | Numbers after 14 days off the board. "Not today" marks after that day. Sessions looked at after 3 days. A top 3 suggestion after 1 hour |
+| **Delete** | Pane files, launcher files and `tiny.json` | See the next table |
+| **Run** | A program that opens a pane or window: `tmux`, `osascript`, `open`, `wezterm`, `kitty`, `wt.exe`, `cmd.exe` (with `wsl.exe` inside WSL), `gnome-terminal`, `konsole`, `x-terminal-emulator` or `xterm` | The script, only for a break or timer, and only if the program is there. The older Windows console gets a new window with no helper program |
+| **Run** | Python with `pane.py`, in the new pane | The pane or launcher. On macOS the launcher also sets the window size |
+| **Run** | A notification or chime: `osascript`, `afplay`, `powershell.exe`, `notify-send`, `gdbus`, `canberra-gtk-play` or `paplay` | The timer pane, at time up or when you close it early. The chime only with "focus sound on" |
+| **Run** | Bring the timer forward: `open -a Terminal`, `tmux`, `kitty`, `wezterm`, or a terminal code | The timer pane, at time up |
+| **Run** | `open -a APP` (macOS), `start` with an app name (Windows), or `xdg-open` on a new empty file (Linux) | The agent, only when you say "help" in tiny steps. The host usually asks before that command runs, but not in modes that skip prompts (Claude Code auto or bypass mode or an allow rule, Codex Full Access) |
+
+**Breaks, timers and tiny steps** add these files to the data folder:
 
 | File | What it holds | What removes it |
 |---|---|---|
@@ -122,46 +153,20 @@ For another agent, see [Install](#install).
 | `tiny.json` | The "good enough" line and the current step | "stop steps", or the agent when good enough is reached |
 | `focus_sound` and `motion` in `settings.json` | Two on or off choices | Nothing. Each stays until you change it |
 
-- The message hook also writes `missed_shown` in a pane file, so the missed time-up line shows once. The pane writes its own state and times in that file.
+**How long it keeps things**
 
-**Starts**
-
-Only for a break or timer, and only where the program is there:
-
-- To open a pane or window: `tmux`, `osascript`, `open`, `wezterm`, `kitty`, `wt.exe`, `cmd.exe` (with `wsl.exe` inside WSL), `gnome-terminal`, `konsole`, `x-terminal-emulator` or `xterm`. The older Windows console gets a new window with no helper program. The new pane runs Python with `pane.py`.
-- To send a notification or play the chime: `osascript`, `afplay`, `powershell.exe`, `notify-send`, `gdbus`, `canberra-gtk-play` or `paplay`.
-- To bring a timer pane forward at time up: `open`, `tmux`, `kitty` or `wezterm`.
-- On "help" during tiny steps, the agent may run `open -a`, `start` or `xdg-open`. The host usually asks before that command runs, but not in modes that skip prompts (Claude Code auto or bypass mode or an allow rule, Codex Full Access).
-- macOS may ask once for permission to control the terminal or to show notifications. If opening is refused, the tool says nothing opened. If the notification command fails, the pane says it could not be sent. The tool only knows whether the system took a notification, not whether you saw it.
-
-**Shows and tells**
-
-- Hooks show boxes and short lines.
-- They send the agent notes, sometimes with topic names.
-- Whatever the agent sees goes to your model provider.
-
-**Changes**
-
-- Closes items when you say so, or when you answer the agent's request.
-- Updates your settings and its own notes.
-- No terminal setting is changed. The pane sets raw input and mouse reporting for its own run (on Windows, the console mode) and puts them back when it exits.
-- A linked `ideas.md` or `board.md` changes where it really lives.
-- A cut-off `focus.json` (it starts with `{` but is not valid JSON) is renamed to `focus.json.damaged` and a new one is started (not in `~/.claude` or `~/.codex`).
-- "Decide on": the agent looks items up, read-only. Pick "Do" and the agent, not the tool, changes your files or project, with the usual permission prompts. "Save" writes one idea line.
-
-**Deletes**
-
-- Its unedited "needs your OK" lines, once they clear.
-- Its lock and temporary files, and old `.json` entries.
-- Its pane files, launcher files and `tiny.json`, as in the table above.
+- `ideas.md`, `board.md`, `settings.json`, `wakeup.json` and `hidden.json` stay until you delete them. Closed ideas and board lines stay too.
+- The time-up notification holds your "then" text. Your system may keep it in its notification list.
+- macOS may ask once for permission to control the terminal or to show notifications. If opening is refused, the tool says nothing opened. If a notification fails, the pane says it could not be sent. The tool knows only that the system took a notification, not that you saw it.
 
 **Never**
 
-- The scripts send nothing over the network.
+- It never runs your words. They are stored and shown as text. `back` prints a command to reopen a session. You run it, not the tool.
 - It never approves or denies a permission prompt. Its own script is [pre-approved](#no-permission-prompt-for-the-plugins-own-script).
-- It never writes Claude Code or Codex settings. Give `BRAIN_FOG_HORN_DIR` its own folder.
+- It never writes Claude Code or Codex settings.
+- It never opens a link from a tip.
 
-**To remove everything:** uninstall the plugin, delete the `brain-fog-horn` folder, and undo any optional setup.
+**To remove everything:** uninstall the plugin, delete the data folder, and undo any optional setup. `__pycache__` sits inside the skill folder, so it goes with it.
 
 More: [Your files](#your-files) and [Permission prompts](#permission-prompts).
 

@@ -60,6 +60,41 @@ class Claims(unittest.TestCase):
         for name in ("pane-", "wakeup.json", "tiny.json", "focus_sound", "motion"):
             self.assertIn(name, files)
 
+    def test_what_it_touches_is_one_table_by_kind(self):
+        files = section(README, "## What it reads, writes, changes and deletes")
+        kinds = [row.split(" | ")[0].strip("| *") for row in files.splitlines()
+                 if row.startswith("| **")]
+        self.assertEqual(sorted(set(kinds)), ["Create", "Delete", "Read", "Run", "Update"])
+
+    def test_what_it_touches_names_every_file_the_scripts_write(self):
+        import fog
+        import runs
+        import settings
+        import tiny
+        files = section(README, "## What it reads, writes, changes and deletes")
+        for name in (*fog.FILES.values(), fog.HIDDEN, fog.NUMBERS, fog.NOT_TODAY,
+                     settings.SETTINGS, settings.STATE, runs.TURN, tiny.TINY,
+                     ".lock", ".tmp", "focus.json.damaged", "__pycache__",
+                     "BRAIN_FOG_HORN_DIR"):
+            self.assertIn(name, files)
+
+    def test_what_it_touches_names_every_program_it_starts(self):
+        files = section(README, "## What it reads, writes, changes and deletes")
+        for program in ("tmux", "osascript", "`open", "wezterm", "kitty", "wt.exe",
+                        "cmd.exe", "wsl.exe", "gnome-terminal", "konsole",
+                        "x-terminal-emulator", "xterm", "afplay", "powershell.exe",
+                        "notify-send", "gdbus", "canberra-gtk-play", "paplay",
+                        "pane.py", "xdg-open", "`start", "gh issue view"):
+            self.assertIn(program, files)
+
+    def test_what_it_touches_says_where_logs_are_and_what_leaves(self):
+        files = section(README, "## What it reads, writes, changes and deletes")
+        for words in ("~/.claude/projects", "CLAUDE_CONFIG_DIR", "~/.codex/sessions",
+                      "CODEX_HOME", "The scripts send nothing over the network",
+                      "model provider", "`gh` uses the network", "new empty file",
+                      "clears the window", "notification list"):
+            self.assertIn(words, files)
+
     def test_non_mac_platforms_are_marked_not_tried(self):
         table = section(README, "### Where it opens")
         for row in ("Windows Terminal", "Older Windows console", "WSL", "GNOME",
