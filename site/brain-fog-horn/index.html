@@ -178,6 +178,7 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
     <li>To open a pane or window, where the program is there: <code>tmux</code>, <code>osascript</code>, <code>open</code>, <code>wezterm</code>, <code>kitty</code>, <code>wt.exe</code>, <code>cmd.exe</code> (with <code>wsl.exe</code> inside WSL), <code>gnome-terminal</code>, <code>konsole</code>, <code>x-terminal-emulator</code> or <code>xterm</code>. The older Windows console gets a new window with no helper program. The pane runs Python with <code>pane.py</code>.</li>
     <li>To send a notification or play the chime: <code>osascript</code>, <code>afplay</code>, <code>powershell.exe</code>, <code>notify-send</code>, <code>gdbus</code>, <code>canberra-gtk-play</code> or <code>paplay</code>.</li>
     <li>To bring a timer pane forward at time up: <code>open</code>, <code>tmux</code>, <code>kitty</code> or <code>wezterm</code>.</li>
+    <li>On "help" during tiny steps, the agent may run <code>open</code>, <code>start</code> or <code>xdg-open</code>, with your permission.</li>
     <li>macOS may ask once for permission to control the terminal or to show notifications.</li>
   </ul>
   </div>
@@ -249,7 +250,7 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
     <li><code>/fog focus 25 then TEXT</code>: a timer pane, 1 to 240 minutes, with a bar that empties once a minute. At time up it sends one notification that names the next thing, and offers <code>g = switch now</code>, <code>m = 5 more minutes</code> (twice at most) and <code>e = close</code>.</li>
     <li>"focus sound on" and "focus sound off": three short chimes at time up, or none. Off at first.</li>
     <li>At time up the timer pane asks to come forward (tmux, Apple's Terminal, iTerm, kitty, WezTerm; nowhere else; not tried yet) and then throws away keys for 3 seconds.</li>
-    <li><code>/fog tiny TASK</code>: the agent says what is good enough, then gives one small step. Say "step done" or "stop steps".</li>
+    <li><code>/fog tiny TASK</code>: the agent says what is good enough, then gives one small step. Say "step done" or "stop steps". After each step it offers to open or draft it: say "help". It never sends, publishes, deletes or overwrites (an instruction to the agent, not tried live).</li>
     <li><code>/fog cleanup</code>: goes through open board items, ideas and next steps, and what is switched on. It closes only what you pick.</li>
     <li>"give me a tip" has three new tips: Short nap, Bright light and Caffeine, each with its source and how strong it is. Not medical advice.</li>
   </ul>

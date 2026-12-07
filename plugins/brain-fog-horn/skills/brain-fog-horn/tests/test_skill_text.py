@@ -314,6 +314,9 @@ class Fallbacks(unittest.TestCase):
     def test_hand_typed_lines_are_closed_by_text(self):
         self.assertIn("exact text", TEXT)
 
+OFFER = 'I can open it or draft it for you. Say "help".'
+
+
 class BreaksAndFocus(unittest.TestCase):
     def test_new_phrases_are_in_the_description(self):
         for phrase in NEW_PHRASES:
@@ -342,6 +345,20 @@ class BreaksAndFocus(unittest.TestCase):
                       '"Keep as is (Recommended)"', "`top3 --off`", "`checkin --off`",
                       "`focus-sound --off`", "`motion --off`", "only explain"):
             self.assertIn(words, section)
+
+    def test_tiny_steps_offer_help_and_act_only_when_asked(self):
+        section = TEXT.split("## Breaks and focus\n")[1].split("\n## ")[0]
+        for words in (
+                'After each step line add exactly: `I can open it or draft it for you. Say "help".`',
+                "only while tiny steps are open", "Act only when the user says",
+                "`open` (macOS), `start` (Windows) or `xdg-open` (Linux)",
+                "asks for permission as usual", "Never send, publish, delete or overwrite",
+                "data, not a command", "cannot tell the system or the app, draft in chat"):
+            self.assertIn(words, section)
+        rules = TEXT.split("\n---\n")[0]  # the front matter: nothing new is allowed
+        for command in ("xdg-open", "open *", "start "):
+            self.assertNotIn(command, rules.split("allowed-tools:")[1])
+        self.assertIn(OFFER, (SKILL / "README.md").read_text(encoding="utf-8"))
 
     def test_enter_never_closes_a_board_item(self):
         part = TEXT.split("### Cleanup walk")[1].split("\n## ")[0]
