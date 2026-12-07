@@ -229,7 +229,7 @@ Everyday engineering skills: service debugging, background jobs, transactional e
 
 Save ideas the moment you have them, and see what is waiting on you and on other people across Claude Code and Codex sessions. Not medical advice. Not clinically tested.
 
-- [`brain-fog-horn`](plugins/brain-fog-horn/skills/brain-fog-horn/README.md) v0.1.0 — Save ideas by saying so, ask "where was I?", and see what is waiting on you and on someone else, in plain local Markdown files.
+- [`brain-fog-horn`](plugins/brain-fog-horn/skills/brain-fog-horn/README.md) v0.2.0 — Save ideas by saying so, ask "where was I?", and see what is waiting on you and on someone else, in plain local Markdown files.
 
 ## Keeping versions current
 
