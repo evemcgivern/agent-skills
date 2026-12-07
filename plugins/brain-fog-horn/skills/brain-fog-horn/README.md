@@ -637,7 +637,7 @@ A stop time for work you enjoy, and tiny steps for work that drains you.
 
 ### Where it opens
 
-This covers breaks and timers. The first row that fits is used. "Tried" means that way of opening was run in [a trial](../../../../docs/superpowers/trials/2026-12-07-macos-pane-trial.md) on one Mac before the feature was built. **The finished feature has not been tried live yet, anywhere.**
+This covers breaks and timers. The first row that fits is used. "Tried" means that way of opening was run in a trial on one Mac before the feature was built. **The finished feature has not been tried live yet, anywhere.**
 
 | Where | Opens as | Tried |
 |---|---|---|
