@@ -174,3 +174,7 @@ the limitation instead of silently claiming a stronger review occurred.
 
 "I will keep routine work on the current or a cheaper model and delegate
 difficult decisions or risky reviews to a stronger agent when needed."
+
+## Credit
+
+Parts of this skill come from the `efficient-frontier` skill in [BuilderIO/skills](https://github.com/BuilderIO/skills), Copyright (c) 2026 Builder.io, used under the MIT License. See [LICENSE-BuilderIO](LICENSE-BuilderIO).
