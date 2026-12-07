@@ -53,7 +53,7 @@ class TimerTest(pane_base.NoLaunch):
         timer.start(0.0)
         self.assertEqual(timer.tick(1499.0), [])
         self.assertEqual(timer.tick(1500.0),
-                         ["notify:Time is up. Next: open the report", "save"])
+                         ["notify:Time is up. Next: open the report", "front", "save"])
         self.assertEqual(timer.tick(1501.0), [])
         self.assertIn("Time is up.", timer.frame(48, 12, 1501.0))
         self.assertEqual((timer.pane.state, timer.pane.timeup_at,
@@ -63,7 +63,7 @@ class TimerTest(pane_base.NoLaunch):
         timer = focus_timer(minutes=1, sound=True)
         timer.start(0.0)
         self.assertEqual(timer.tick(60.0),
-                         ["notify:Time is up. Next: open the report", "chime", "save"])
+                         ["notify:Time is up. Next: open the report", "front", "chime", "save"])
         self.assertEqual(timer.tick(61.0), [])
         quiet = focus_timer(minutes=1)
         quiet.start(0.0)
@@ -164,6 +164,26 @@ class TimerTest(pane_base.NoLaunch):
         self.assertEqual(timer.frame(48, 12, 1.0)[0], "██████████ 5 min left")
         self.assertEqual(timer.frame(48, 12, 181.0)[0], "████░░░░░░ 2 min left")
 
+    def test_keys_are_dropped_for_3_seconds_after_the_window_comes_forward(self):
+        timer = focus_timer(minutes=1)
+        timer.start(0.0)
+        timer.tick(60.0)
+        timer.raised(True)
+        every = [Key("g"), Key("m"), Key("e")]
+        self.assertEqual(timer.feed(every, 60.0), [])  # typed before the change
+        timer.tick(65.0)  # a slow system: the 3 seconds count from here
+        self.assertEqual(timer.feed(every, 65.0), [])
+        timer.frame(48, 12, 66.0)
+        row = timer.frame(48, 12, 66.0).index(KEYS[2])
+        self.assertEqual(timer.feed([Mouse("press", 0, row)], 67.9), [])
+        timer.tick(68.0)
+        self.assertEqual(timer.feed([Key("e")], 68.0), ["close"])
+
+    def test_keys_work_at_once_where_the_window_stays_put(self):
+        timer = time_up_timer()
+        timer.raised(False)
+        self.assertEqual(timer.feed([Key("e")], 0.0), ["close"])
+
     def test_redraws_once_a_minute(self):
         timer = focus_timer(minutes=25)
         timer.start(0.0)
@@ -191,7 +211,7 @@ class TimerTest(pane_base.NoLaunch):
         timer = check_timer()
         timer.start(0.0)
         self.assertEqual(timer.tick(600.0),
-                         ["notify:10 minutes in. Where are you?", "save"])
+                         ["notify:10 minutes in. Where are you?", "front", "save"])
         self.assertEqual(timer.feed([Key("m")], 601.0), [])
         self.assertEqual(timer.feed([Key("g")], 601.0), [])
         self.assertEqual(timer.frame(48, 12, 601.0),

@@ -107,12 +107,13 @@ class _Game(_View):
 
 
 class _Timer(_View):
-    def __init__(self, pane, notifier, chimer):
+    def __init__(self, pane, notifier, chimer, raiser):
         import stoptime
 
         super().__init__(pane)
         self._timer = stoptime.Timer(pane)
         self._notifier, self._chimer = notifier, chimer
+        self._raiser = raiser  # takes nothing: brings this window forward
 
     def frame(self, cols: int, rows: int, now: float):
         lines = self._timer.frame(cols, rows, now)
@@ -138,8 +139,11 @@ class _Timer(_View):
                     self.done = True  # replaced: say nothing
                     return
                 self._timer.notified(self._notifier(action[len("notify:"):]))
+            elif action == "front":
+                self._timer.raised(self._raiser())
             elif action == "chime":
-                self._chimer()
+                # Beside the pane: three plays would hold up the screen and keys.
+                threading.Thread(target=self._chimer, daemon=True).start()
             elif action == "save":
                 try:
                     runs.update(self._timer.pane)
@@ -188,7 +192,7 @@ class _Waiting(_View):
             self.done = True
 
 
-def _loop(view, terminal, clock, notifier, chimer, closing) -> None:
+def _loop(view, terminal, clock, notifier, chimer, raiser, closing) -> None:
     import games
     import runs
 
@@ -210,7 +214,7 @@ def _loop(view, terminal, clock, notifier, chimer, closing) -> None:
                 return
         view.step(events, now)
         if view.started:
-            view = _Timer(view.started, notifier, chimer)
+            view = _Timer(view.started, notifier, chimer, raiser)
         if view.done:
             return
         if closing.is_set():
@@ -233,7 +237,8 @@ def _release(pane_id: str) -> None:
 
 def run(pane, terminal, clock: Callable[[], float],
         notifier: Callable[[str], bool], chimer: Callable[[], bool],
-        tidy: bool = False) -> None:
+        tidy: bool = False,
+        raiser: Callable[[Callable], bool] = lambda write: False) -> None:
     """`clock` is the wall clock for a timer and a steady one for a game.
 
     `tidy` says the window was opened for this pane, so it may be cleared."""
@@ -246,6 +251,9 @@ def run(pane, terminal, clock: Callable[[], float],
         found = runs.load(pane.id)
         if state == "gone" or found is None:
             return
+        def front() -> bool:
+            return raiser(terminal.write)
+
         with terminal:
             if found.kind not in runs.TIMED:
                 # Also when late: it is how the command run by hand works, and
@@ -254,8 +262,8 @@ def run(pane, terminal, clock: Callable[[], float],
             elif state == "abandoned":
                 view = _Waiting(found, clock())
             else:
-                view = _Timer(found, notifier, chimer)
-            _loop(view, terminal, clock, notifier, chimer, closing)
+                view = _Timer(found, notifier, chimer, front)
+            _loop(view, terminal, clock, notifier, chimer, front, closing)
         if tidy and found.kind in runs.TIMED:
             with contextlib.suppress(OSError):  # the window may be gone
                 terminal.write(_CLEAR + DONE_TEXT + "\r\n")
@@ -280,7 +288,8 @@ def main(argv: list[str]) -> int:
         _release(args.run)  # a launcher may be left over
         return 0
     clock = time.time if pane.kind in runs.TIMED else time.monotonic
-    run(pane, term.Terminal(), clock, notify.notify, notify.chime, args.tidy)
+    run(pane, term.Terminal(), clock, notify.notify, notify.chime, args.tidy,
+        raiser=notify.front)
     return 0
 
 

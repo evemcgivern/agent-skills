@@ -162,6 +162,12 @@ class Running(NoLaunch):
         self.assertFalse(notify.notify("hi"))
         self.assertFalse(notify.chime())
 
+    def test_a_chime_is_three_short_plays(self):
+        run = self.run_with(return_value=mock.Mock(returncode=0))
+        self.assertTrue(notify.chime())
+        self.assertEqual(run.call_count, 3)
+        self.assertEqual(len({str(call.args) for call in run.call_args_list}), 1)
+
     def test_run_is_quiet_with_a_time_out_and_the_environment(self):
         run = self.run_with(return_value=mock.Mock(returncode=0))
         os.environ.update(ROOT)
@@ -203,6 +209,53 @@ class Wsl(NoLaunch):
         with mock.patch.object(notify.platform, "release",
                                lambda: "5.15.0-Microsoft-standard-WSL2"):
             self.assertTrue(notify.is_wsl())
+
+
+class Front(NoLaunch):
+    """How the pane's window is brought forward. Nothing is started here."""
+
+    def way(self, env, system="Darwin"):
+        return notify.front_way(env, system, lambda name: name)
+
+    def test_the_ways(self):
+        self.assertEqual(self.way({"TERM_PROGRAM": "Apple_Terminal"}),
+                         ("\x1b[1t\x1b[5t", [["open", "-a", "Terminal"]]))
+        self.assertEqual(self.way({"TERM_PROGRAM": "iTerm.app"}),
+                         ("\x1b]1337;StealFocus\x07", []))
+        tmux = {"TMUX": "x", "TMUX_PANE": "%3", "TERM_PROGRAM": "Apple_Terminal"}
+        self.assertEqual(self.way(tmux, "Linux"), ("", [
+            ["tmux", "select-window", "-t", "%3"],
+            ["tmux", "select-pane", "-t", "%3"]]))
+        self.assertEqual(
+            self.way({"KITTY_LISTEN_ON": "unix:/k", "KITTY_WINDOW_ID": "7"}, "Linux"),
+            ("", [["kitty", "@", "--to", "unix:/k", "focus-window",
+                   "--match", "id:7"]]))
+        self.assertEqual(self.way({"WEZTERM_PANE": "2"}, "Linux"),
+                         ("", [["wezterm", "cli", "activate-pane", "--pane-id", "2"]]))
+
+    def test_everywhere_else_the_window_is_left_alone(self):
+        for env, system in (({}, "Darwin"), ({}, "Linux"),
+                            ({"WT_SESSION": "1"}, "Windows"),
+                            ({"WEZTERM_PANE": "2"}, "Windows"),
+                            ({"TMUX": "x"}, "Linux"),
+                            ({"TERM_PROGRAM": "Apple_Terminal",
+                              "SSH_TTY": "/dev/t"}, "Darwin")):
+            self.assertIsNone(self.way(env, system), (env, system))
+
+    def test_front_writes_runs_and_never_raises(self):
+        written = []
+        run = mock.Mock(return_value=mock.Mock(returncode=0))
+        way = ("\x1b[5t", [["open", "-a", "Terminal"]])
+        with mock.patch.object(notify, "front_way", lambda *a: way), \
+                mock.patch.object(notify.subprocess, "run", run):
+            self.assertTrue(notify.front(written.append))
+            run.return_value.returncode = 1
+            self.assertFalse(notify.front(written.append))
+            run.side_effect = OSError("gone")
+            self.assertFalse(notify.front(written.append))
+        self.assertEqual(written[0], "\x1b[5t")
+        with mock.patch.object(notify, "front_way", lambda *a: None):
+            self.assertFalse(notify.front(written.append))
 
 
 if __name__ == "__main__":

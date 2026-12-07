@@ -109,7 +109,8 @@ Try the first row that fits. A tmux session wins everywhere.
 - `/fog focus 25 then open the report`. With no "then", the agent asks one question: what to open next.
 - The pane shows a bar that empties, the minutes left and the "then" line (bar: owner, 2026-12-07). The bar changes once a minute, with no animation or colour, so "motion off" needs no other form of it. It can sit open while you work.
 - **At time up:** one Mac notification naming the next thing, and the pane changes.
-- A chime is optional and off by default. "focus sound on" and "focus sound off" set it. One chime, never repeated.
+- The pane also comes in front of other windows (owner, 2026-12-07), only where that needs no new permission and no terminal setting: tmux (`select-window` and `select-pane`), macOS Terminal (window escape codes, then `open -a Terminal`), iTerm (`StealFocus`), kitty and WezTerm (their own focus commands). Elsewhere it is left alone. Keys and clicks in the first 3 seconds are thrown away. None of these is tried yet.
+- A chime is optional and off by default. "focus sound on" and "focus sound off" set it. Three short chimes, once for each time up, never repeated later (owner, 2026-12-07).
 - The pane offers "switch now", "5 more minutes" and "close" (owner wording, 2026-12-07). "5 more minutes" can be taken twice. After that only "switch now" and "close" are offered. Each time up sends one notification. "close" closes the pane and nothing else happens.
 - A run starts only after the pane reports it is ready, within 6 seconds. If it does not, print the command to run by hand and say plainly that no timer is running.
 - In a macOS Terminal window that the tool opened, a timer that closes clears the window and writes "Done. You can close this window." (owner, 2026-12-07). Terminal's own "Saving session..." and "[Process completed]" lines still follow: the login shell and Terminal write them, and the pane ends neither. A command run by hand clears nothing.

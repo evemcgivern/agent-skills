@@ -183,7 +183,7 @@ def command_focus_sound(args):
     if not args.on:
         return {"focus_sound": False}, ["Focus sound is off."]
     can_chime = notify.can_chime()
-    lines = ["Focus sound is on: one chime at time up."]
+    lines = ["Focus sound is on: three chimes at time up."]
     return ({"focus_sound": True, "chime": can_chime},
             lines + ([] if can_chime else ["No chime can play here."]))
 

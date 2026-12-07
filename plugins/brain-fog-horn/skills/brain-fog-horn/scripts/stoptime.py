@@ -1,7 +1,8 @@
 """The focus timer and the study check.
 
 It only turns input and a time into lines of text and a list of actions:
-"notify:<text>", "chime", "save" and "close". The pane carries them out.
+"notify:<text>", "front", "chime", "save" and "close". The pane carries them
+out.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from term import Key, Mouse  # noqa: E402
 MORE_MAX = 2
 MORE_S = 300
 GO_SHOW_S = 4
+DEAF_S = 3  # after the window came forward: keys typed then are dropped
 CHECK_MINUTES = 10
 BAR_CELLS = 10
 
@@ -70,6 +72,8 @@ class Timer:
         self._sent: bool | None = None  # what happened to the time-up notification
         self._went: float | None = None  # "g" was pressed
         self._keys: tuple[int, list[str]] | None = None  # first row and labels last drawn
+        self._deaf_until = 0.0
+        self._came_forward = False  # the next tick starts the 3 seconds
 
     def start(self, now: float) -> list[str]:
         self.pane.ends_at = now + self.pane.minutes * 60
@@ -80,8 +84,14 @@ class Timer:
         """The pane says whether the system took the notification."""
         self._sent = ok
 
+    def raised(self, ok: bool) -> None:
+        """The pane says whether it brought the window forward."""
+        self._came_forward = ok
+
     def feed(self, events: list, now: float) -> list[str]:
         actions: list[str] = []
+        if self._came_forward or now < self._deaf_until:
+            return actions  # meant for another window
         for event in events:
             if self.done or self._went is not None:
                 break
@@ -107,6 +117,8 @@ class Timer:
     def tick(self, now: float) -> list[str]:
         if self.done:
             return []
+        if self._came_forward:  # counted from here: raising can be slow
+            self._came_forward, self._deaf_until = False, now + DEAF_S
         if self._went is not None:
             if now < self._went + GO_SHOW_S:
                 return []
@@ -120,7 +132,7 @@ class Timer:
         self._keys = None
         text = CHECK_TEXT if self.pane.kind == "check" else time_up_text(self._then)
         chime = ["chime"] if self.pane.sound else []
-        return [f"notify:{text}", *chime, "save"]
+        return [f"notify:{text}", "front", *chime, "save"]
 
     def frame(self, cols: int, rows: int, now: float) -> list[str]:
         self.bold, self._keys = set(), None

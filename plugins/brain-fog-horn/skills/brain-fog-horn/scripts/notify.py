@@ -1,4 +1,5 @@
-"""A desktop notification and a short chime, on the systems that have them.
+"""A notification, a short chime and the pane's window brought forward, on the
+systems that have a way.
 
 The scripts here are fixed. The text of a notification is never part of one: it
 goes as its own argv item or in an environment variable. The terminal bell is
@@ -19,6 +20,7 @@ from typing import Callable, Mapping
 TITLE = "brain-fog-horn"
 TEXT_MAX = 200
 TIMEOUT_S = 10
+CHIMES = 3  # at one time up
 
 POWERSHELL = "powershell.exe"
 POWERSHELL_OPTIONS = ["-NoProfile", "-NonInteractive", "-Command"]
@@ -146,8 +148,65 @@ def can_chime() -> bool:
 
 
 def chime() -> bool:
+    """Three short plays. Stops at the first that fails."""
     try:
         argv = _chime()
-        return bool(argv) and _run(argv, {})
+        return bool(argv) and all(_run(argv, {}) for _ in range(CHIMES))
     except Exception:
         return False
+
+
+def front_way(env: Mapping[str, str], system: str,
+              has: Callable[[str], str | None]) -> tuple[str, list] | None:
+    """(what to write to the terminal, commands to run) to bring this pane's
+    window forward, or None where it is left alone. None of these asks for a
+    permission or changes a setting."""
+    if system == "Windows":
+        return None
+    if env.get("TMUX"):  # inside tmux: only the pane within tmux can be picked
+        pane = env.get("TMUX_PANE")
+        if not pane or not has("tmux"):
+            return None
+        return "", [["tmux", verb, "-t", pane]
+                    for verb in ("select-window", "select-pane")]
+    if env.get("SSH_CONNECTION") or env.get("SSH_TTY"):
+        return None
+    kitty, window = env.get("KITTY_LISTEN_ON"), env.get("KITTY_WINDOW_ID")
+    if kitty and window and has("kitty"):
+        return "", [["kitty", "@", "--to", kitty, "focus-window",
+                     "--match", f"id:{window}"]]
+    if (wezterm := env.get("WEZTERM_PANE")) and has("wezterm"):
+        return "", [["wezterm", "cli", "activate-pane", "--pane-id", wezterm]]
+    if system == "Darwin":
+        if env.get("TERM_PROGRAM") == "iTerm.app":
+            return "\x1b]1337;StealFocus\x07", []
+        if env.get("TERM_PROGRAM") == "Apple_Terminal" and has("open"):
+            # The window first within Terminal, then Terminal before other apps.
+            return "\x1b[1t\x1b[5t", [["open", "-a", "Terminal"]]
+    return None
+
+
+def front(write: Callable[[str], object]) -> bool:
+    """True if the system was asked to bring the window forward. Never raises."""
+    try:
+        way = front_way(os.environ, platform.system(), shutil.which)
+        if way is None:
+            return False
+        sequence, commands = way
+        if sequence:
+            write(sequence)
+        return all([_run(argv, {}) for argv in commands])
+    except Exception:  # a window left behind must not stop a timer
+        return False
+
+
+if __name__ == "__main__":  # to try it: the window should come forward
+    import sys
+    import time
+
+    print("Switch to another app now. Trying in 5 seconds.", flush=True)
+    time.sleep(5)
+    print(front(lambda text: print(text, end="", flush=True))
+          and "Asked for this window to come forward."
+          or "No way to bring this window forward here.")
+    sys.exit(0)

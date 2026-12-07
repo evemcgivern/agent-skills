@@ -341,7 +341,7 @@ class Commands(pane_base.NoLaunch):
 
     def test_focus_sound_is_saved_in_settings_and_used_by_the_next_run(self):
         _, lines = self.run_cmd(["focus-sound", "--on"])
-        self.assertEqual(lines, ["Focus sound is on: one chime at time up."])
+        self.assertEqual(lines, ["Focus sound is on: three chimes at time up."])
         self.assertIs(settings.load()["focus_sound"], True)
         self.run_cmd(["focus", "--minutes", "5", "--", "x"])
         self.assertIs(self.pane().sound, True)
@@ -353,7 +353,7 @@ class Commands(pane_base.NoLaunch):
     def test_no_chime_is_said(self):
         with mock.patch.object(notify, "can_chime", lambda: False):
             _, lines = self.run_cmd(["focus-sound", "--on"])
-        self.assertEqual(lines, ["Focus sound is on: one chime at time up.",
+        self.assertEqual(lines, ["Focus sound is on: three chimes at time up.",
                                  "No chime can play here."])
 
     def test_settings_keep_only_bools(self):

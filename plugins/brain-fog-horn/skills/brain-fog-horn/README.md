@@ -122,6 +122,7 @@ Only for a break or timer, and only where the program is there:
 
 - To open a pane or window: `tmux`, `osascript`, `open`, `wezterm`, `kitty`, `wt.exe`, `cmd.exe` (with `wsl.exe` inside WSL), `gnome-terminal`, `konsole`, `x-terminal-emulator` or `xterm`. The older Windows console gets a new window with no helper program. The new pane runs Python with `pane.py`.
 - To send a notification or play the chime: `osascript`, `afplay`, `powershell.exe`, `notify-send`, `gdbus`, `canberra-gtk-play` or `paplay`.
+- To bring a timer pane forward at time up: `open`, `tmux`, `kitty` or `wezterm`.
 - macOS may ask once for permission to control the terminal or to show notifications. If opening is refused, the tool says nothing opened. If the notification command fails, the pane says it could not be sent. The tool only knows whether the system took a notification, not whether you saw it.
 
 **Shows and tells**
@@ -212,7 +213,7 @@ Some words work only as the **whole message**, and only right after a box. This 
 | Breaks | `/fog cards`, or "cards" right after a "medium" reply | Opens three face-down cards. Pick one to see one line. Add "still" for no flip | Untested. No research behind it |
 | Breaks | "motion off" or "motion on" | Saves "still" for every break, or turns movement back on | (controls) A short change of activity |
 | Focus | `/fog focus 25 then TEXT` | Opens a timer pane, 1 to 240 minutes. With no "then", the agent asks what to open next. See [Focus](#focus) | Untested. No ADHD study found for stop-time alarms |
-| Focus | "focus sound on" or "focus sound off" | One chime at time up, or none. Off at first | (controls) A stop time |
+| Focus | "focus sound on" or "focus sound off" | Three chimes at time up, or none. Off at first | (controls) A stop time |
 | Focus | `/fog tiny TASK` | The agent says what is good enough, then gives one small step | Untested. No ADHD study found for tiny steps |
 | Focus | "step done" or "stop steps" | The next step, or the end of tiny steps. Counts only while tiny steps are open | (controls) Tiny steps |
 | Cleanup | `/fog cleanup` | Walks through what is open and what is switched on. See [Cleanup walk](#cleanup-walk) | No research behind it |
@@ -633,7 +634,8 @@ A stop time for work you enjoy, and tiny steps for work that drains you.
 - While it counts, the pane offers only `e = close`. Click the pane first if you want to use it.
 - At time up it says `Time is up.` in words, sends one notification that names the next thing, and offers three keys, one to a line: `g = switch now`, `m = 5 more minutes`, `e = close`. It ignores every other key, including Enter, Escape and `q`.
 - `g` shows your "then" line for a few seconds and closes. It opens and runs nothing. `m` adds 5 minutes, twice at most; after that only the `g` and `e` lines show. `e` closes the pane.
-- "focus sound on" adds one chime at time up. It is off until you ask.
+- "focus sound on" adds three short chimes, once, at each time up. It is off until you ask.
+- At time up the pane also asks to come forward: tmux picks the pane inside tmux; Apple's Terminal and iTerm come in front of other apps; kitty and WezTerm get a focus request. Elsewhere, including Windows, WSL, other Linux terminals and SSH without tmux, nothing moves. **Not tried anywhere yet.** Where it asks, keys and clicks in the first 3 seconds are thrown away, so typing meant for another window does nothing.
 - If time up is not answered while the pane stays open, your next chat message also shows once, for example: `Time was up at 3:25. Next: open the report`. This needs the Claude Code plugin, or [the optional hook in Codex](#optional-top-3-and-check-ins-in-codex).
 - One timer at a time. A second one says how many minutes are left and asks: replace it, or keep it.
 - Closing the pane or window while it counts cancels the run and tries to send one `Focus run cancelled.` notification.

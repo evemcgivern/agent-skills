@@ -87,6 +87,8 @@ class Case(pane_base.NoLaunch):
         super().setUp()
         self.sent = []
         self.chimes = []
+        self.raises = []
+        self.can_raise = False
         self.ok = True
 
     def notifier(self, text):
@@ -108,8 +110,16 @@ class Case(pane_base.NoLaunch):
 
     def go(self, made, steps, tidy=False, **options):
         terminal = FakeTerminal(steps, **options)
-        pane.run(made, terminal, terminal.clock, self.notifier, self.chimer, tidy)
+        pane.run(made, terminal, terminal.clock, self.notifier, self.chimer, tidy,
+                 raiser=self.raiser)
+        for thread in threading.enumerate():  # the chime plays beside the pane
+            if thread is not threading.current_thread():
+                thread.join(2)
         return terminal
+
+    def raiser(self, write):
+        self.raises.append(write)
+        return self.can_raise
 
     def saw(self, made, into):
         """A step that notes what the pane file holds."""
@@ -223,6 +233,21 @@ class TimerRun(Case):
         for label in KEYS:
             self.assertIn(label, terminal.text)
         self.assertNotIn(games.TOO_SMALL, terminal.text)
+
+
+class Front(Case):
+    def test_the_window_is_raised_at_time_up_and_then_deaf(self):
+        self.can_raise = True
+        made, seen = self.make(minutes=1), []
+        self.go(made, [wait(60), press("m", "g", "e"), press("e", after=2),
+                       self.saw(made, seen), press("e", after=2)])
+        self.assertEqual(len(self.raises), 1)
+        self.assertEqual((seen[0].state, seen[0].more_used), ("timeup", 0))
+        self.assertIsNone(runs.load(made.id))
+
+    def test_nothing_is_raised_while_it_counts(self):
+        self.go(self.make(), [press("e")])
+        self.assertEqual(self.raises, [])
 
 
 class Tidy(Case):
@@ -444,6 +469,7 @@ class Main(Case):
                              (made, terminal.return_value, clock))
             self.assertEqual(run.call_args.args[3:5],
                              (pane.notify.notify, pane.notify.chime))
+            self.assertIs(run.call_args.kwargs["raiser"], pane.notify.front)
 
     def test_a_missing_file_ends_without_touching_the_terminal(self):
         self.dir.mkdir(parents=True)
