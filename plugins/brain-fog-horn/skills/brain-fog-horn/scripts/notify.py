@@ -7,8 +7,10 @@ not used, because a visual bell flashes the screen.
 
 from __future__ import annotations
 
+import ntpath
 import os
 import platform
+import posixpath
 import shutil
 import subprocess
 import unicodedata
@@ -18,7 +20,8 @@ TITLE = "brain-fog-horn"
 TEXT_MAX = 200
 TIMEOUT_S = 10
 
-POWERSHELL = ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command"]
+POWERSHELL = "powershell.exe"
+POWERSHELL_OPTIONS = ["-NoProfile", "-NonInteractive", "-Command"]
 WSL_POWERSHELL = "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
 TOAST = r"""[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null
 $t = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
@@ -43,12 +46,27 @@ def is_wsl() -> bool:
     return bool(os.environ.get("WSL_DISTRO_NAME")) or "microsoft" in platform.release().lower()
 
 
-def _powershell(wsl: bool, has: Callable, exists: Callable) -> list | None:
-    if has(POWERSHELL[0]):
-        return list(POWERSHELL)
-    if wsl and exists(WSL_POWERSHELL):  # Windows programs may be off the PATH
-        return [WSL_POWERSHELL, *POWERSHELL[1:]]
-    return None
+def _powershell(wsl: bool, has: Callable, exists: Callable,
+                env: Mapping[str, str]) -> list | None:
+    """The start of a PowerShell command, with PowerShell by its full path.
+
+    Never by name alone: Windows looks in the current folder first, so a copy
+    put in a project folder would run.
+    """
+    if wsl:
+        path = has(POWERSHELL)
+        if not path or not posixpath.isabs(path):
+            path = WSL_POWERSHELL  # Windows programs may be off the PATH
+            if not exists(path):
+                return None
+    else:
+        root = env.get("SystemRoot", "")
+        if not ntpath.isabs(root):
+            return None
+        path = ntpath.join(root, "System32", "WindowsPowerShell", "v1.0", POWERSHELL)
+        if not exists(path):
+            return None
+    return [path, *POWERSHELL_OPTIONS]
 
 
 def notify_argv(text: str, system: str, wsl: bool, has: Callable[[str], str | None],
@@ -56,7 +74,7 @@ def notify_argv(text: str, system: str, wsl: bool, has: Callable[[str], str | No
     """(argv, extra environment), or None if there is no way to notify."""
     text = clean_text(text)
     if system == "Windows" or wsl:
-        start = _powershell(wsl, has, os.path.exists)
+        start = _powershell(wsl, has, os.path.exists, env)
         if not start:
             return None
         extra = {"BFH_NOTE": text}
@@ -85,7 +103,7 @@ def notify_argv(text: str, system: str, wsl: bool, has: Callable[[str], str | No
 def chime_argv(system: str, wsl: bool, has: Callable[[str], str | None],
                exists: Callable[[str], bool]) -> list[str] | None:
     if system == "Windows" or wsl:
-        start = _powershell(wsl, has, exists)
+        start = _powershell(wsl, has, exists, os.environ)
         return [*start, WINDOWS_CHIME] if start else None
     if system == "Darwin":
         return ["afplay", MAC_SOUND] if has("afplay") else None

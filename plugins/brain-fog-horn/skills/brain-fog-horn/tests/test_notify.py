@@ -12,6 +12,8 @@ import notify
 ODD = "it's $(rm -rf ~) `x` \"y\"\nnext -z 🙂"
 BUS = {"DBUS_SESSION_BUS_ADDRESS": "x"}
 WSL_PS = "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+ROOT = {"SystemRoot": r"C:\Windows"}
+WIN_PS = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
 
 
 def which_all(name):
@@ -23,13 +25,21 @@ def only(*names):
 
 
 class Commands(NoLaunch):
+    def setUp(self):
+        super().setUp()
+        # As on a Windows machine with PowerShell. NoLaunch puts os.environ back.
+        os.environ.update(ROOT)
+        patch = mock.patch.object(notify.os.path, "exists", lambda p: p == WIN_PS)
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def test_text_is_one_argv_item_never_in_the_script(self):
         argv, extra = notify.notify_argv(ODD, "Darwin", False, which_all, {})
         self.assertEqual(argv[:2], ["osascript", "-e"])
         self.assertEqual(argv[-2:], ["brain-fog-horn", notify.clean_text(ODD)])
         self.assertNotIn("rm -rf", " ".join(argv[:-1]))
-        argv, extra = notify.notify_argv(ODD, "Windows", False, which_all, {})
-        self.assertEqual(argv[0], "powershell.exe")
+        argv, extra = notify.notify_argv(ODD, "Windows", False, which_all, ROOT)
+        self.assertEqual(argv[0], WIN_PS)
         self.assertNotIn("rm -rf", " ".join(argv))
         self.assertEqual(extra["BFH_NOTE"], notify.clean_text(ODD))
 
@@ -55,6 +65,39 @@ class Commands(NoLaunch):
             self.assertIsNone(notify.notify_argv("hi", "Linux", True, only(), BUS))
         self.assertIsNone(notify.chime_argv("Linux", True, only(), lambda p: False))
 
+    def test_windows_uses_only_the_system_powershell(self):
+        # A search by name would look in the current folder first.
+        planted = lambda name: ".\\powershell.exe"
+        argv, _ = notify.notify_argv("hi", "Windows", False, planted, ROOT)
+        self.assertEqual(argv[0], WIN_PS)
+        self.assertEqual(notify.chime_argv("Windows", False, planted,
+                                           lambda p: p == WIN_PS)[0], WIN_PS)
+
+    def test_windows_without_system_powershell_sends_nothing(self):
+        self.assertIsNone(notify.chime_argv("Windows", False, which_all, lambda p: False))
+        with mock.patch.object(notify.os.path, "exists", lambda p: False):
+            self.assertIsNone(notify.notify_argv("hi", "Windows", False, which_all, ROOT))
+        for env in ({}, {"SystemRoot": ""}, {"SystemRoot": "Windows"}):
+            os.environ.pop("SystemRoot", None)
+            os.environ.update(env)
+            with mock.patch.object(notify.os.path, "exists", lambda p: True):
+                self.assertIsNone(
+                    notify.notify_argv("hi", "Windows", False, which_all, env), env)
+            self.assertIsNone(
+                notify.chime_argv("Windows", False, which_all, lambda p: True), env)
+
+    def test_wsl_ignores_a_relative_powershell(self):
+        found = "/mnt/d/Windows/powershell.exe"
+        argv, _ = notify.notify_argv("hi", "Linux", True, lambda n: found, {})
+        self.assertEqual(argv[0], found)
+        for relative in ("powershell.exe", "./powershell.exe", "bin/powershell.exe"):
+            has = lambda n: relative
+            with mock.patch.object(notify.os.path, "exists", lambda p: p == WSL_PS):
+                argv, _ = notify.notify_argv("hi", "Linux", True, has, {})
+            self.assertEqual(argv[0], WSL_PS, relative)
+            self.assertIsNone(
+                notify.chime_argv("Linux", True, has, lambda p: False), relative)
+
     def test_linux_prefers_notify_send_with_end_of_options(self):
         argv, _ = notify.notify_argv("-x", "Linux", False, which_all, BUS)
         self.assertEqual(argv, ["notify-send", "--app-name=brain-fog-horn", "--",
@@ -74,7 +117,7 @@ class Commands(NoLaunch):
         self.assertIsNone(notify.notify_argv("x", "Linux", False, which_all, {}))
         self.assertIsNone(notify.notify_argv("x", "Linux", False, only(), BUS))
         self.assertIsNone(notify.notify_argv("x", "Darwin", False, only(), {}))
-        self.assertIsNone(notify.notify_argv("x", "Windows", False, only(), {}))
+        self.assertIsNone(notify.notify_argv("x", "Windows", False, which_all, {}))
 
     def test_chime_never_uses_the_terminal_bell(self):
         self.assertEqual(notify.chime_argv("Darwin", False, which_all, lambda p: True),
@@ -85,8 +128,8 @@ class Commands(NoLaunch):
 
     def test_chime_commands_on_windows_and_linux(self):
         self.assertEqual(
-            notify.chime_argv("Windows", False, which_all, lambda p: False),
-            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+            notify.chime_argv("Windows", False, which_all, lambda p: p == WIN_PS),
+            [WIN_PS, "-NoProfile", "-NonInteractive", "-Command",
              r"(New-Object Media.SoundPlayer 'C:\Windows\Media\chimes.wav').PlaySync()"])
         self.assertEqual(notify.chime_argv("Linux", False, which_all, lambda p: True),
                          ["canberra-gtk-play", "--id=complete"])
@@ -121,7 +164,9 @@ class Running(NoLaunch):
 
     def test_run_is_quiet_with_a_time_out_and_the_environment(self):
         run = self.run_with(return_value=mock.Mock(returncode=0))
-        with mock.patch.object(notify.platform, "system", lambda: "Windows"):
+        os.environ.update(ROOT)
+        with mock.patch.object(notify.platform, "system", lambda: "Windows"), \
+                mock.patch.object(notify.os.path, "exists", lambda p: p == WIN_PS):
             notify.notify("hi")
         kwargs = run.call_args.kwargs
         self.assertEqual(kwargs["env"], dict(os.environ, BFH_NOTE="hi"))
