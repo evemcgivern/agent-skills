@@ -74,7 +74,7 @@
     <div class="diagram-container">
       <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="brain-fog-horn-architecture-title brain-fog-horn-architecture-desc">
         <title id="brain-fog-horn-architecture-title">brain-fog-horn architecture</title>
-        <desc id="brain-fog-horn-architecture-desc">Architecture diagram showing how Claude Code hooks draw boxes straight to your screen, while the skill command reads session logs and keeps plain files on your computer. When you say "decide on" with issue numbers, Claude asks you about each one through the question tool, with three options each. Say "show me the plan" and Claude answers with a short numbered plan, with no script and no file.</desc>
+        <desc id="brain-fog-horn-architecture-desc">Architecture diagram showing how Claude Code hooks draw boxes straight to your screen, while the skill command reads session logs and keeps plain files on your computer. You say a phrase, or type /bfh or /fog. When you say "decide on" with issue numbers, Claude asks you about each one through the question tool, with three options each. Say "show me the plan" and Claude answers with a short numbered plan, with no script and no file. Say "show the plan as you go" and Claude ends its reply with that list after each step.</desc>
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
           <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
@@ -127,7 +127,7 @@
         <text x="62" y="297" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">YOU</text>
         <text x="120" y="322" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">You</text>
         <text x="120" y="338" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">say a phrase, or</text>
-        <text x="120" y="350" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">/brain-fog-horn:bfh</text>
+        <text x="120" y="350" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">/bfh or /fog</text>
         <!-- Node: Claude Code -->
         <rect x="280" y="280" width="200" height="80" rx="6" fill="#f5f5f5"/>
         <rect x="280" y="280" width="200" height="80" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
@@ -168,12 +168,12 @@
         <text x="660" y="482" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Claude</text>
         <text x="660" y="498" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">loads skill, runs commands</text>
         <text x="660" y="510" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">"show me the plan" / "as you go"</text>
-        <!-- Node: Skill and /bfh -->
+        <!-- Node: Skill, /bfh and /fog -->
         <rect x="840" y="440" width="200" height="80" rx="6" fill="#f5f5f5"/>
         <rect x="840" y="440" width="200" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
         <rect x="848" y="448" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
         <text x="866" y="457" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SKILL</text>
-        <text x="940" y="482" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Skill and /bfh</text>
+        <text x="940" y="482" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Skill, /bfh and /fog</text>
         <text x="940" y="498" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ideas, board, tips, summary</text>
         <text x="940" y="510" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">pre-approved command</text>
         <!-- Node: Question tool -->
