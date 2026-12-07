@@ -88,7 +88,8 @@ def switched_on() -> list[dict]:
                               "permission_hook.py"), CODEX_SECTIONS),
         ("setup_a_claude", holds([claude / "settings.json"],
                                  "brain-fog-horn is installed"), EVERY_SESSION),
-        ("setup_a_codex", holds([codex / "config.toml"],
+        # The README puts this hook in hooks.json for those who already use it.
+        ("setup_a_codex", holds([codex / "config.toml", codex / "hooks.json"],
                                 "brain-fog-horn is installed"), EVERY_SESSION),
         ("setup_b", holds([claude / "CLAUDE.md", codex / "AGENTS.md",
                            codex / "AGENTS.override.md"], "## brain-fog-horn"),
@@ -102,7 +103,7 @@ def command_cleanup(args) -> tuple[dict, list[str]]:
     waiting, steps, setup = board(), ideas(), switched_on()
     result = {
         "board": waiting,
-        "ideas": [{"id": item.id, "text": item.text,
+        "ideas": [{"id": item.id, "project": fog.about(item), "text": item.text,
                    "next_step": item.text.startswith(fog.NEXT_STEP),
                    "added": item.fields.get("added", "")} for item in steps],
         "switched_on": setup,

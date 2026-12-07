@@ -69,8 +69,8 @@ class Cleanup(pane_base.NoLaunch):
              "waiting": "waiting 2 days"}])
         self.assertEqual([i["id"] for i in found["ideas"]], ["eeee", "gggg", "dddd"])
         self.assertEqual(found["ideas"][1], {
-            "id": "gggg", "text": "Next step: open the form", "next_step": True,
-            "added": ago(10)})
+            "id": "gggg", "project": "demo", "text": "Next step: open the form",
+            "next_step": True, "added": ago(10)})
         self.assertFalse(found["ideas"][0]["next_step"])
 
     def test_a_line_with_no_date_comes_last(self):
@@ -85,8 +85,28 @@ class Cleanup(pane_base.NoLaunch):
     def test_a_400_day_old_next_step_is_still_listed(self):
         self.ideas(self.idea("aaaa", 400, "Next step: x"))
         self.assertEqual(self.cleanup_json()["ideas"], [
-            {"id": "aaaa", "text": "Next step: x", "next_step": True,
-             "added": ago(400)}])
+            {"id": "aaaa", "project": "demo", "text": "Next step: x",
+             "next_step": True, "added": ago(400)}])
+
+    def test_like_next_steps_are_told_apart_by_project(self):
+        self.ideas(
+            f"- [ ] Next step: open the form · project: maps · added {ago(2)}\n",
+            f"- [ ] Next step: open the form · project: forms · added {ago(1)}\n",
+            "- [ ] typed by hand\n")
+        self.assertEqual([i["project"] for i in self.cleanup_json()["ideas"]],
+                         ["maps", "forms", ""])
+        lines = self.run_cleanup().splitlines()
+        self.assertIn(f"- maps: Next step: open the form (added {ago(2)})", lines)
+        self.assertIn(f"- forms: Next step: open the form (added {ago(1)})", lines)
+
+    def test_a_setup_a_hook_in_codex_hooks_json_counts(self):
+        # The README: with hooks already in hooks.json, add Setup A there instead.
+        codex = self.root / "codex"
+        self.write(codex / "config.toml", 'model = "x"\n')
+        self.write(codex / "hooks.json", json.dumps(
+            {"command": "echo 'brain-fog-horn is installed. When ...'"}))
+        found = self.values()
+        self.assertEqual((found["setup_a_codex"], found["codex_hooks"]), ("on", "off"))
 
     def test_switched_on_lists_every_setting_and_how_to_change_it(self):
         result = self.cleanup_json()
