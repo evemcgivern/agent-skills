@@ -27,7 +27,7 @@ Version 1 is for the command line (CLI) only.
 
 **Start here:** [install it](#install), then type `idea: try brain-fog-horn`. With the Claude Code plugin, a [hook saves it](#idea-messages). If another phrase does not start the skill, use [setup A or B](#optional-have-it-in-every-session).
 
-**How it works:** see the [Claude Code architecture diagram](docs/architecture.svg) and the [Codex architecture diagram](docs/architecture-codex.svg). The Codex path is not tried live.
+**How it works:** see the [Claude Code architecture diagram](docs/architecture.svg) and the [Codex architecture diagram](docs/architecture-codex.svg). The Codex path is not tried live. Each shows you, the app, the skill, your files, the session logs, the question tool and the pane window for breaks and the focus timer, which opens from the script and can send a notification back to you. The pane features are not yet tried.
 
 **Jump to:** [Install](#quick-install) · [What it touches](#what-it-reads-writes-changes-and-deletes) · [What you can say](#what-you-can-say) · [Examples](#what-it-looks-like-example-output) · [Breaks](#breaks) · [Focus](#focus) · [FAQ](#faq) · [Known limits](#known-limits)
 
@@ -204,7 +204,7 @@ Some words work only as the **whole message**, and only right after a box. This 
 | Focus | "step done" or "stop steps" | The next step, or the end of tiny steps. Counts only while tiny steps are open | (controls) Tiny steps |
 | Cleanup | `/fog cleanup` | Walks through what is open and what is switched on. See [Cleanup walk](#cleanup-walk) | No research behind it |
 | Tips | "give me a tip" | Shows the next tip in a TIP box, with its source and how strong the evidence is | Each tip shows its own source and evidence |
-| Tips | "show all tips" | Shows the short list of the 9 tips | Each tip shows its own source and evidence |
+| Tips | "show all tips" | Shows the short list of the 9 tips. Three are about being alert: Short nap, Bright light and Caffeine | Each tip shows its own source and evidence |
 
 The project name of a saved idea is the name of the folder you work in. In a git repository, it is the name of the repository's top folder. In a worktree, it is the main repository's name. The home folder is called "Home", not the name of your account. Files that were saved under the account name are shown as "Home" and are not rewritten. To use another name, ask the agent to save the idea with the script's `--project NAME` option.
 
