@@ -17,6 +17,12 @@ What it does:
 - Lists your top 3 when you say "show my top 3"
 - Saves your next step when you type `next: ...`
 - Checks in about your energy, only after you turn check-ins on
+- Opens a moving dot, a maze or three cards (`/fog wakeup`, `/fog cards`) for a short change of activity
+- Runs a stop timer that says what to open next (`/fog focus 25 then TEXT`), and gives one small step at a time (`/fog tiny TASK`)
+- Walks you through what is open and switched on (`/fog cleanup`)
+- New: says the last answer again in plain words when you say "simpler" (`/fog simpler`). Seen once in Claude Code. Not studied
+
+The break tools and the focus timer have had one live try on one Mac, in Terminal. Windows, WSL and Linux are not tried.
 
 Install in the Claude Code CLI (Python 3 required):
 

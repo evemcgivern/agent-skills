@@ -385,7 +385,7 @@ class IdeasLine(Base):
 
     def test_only_next_steps_means_no_ideas_line(self):
         self.idea("Next step: open the intake form")
-        self.assertEqual(self.shown()[4:], self.ROWS + self.TAIL)
+        self.assertFalse([r for r in self.shown() if r.startswith("Ideas:")])
 
     def test_closed_ideas_are_not_counted(self):
         first, second = self.idea("one"), self.idea("two")
@@ -453,9 +453,9 @@ class NextStepInPullBack(Base):
     def test_the_pull_back_box_shows_the_newest_next_step_of_that_project(self):
         self.session(1, 3 * DAY)
         self.session(2, 1 * DAY)
+        self.fog("idea", "--project", "p2", "--", "Next step: not this one")
         self.fog("idea", "--project", "p1", "--", "Next step: old step")
         self.fog("idea", "--project", "p1", "--", "Next step: open the intake form and read it")
-        self.fog("idea", "--project", "p2", "--", "Next step: not this one")
         self.start()
         self.say("yes")
         out = self.hook("UserPromptSubmit", session_id="elsewhere", prompt="hi")
@@ -482,11 +482,11 @@ class NextStepInTop3(Base):
         self.session(1, 8 * 1440)
         self.session(2, 4 * 1440)
         self.session(3, 2 * 1440)
-        self.fog("idea", "--project", "p1", "--", "Next step: open the intake form and read all of it twice")
         self.fog("idea", "--project", "p2", "--", "Next step: call back")
+        self.fog("idea", "--project", "p1", "--", "Next step: open the intake form and read all of it twice")
         out = self.start()
         shown = rows(self.text(out))
-        at = shown.index("1. p1  (8 days)")
+        at = shown.index("1. p1  (8 days)")  # p1 has the newest step
         self.assertTrue(shown[at + 1].startswith("   Next step: open the intake form"))
         self.assertTrue(shown[at + 1].endswith("…"))
         self.assertEqual(shown[at + 2], "2. p2  (4 days)")

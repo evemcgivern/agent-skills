@@ -259,7 +259,7 @@ class Words(unittest.TestCase):
         self.assertIn("`not-today -- 2`", table['"not today 2"'])
         description = TEXT.split("---")[1]
         for phrase in ('done 2', 'not today 2'):
-            self.assertIn(f'\\"{phrase}\\"', description)
+            self.assertIn(f'"{phrase}"', description)
             self.assertEqual(idea_hook.route(phrase), idea_hook.MAYBE)
         for other in ("done 2 of the tasks", "done 2000", "not today"):
             self.assertIsNone(idea_hook.route(other))

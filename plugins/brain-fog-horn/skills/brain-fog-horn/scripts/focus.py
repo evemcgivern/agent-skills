@@ -1,9 +1,10 @@
-"""The top 3, the pull back to number 1, and the check-in.
+"""The top 3, the pull back to number 1, the check-in and a missed time up.
 
 The hooks (focus_hook.py) and two fog.py commands (top3, checkin) share this
 module. It reads the board and the session logs. The hooks write only focus.json
-and numbers.json in the data folder. The two commands also write settings.json.
-Nothing here edits any other file, blocks a message or changes one.
+and numbers.json in the data folder, and mark a missed time up in its pane file.
+The two commands also write settings.json. Nothing here edits any other file,
+blocks a message or changes one.
 
 Text from the board and the logs is untrusted. It goes into a box that only the
 user sees, with control characters removed. The notes for the agent hold fixed
@@ -12,6 +13,7 @@ words and board numbers (digits), never that text.
 
 from __future__ import annotations
 
+import contextlib
 import re
 import textwrap
 import time
@@ -19,6 +21,8 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+import fogfile
+import runs
 import settings
 
 TOP_MAX = 3
@@ -88,8 +92,9 @@ MARKS = re.compile(r"[*`~#\[\]<>|]")  # stray markdown in a topic
 # What the agent is told. Fixed words only: no text from a log or a file.
 ADD_NOTHING = "The box is the whole reply. Add nothing."
 NOTE_BOX = ("brain-fog-horn hook: a box for the user is already on screen. Do "
-            "not repeat, redraw, summarize or comment on it. " + ADD_NOTHING +
-            " Carry on with the user's message, and write no line about the box.")
+            "not repeat, redraw, summarize or comment on it, and write no line "
+            "about the box. The box does not answer the user's message. Carry on "
+            "with the user's message in full, and run any command it asks for.")
 ANSWER_NOTE = ("brain-fog-horn hook: brain-fog-horn already handled this message as "
                "an answer to its {box} and showed the result. " + ADD_NOTHING +
                " If the message also answers a question you asked in this "
@@ -100,6 +105,13 @@ ANSWER_NOTE = ("brain-fog-horn hook: brain-fog-horn already handled this message
 def answer_note(box: str) -> str:
     """The note for the agent after a box took the message. Fixed words only."""
     return ANSWER_NOTE.format(box=box)
+
+
+CARDS_NOTE = ('brain-fog-horn hook: the user said "cards" right after the check-in '
+              "box. First load the brain-fog-horn:brain-fog-horn skill with the Skill "
+              "tool, then run `cards` as the skill says. Show only the script's lines.")
+MISSED_NOTE = ("brain-fog-horn hook: a line about a missed time up is already on "
+               "screen. Do not repeat it. Carry on with the user's message.")
 
 
 NOTE_BACK = (" If the user says to go back, run `back -- {number}` as the skill "
@@ -187,8 +199,76 @@ def longest_first(found: list) -> list:
 
 def remaining(keys: list, found: list) -> list:
     """The entries that the keys name, in the order of the keys."""
-    by_key = {e.key: e for e in found}
+    by_key = {e.key: e for e in found + step_entries()}
     return [by_key[k] for k in keys if k in by_key]
+
+
+STEP = "step:"  # the key of a row that is only a next step: no session, no number
+
+
+def step_only(entry: Entry) -> bool:
+    return entry.key.startswith(STEP)
+
+
+def same_project(name: str) -> str:
+    """The form in which two project names are compared."""
+    return load_fog().sessions.project_label(name or "").casefold()
+
+
+def open_steps() -> list:
+    """The open "Next step:" ideas, oldest first. [] if they cannot be read."""
+    fog = load_fog()
+    try:
+        return [i for i in fog.read("idea").items()
+                if fog.is_open(i) and i.text.startswith(fog.NEXT_STEP)]
+    except Exception:
+        return []
+
+
+def saved_at(item) -> float | None:
+    """The day a next step was saved. The file keeps the date only."""
+    try:
+        return time.mktime(date.fromisoformat(item.fields.get("added", "")).timetuple())
+    except (ValueError, OverflowError, OSError):
+        return None
+
+
+def age_text(entry: Entry) -> str:
+    """`8 days`. A next step counts calendar days, and its first day is "today"."""
+    if not entry.since:
+        return ""
+    if not step_only(entry):
+        return load_fog().wait_text(entry.since).removeprefix("waiting ")
+    days = (date.today() - date.fromtimestamp(entry.since)).days
+    return "today" if days <= 0 else f"{days} day{'' if days == 1 else 's'}"
+
+
+def step_entries() -> list:
+    """A row for each project with an open next step, newest step first. The key is a
+    hash of the project name: focus.json holds none of the user's words."""
+    fog = load_fog()
+    found = {}
+    for item in reversed(open_steps()):
+        name = fog.sessions.project_label(item.fields.get("project") or "")
+        if name:
+            key = STEP + fog.digest(name.casefold())
+            found.setdefault(key, Entry(key, "", "", saved_at(item), (), False, name))
+    return list(found.values())
+
+
+def suggestion(found: list) -> tuple:
+    """(shown, bumped). Projects with a next step go first, one row each, with their
+    longest-waiting item if they have one. The rest fill by longest waiting. Bumped:
+    what waited longest (the first 3) and is not shown."""
+    waited = longest_first(found)
+    steps = step_entries()
+    shown = [next((e for e in waited if same_project(e.project) == same_project(s.project)),
+                  s) for s in steps[:TOP_MAX]]
+    stepped = {same_project(s.project) for s in steps}
+    shown += [e for e in waited if same_project(e.project) not in stepped]
+    shown = shown[:TOP_MAX]
+    keys = {e.key for e in shown}
+    return shown, [e for e in waited[:TOP_MAX] if e.key not in keys]
 
 
 def number_all(shown: list) -> dict:
@@ -196,7 +276,7 @@ def number_all(shown: list) -> dict:
     a number that is not on file must not show."""
     fog = load_fog()
     settings.stopped()
-    return fog.assign_numbers([e.key for e in shown]) or {}
+    return fog.assign_numbers([e.key for e in shown if not step_only(e)]) or {}
 
 
 def clip(text: str, room: int) -> str:
@@ -225,27 +305,30 @@ def clean(text: str) -> str:
     return " ".join(MARKS.sub(" ", load_fog().plain(text or "")).split())
 
 
-def row_room(place: int, entry: Entry, numbers: dict) -> tuple:
+def row_room(place: int, entry: Entry, numbers: dict, always: bool = False) -> tuple:
     """(head, tail, room) of one row: the columns left for its label."""
     fog = load_fog()
     number = numbers.get(entry.key)
-    head = f"{place}. " + (f"(board {number}) " if number and number != place else "")
-    age = fog.wait_text(entry.since).removeprefix("waiting ") if entry.since else ""
+    head = f"{place}. " + (f"(board {number}) "
+                           if number and (always or number != place) else "")
+    age = age_text(entry)
     tail = f"  ({age})" if age else ""
     return head, tail, INNER - fog.text_width(head) - fog.text_width(tail)
 
 
-def labels(shown: list, numbers: dict | None = None) -> list:
+def labels(shown: list, numbers: dict | None = None, always: bool = False) -> list:
     """What each row calls its item: the project (the folder name), else the topic,
     else "Untitled". Two items of one project get a short word from their topics."""
     numbers = numbers or {}
-    rooms = [row_room(place, e, numbers)[2] for place, e in enumerate(shown, 1)]
+    rooms = [row_room(place, e, numbers, always)[2] for place, e in enumerate(shown, 1)]
     return load_fog().label_names([(e.project, e.topic) for e in shown], rooms, clean)
 
 
-def item_row(place: int, entry: Entry, numbers: dict, label: str | None = None) -> str:
-    """One row: `N. Project  (8 days)`. The board number shows only if it is not N."""
-    head, tail, room = row_room(place, entry, numbers)
+def item_row(place: int, entry: Entry, numbers: dict, label: str | None = None,
+             always: bool = False) -> str:
+    """One row: `N. Project  (8 days)`. The board number shows if it is not N, or
+    `always`."""
+    head, tail, room = row_room(place, entry, numbers, always)
     if label is None:
         label = load_fog().label_names([(entry.project, entry.topic)], [room], clean)[0]
     return head + clip(label, max(room, 1)) + tail
@@ -259,13 +342,43 @@ def action_lines(count: int) -> list[str]:
     return ['Say "yes" to keep these.', f"Or type an order, like {order}.", 'Or "ignore".']
 
 
-def top_lines(shown: list, numbers: dict, head: list | None = None) -> list[str]:
-    """The lines of a top 3 box. With no `head`: the action first, then the items."""
-    names = labels(shown, numbers)
-    items = []
+BUMPED_HEAD = "Still here, bumped by your next steps:"
+
+
+def bumped_lines(bumped: list, numbers: dict) -> list:
+    """`- (board 2) photo-sync - login  (6 days)` for each, under a heading."""
+    if not bumped:
+        return []
+    fog = load_fog()
+    parts = []
+    for entry in bumped:
+        number = numbers.get(entry.key)
+        head = "- " + (f"(board {number}) " if number else "")
+        _, tail, _ = row_room(1, entry, {})
+        parts.append((head, tail, INNER - fog.text_width(head) - fog.text_width(tail)))
+    names = fog.label_names([(e.project, e.topic) for e in bumped],
+                            [room for _, _, room in parts], clean)
+    return ["", BUMPED_HEAD] + [head + clip(name, max(room, 1)) + tail
+                                for (head, tail, room), name in zip(parts, names)]
+
+
+def top_lines(shown: list, numbers: dict, head: list | None = None,
+              bumped: list = ()) -> list[str]:
+    """The lines of a top 3 box. With no `head` it is a suggestion: the action first,
+    then the items, what was bumped and how to use a board number."""
+    always = bool(bumped) or any(step_only(e) for e in shown)
+    names = labels(shown, numbers, always)
+    items, visible = [], []
     for n, e in enumerate(shown, 1):
-        items.append(item_row(n, e, numbers, names[n - 1]))
+        items.append(item_row(n, e, numbers, names[n - 1], always))
+        if row_room(n, e, numbers, always)[0].endswith(") "):
+            visible.append(numbers[e.key])
         items += next_step(e.project, 1, "   ")
+    if not head:
+        items += bumped_lines(bumped, numbers)
+        visible += [numbers[e.key] for e in bumped if numbers.get(e.key)]
+        if visible:
+            items.append(f'"done {visible[0]}" uses the board number.')
     return (head if head else action_lines(len(shown))) + [""] + items + [""] + (
         idea_line()) + FULL_BOARD
 
@@ -274,17 +387,10 @@ def newest_step(project: str):
     """The newest open "Next step:" idea saved for this project, else None."""
     if not project:
         return None
-    fog = load_fog()
     # The home folder is "Home" in a row. A step saved before that was kept under
     # the account name. Both name the same project.
-    label = fog.sessions.project_label
-    try:
-        found = [i for i in fog.read("idea").items()
-                 if fog.is_open(i) and i.text.startswith(fog.NEXT_STEP)
-                 and label(i.fields.get("project") or "").casefold()
-                 == label(project).casefold()]
-    except Exception:
-        return None
+    found = [i for i in open_steps()
+             if same_project(i.fields.get("project")) == same_project(project)]
     return found[-1] if found else None
 
 
@@ -405,13 +511,13 @@ def on_start(data: dict, now: float | None = None) -> dict | None:
     if keys is not None and not keys:
         return None  # the user said "ignore" today
     found = pending(now)
-    head = None
+    head, bumped = None, []
     if keys is not None:
         shown, head = remaining(keys, found), [TOP3_HEAD, CHANGE_LINE]
         if shown and sid:
             keep_suggestion(sid, shown, now, "saved")
     else:
-        shown = longest_first(found)[:TOP_MAX]
+        shown, bumped = suggestion(found)
         if shown and sid:
             # Save what the user will answer for, before it is shown.
             keep_suggestion(sid, shown, now)
@@ -419,16 +525,55 @@ def on_start(data: dict, now: float | None = None) -> dict | None:
             shown = []
     if not shown:
         return None
-    numbers = number_all(shown)
+    numbers = number_all(shown + bumped)
     # This session has just seen its top 3: no pull-back box on its first message.
-    if sid:
-        settings.update_state(lambda state: state.setdefault("seen", {}).__setitem__(
-            sid, now))
-    return tell("SessionStart", frame("TOP 3", top_lines(shown, numbers, head)),
+    # The check-in waits a full interval, so two boxes never ask at once.
+    def seen(state):
+        if sid:
+            state.setdefault("seen", {})[sid] = now
+        hold_checkin(state, now)
+
+    settings.update_state(seen)
+    return tell("SessionStart", frame("TOP 3", top_lines(shown, numbers, head, bumped)),
                 [NOTE_BOX])
 
 
 # The message hook.
+
+def hold_checkin(state: dict, now: float) -> None:
+    """Start the check-in interval again. A box already asked keeps its answer."""
+    check = state.get("checkin") or {"sid": "", "at": 0.0}
+    state["checkin"] = dict(check, last=now)
+
+
+def any_pane() -> bool:
+    """A cheap look: is there any pane file at all?"""
+    try:
+        return any(fogfile.data_dir(create=False).glob("pane-*.json"))
+    except Exception:
+        return False
+
+
+def missed_line(pane: runs.Pane) -> str:
+    """The line for a time up that was not answered in its pane."""
+    at = time.localtime(pane.timeup_at)
+    clock = f"{at.tm_hour % 12 or 12}:{at.tm_min:02d}"
+    if pane.kind == "check":
+        return f"Time was up at {clock}. 10 minutes in. Where are you?"
+    return f"Time was up at {clock}. Next: {clean(pane.then)}"
+
+
+def take_missed(now: float) -> str:
+    """The missed line, once, else "". A failure must not lose the other boxes."""
+    if not any_pane():
+        return ""
+    try:
+        load_fog()  # short lock waits
+        pane = runs.take_missed_time_up(now)
+        return missed_line(pane) if pane else ""
+    except Exception:
+        return ""
+
 
 def wanted(state: dict, cfg: dict, sid: str, now: float) -> bool:
     """False if nothing here can apply to this message: no file is written."""
@@ -439,7 +584,8 @@ def wanted(state: dict, cfg: dict, sid: str, now: float) -> bool:
                 or check.get("offer") == sid
                 or (cfg["top3"] and sid not in state.get("seen", {}))
                 or (minutes and (not check.get("last")
-                                 or now - check["last"] >= minutes * 60)))
+                                 or now - check["last"] >= minutes * 60))
+                or any_pane())
 
 
 def decide(state: dict, cfg: dict, sid: str, reply: str, now: float) -> dict:
@@ -468,13 +614,19 @@ def decide(state: dict, cfg: dict, sid: str, reply: str, now: float) -> dict:
         state["seen"][sid] = now
         if "top3" not in plan and "change" not in plan and reply not in ASKS_TOP3:
             plan["first"] = todays_keys(state)
+    # A top 3 box asks a question on this message: the check-in waits.
+    if plan.get("change") or (cfg["top3"] and reply in ASKS_TOP3):
+        hold_checkin(state, now)
     check = dict(state.get("checkin") or {"last": 0.0, "sid": "", "at": 0.0})
-    # An energy answer offers a break. "break" is taken once, on the very next
-    # message of that session, and only for ANSWER_S seconds.
+    # An energy answer offers a break, and "medium" offers cards too. Either word
+    # is taken once, on the very next message of that session, and only for
+    # ANSWER_S seconds.
     offered = False
     if check.get("offer") == sid:  # another session's message leaves it alone
         offered = now - check.get("offer_at", 0.0) <= ANSWER_S
         check.pop("offer"), check.pop("offer_at", None)
+        if check.pop("offer_cards", False) and offered and reply == "cards":
+            plan["cards"] = True
     if check["sid"] == sid:
         # "no", "skip" and "ignore" only close the box: nothing is shown or told.
         if now - check["at"] <= ANSWER_S and (reply in ENERGY or reply in BREAK):
@@ -482,11 +634,14 @@ def decide(state: dict, cfg: dict, sid: str, reply: str, now: float) -> dict:
             check["last"] = now
             if reply in ENERGY:
                 check["offer"], check["offer_at"] = sid, now
+                check.pop("offer_cards", None)  # also one made for another session
+                if reply == "medium":
+                    check["offer_cards"] = True
         check["sid"], check["at"] = "", 0.0  # a box is answered only once
     elif offered and reply in BREAK:
         plan["energy"] = "break"
     minutes = cfg["checkin_minutes"]
-    if minutes and "energy" not in plan:
+    if minutes and "energy" not in plan and "cards" not in plan:
         if not check["last"]:
             check["last"] = now  # the clock starts at the first message
         elif now - check["last"] >= minutes * 60:
@@ -495,6 +650,15 @@ def decide(state: dict, cfg: dict, sid: str, reply: str, now: float) -> dict:
             state["cats"] = state.get("cats", 0) + 1  # a counter, no text
     state["checkin"] = check
     return plan
+
+
+def drop_checkin(state: dict, due: int | None, now: float) -> None:
+    """A pull-back box is on this message: the check-in waits. One that `decide` has
+    just asked for is taken back, and its cat keeps its turn."""
+    hold_checkin(state, now)
+    if due:
+        state["checkin"].update(sid="", at=0.0)
+        state["cats"] = max(state.get("cats", 0) - 1, 0)
 
 
 def small_thing(found: list) -> Entry | None:
@@ -527,6 +691,7 @@ BREAK_MAY_HELP = 'A short break may help. Say "take a break".'
 LOOK_AWAY = ["Look away from the screen for", "15 to 30 seconds.", "Then carry on."]
 
 
+CARDS_LINE = 'Or say "cards".'
 ITEM_ROWS = 2
 
 
@@ -549,7 +714,7 @@ def item_lines(entry: Entry) -> list:
 def energy_reply(answer: str, now: float) -> list[str]:
     """The lines of the reply to a check-in answer. Each is at most INNER columns."""
     if answer == "medium":
-        return list(LOOK_AWAY)
+        return LOOK_AWAY + ["", CARDS_LINE]
     try:
         found = pending(now)
         thing = small_thing(found) if answer == "low" else (
@@ -569,25 +734,28 @@ def energy_reply(answer: str, now: float) -> list[str]:
 
 def on_prompt(data: dict, now: float | None = None) -> dict | None:
     """Answer a box that was just shown, pull back to number 1 on the first
-    message of a session, and ask for a check-in when it is due."""
+    message of a session, ask for a check-in when it is due, and say once that a
+    time up was missed."""
     now = time.time() if now is None else now
     sid, prompt = text_of(data.get("session_id")), data.get("prompt")
     if not sid or not isinstance(prompt, str):
         return None
     cfg = settings.load()
-    if not wanted(settings.read_state(), cfg, sid, now):
-        return None
     reply = words(prompt)
+    asks = cfg["top3"] and cfg["checkin_minutes"] and reply in ASKS_TOP3
+    if not asks and not wanted(settings.read_state(), cfg, sid, now):
+        return None
     plan = settings.update_state(lambda state: decide(state, cfg, sid, reply, now))
     boxes, notes = [], []
     if plan.get("change"):
         try:
-            shown = longest_first(pending(now))[:TOP_MAX]
+            shown, bumped = suggestion(pending(now))
         except Exception:
-            shown = []
+            shown, bumped = [], []
         if shown:
             keep_suggestion(sid, shown, now, "change")
-            boxes += frame("TOP 3", top_lines(shown, number_all(shown)))
+            boxes += frame("TOP 3", top_lines(shown, number_all(shown + bumped),
+                                              bumped=bumped))
         else:
             boxes += frame("TOP 3", ["Nothing is waiting."])
         notes.append(answer_note("top 3 box"))
@@ -612,13 +780,16 @@ def on_prompt(data: dict, now: float | None = None) -> dict | None:
         except Exception:
             shown = []
         if shown and sid not in shown[0].sids:
+            due = plan.pop("due", None)
+            settings.update_state(lambda state: drop_checkin(state, due, now))
             numbers = number_all(shown[:1])
             number = numbers.get(shown[0].key)
+            alone = step_only(shown[0])  # no session to go back to
             boxes += frame("TOP 3", ["Your #1 is:", item_row(1, shown[0], numbers)]
                            + next_step(shown[0].project)
-                           + ["", *GO_BACK])
-            notes.append(NOTE_BOX + (NOTE_BACK.format(number=number) if number
-                                     else NOTE_BACK_NONE))
+                           + ["", *GO_BACK[alone:]])
+            notes.append(NOTE_BOX + ("" if alone else NOTE_BACK.format(number=number)
+                                     if number else NOTE_BACK_NONE))
     if "energy" in plan:
         answer = plan["energy"]
         if answer == "break":
@@ -629,6 +800,12 @@ def on_prompt(data: dict, now: float | None = None) -> dict | None:
     elif plan.get("due"):
         boxes += frame("CHECK-IN", CAT_ONE if plan["due"] == 1 else CAT_THREE)
         notes.append(NOTE_BOX)
+    if plan.get("cards"):
+        notes.append(CARDS_NOTE)
+    # Taken last, so that a slow or failed step above does not use it up.
+    if missed := take_missed(now):
+        boxes.insert(0, missed)
+        notes.insert(0, MISSED_NOTE)
     return tell("UserPromptSubmit", boxes, list(dict.fromkeys(notes)))
 
 
@@ -646,7 +823,9 @@ def item_json(place: int, entry: Entry, numbers: dict) -> dict:
              "permission": entry.permission}
     if numbers.get(entry.key):
         found["number"] = numbers[entry.key]
-    if entry.since:
+    if step_only(entry):
+        found["saved"] = age_text(entry)
+    elif entry.since:
         found["waiting"] = fog.wait_text(entry.since)
     return found
 
@@ -676,16 +855,21 @@ def command_top3(args):
             'Top 3 is off. Say "turn on my top 3" to use it.']
     found = pending()
     keys = todays_keys(settings.read_state())
+    choosing = args.yes or args.ignore or args.order is not None
+    if not choosing:  # this box asks a question: the check-in waits
+        # The box still shows if focus.json cannot be written.
+        with contextlib.suppress(fogfile.SaveError):
+            settings.update_state(lambda state: hold_checkin(state, time.time()),
+                                  wait=2.0)
     if args.change:
-        shown = longest_first(found)[:TOP_MAX]
+        shown, bumped = suggestion(found)
         if not shown:
             return {"top3": True, "items": []}, frame("TOP 3", ["Nothing is waiting."])
         keep_suggestion(CLI_SLOT, shown, time.time(), "change")
-        numbers = number_all(shown)
+        numbers = number_all(shown + bumped)
         return ({"top3": True, "suggested": True,
                  "items": [item_json(n, e, numbers) for n, e in enumerate(shown, 1)]},
-                frame("TOP 3", top_lines(shown, numbers)))
-    choosing = args.yes or args.ignore or args.order is not None
+                frame("TOP 3", top_lines(shown, numbers, bumped=bumped)))
     if choosing:
         slot = settings.read_state().get("suggest", {}).get(CLI_SLOT) or {}
         if args.ignore and slot.get("mode") == "change":
@@ -719,16 +903,16 @@ def command_top3(args):
         return {"top3": True, "items": []}, frame("TOP 3", [
             "You chose no top 3 today.", 'Say "show my top 3" tomorrow.'])
     suggested = keys is None
-    shown = longest_first(found)[:TOP_MAX] if suggested else remaining(keys, found)
+    shown, bumped = suggestion(found) if suggested else (remaining(keys, found), [])
     if suggested and shown:
         keep_suggestion(CLI_SLOT, shown, time.time())
     if not shown:
         return {"top3": True, "items": []}, frame("TOP 3", ["Nothing is waiting."])
-    numbers = number_all(shown)
+    numbers = number_all(shown + bumped)
     result = {"top3": True, "suggested": suggested,
               "items": [item_json(n, e, numbers) for n, e in enumerate(shown, 1)]}
     return result, frame("TOP 3", top_lines(
-        shown, numbers, None if suggested else [TOP3_HEAD, CHANGE_LINE]))
+        shown, numbers, None if suggested else [TOP3_HEAD, CHANGE_LINE], bumped))
 
 
 def command_checkin(args):

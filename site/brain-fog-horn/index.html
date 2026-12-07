@@ -59,6 +59,9 @@ pre code { background: none; padding: 0; overflow-wrap: normal; }
 figure { margin: 1.5rem 0; overflow-x: auto; }
 img { max-width: 100%; height: auto; border: 1px solid #d9d9d9; background: #f5f5f5; }
 figcaption { margin-top: 0.5rem; font-size: 0.95rem; }
+.wide { overflow-x: auto; }
+table { border-collapse: collapse; background: var(--surface); }
+th, td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
 
 /* Roll-ups: the native triangle stays, so open and closed differ by shape */
 details { margin: 0.75rem 0; padding: 0 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
@@ -89,23 +92,92 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
   <nav aria-label="Site"><p><a href="https://evemcgivern.github.io/">Eve McGivern</a> · <a href="../">All Agent Skills</a></p></nav>
   <h1>brain-fog-horn</h1>
   <p>brain-fog-horn is a memory aid for people who lose their place while AI sessions run. It saves ideas, shows what waits on you, and never stops you. It works in Claude Code and, in part, in Codex.</p>
-  <p>Save an idea the moment you have it. See what waits on you across your Claude Code and Codex sessions. The tool only notes, shows and tidies its own list. You are always in control.</p>
+  <p>Save an idea the moment you have it. See what waits on you across your Claude Code and Codex sessions. The tool notes, shows and tidies its own list, and opens a break or timer pane when you ask. You are always in control.</p>
   <p><strong>What it does</strong></p>
   <ul>
     <li><strong>Catches ideas:</strong> type <code>idea: ...</code></li>
     <li><strong>Finds your place:</strong> "where was I?"</li>
     <li><strong>Picks your top 3:</strong> "show my top 3"</li>
+    <li><strong>Says it again in plain words:</strong> <a href="#simpler">"simpler"</a></li>
     <li><strong>Helps you choose:</strong> "decide on #12, #15" and "show me the plan"</li>
     <li><strong>Nudges a pause:</strong> "check in every 45 minutes", then "take a break"</li>
+    <li><strong>Offers a <a href="#breaks">break</a>:</strong> <code>/fog wakeup</code> (a moving dot or a maze) or <code>/fog cards</code>. Tried once on a Mac</li>
+    <li><strong>Helps you <a href="#breaks">stop and switch</a>:</strong> <code>/fog focus 25 then TEXT</code>, or <code>/fog tiny TASK</code>. Tried once on a Mac</li>
+    <li><strong>Walks you through a cleanup:</strong> <code>/fog cleanup</code></li>
     <li><strong>Keeps its own answers short:</strong> topic first, 5 bullets at most</li>
     <li><strong>Shows each step as you go, if you ask:</strong> "show the plan as you go"</li>
   </ul>
   <p>Version 1 is for the command line (CLI) only.</p>
+  <div class="callout">
+  <p><strong>New: simpler.</strong> Say <code>simpler</code> when you are mentally tired and a long answer is too much. You get the last answer again, shorter and in plain words.</p>
+  <ul>
+    <li>Claude Code: <code>/fog simpler</code>. Codex: <code>$fog simpler</code>.</li>
+    <li>For overload: meant to give you less to read at once. Not studied.</li>
+    <li>Seen once, in Claude Code, as <code>/fog simpler</code> with no text. See <a href="#simpler">Simpler</a>.</li>
+    <li>Before: "The rollout is gated on the completion of upstream dependency resolution, pending sign-off."</li>
+    <li>After: "We start when the other parts are ready. Someone still has to say yes."</li>
+  </ul>
+  </div>
   <p class="callout"><strong>This is not medical advice.</strong> It is not clinically tested.</p>
 
   <nav aria-label="On this page">
-    <p><strong>Jump to:</strong> <a href="#install">Install</a> · <a href="#files">What it touches</a> · <a href="#how">How it works</a> · <a href="#say">What you can say</a> · <a href="#looks">Examples</a></p>
+    <p><strong>Jump to:</strong> <a href="#install">Install</a> · <a href="#files">What it touches</a> · <a href="#how">How it works</a> · <a href="#say">What you can say</a> · <a href="#breaks">Breaks and focus</a> · <a href="#looks">Examples</a></p>
   </nav>
+
+  <h2 id="why">What it is for</h2>
+  <div class="wide"><table>
+    <tr><th scope="col">Part</th><th scope="col">What you get</th><th scope="col">Proof it works</th></tr>
+    <tr><th scope="row">Ideas, board, top 3, next steps</th><td>One place to see where you were</td><td>Thin: next steps, <a href="https://doi.org/10.1287/orsc.2017.1184">one paper</a> (summary only). Short lists, <a href="https://www.simplypsychology.org/adhd-motivation.html">expert advice</a>. Ideas and board, no study found</td></tr>
+    <tr><th scope="row">Check-ins</th><td>A question about your energy</td><td>Weak: <a href="https://www.simplypsychology.org/adhd-motivation.html">one advice page</a></td></tr>
+    <tr><th scope="row">Dot, maze, cards</th><td>Something else to do for a moment</td><td>No study found for sleepiness</td></tr>
+    <tr><th scope="row">Stop time</th><td>A signal, and the next thing to do</td><td>No study found for ADHD</td></tr>
+    <tr><th scope="row">Tiny steps</th><td>One small step at a time</td><td><a href="https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started">Expert opinion</a>, no test</td></tr>
+    <tr><th scope="row">Cleanup</th><td>Keep or close old items</td><td>No study found</td></tr>
+    <tr><th scope="row">Simpler</th><td>The last answer in plain words, when you are mentally tired and a long answer is too much. For overload: meant to give you less to read at once</td><td>Not studied. <a href="#simpler">Mixed results for AI plain text</a></td></tr>
+  </table></div>
+  <p>Sources: <a href="https://github.com/evemcgivern/agent-skills/blob/main/plugins/brain-fog-horn/skills/brain-fog-horn/SOURCES.md">tip sources</a> and <a href="https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/specs/2026-12-07-fog-breaks-design.md#what-the-research-says">what the research says</a>. Not medical advice.</p>
+
+  <h3 id="simpler">Simpler</h3>
+  <p>Say <code>simpler</code> or <code>explain like I'm 10</code> as the whole message, or <code>/fog simpler</code> (Codex: <code>$fog simpler</code>). Text after a colon, or after <code>/fog simpler</code>, is rewritten. A question that goes on, such as "explain like I'm 10 how DNS works", is answered as usual.</p>
+  <ul>
+    <li>You get the last answer again: shorter, in plain words.</li>
+    <li>Commands, numbers, warnings and choices stay exact. No new facts.</li>
+    <li>The aim is about a 6th grade reading level. It is not measured.</li>
+    <li>It is an instruction to the agent, so it can be missed. Tried live once, in Claude Code, as <code>/fog simpler</code> with no text. Not yet tried in Codex, or with text after it.</li>
+  </ul>
+  <p><strong>What the research says.</strong> No study tested this command. No study was found on tired or overloaded readers. Three studies of AI plain text point both ways:</p>
+  <ul>
+    <li><strong>For.</strong> Google researchers had 4,563 US adults read original or AI-simplified texts (2025, <a href="https://arxiv.org/abs/2505.01980">preprint</a>, not peer reviewed). Correct answers rose from 44.3% to 48.2%, and readers rated the simpler texts easier. The rewrites were checked for lost information. That is not the same as making text shorter.</li>
+    <li><strong>Against.</strong> 2,727 adults read brain MRI reports, half with an AI plain summary added (2026, <a href="https://www.medrxiv.org/content/10.64898/2026.08.05.26359773v1.full">preprint</a>, not peer reviewed). More felt they understood (50% against 24%). Tested understanding did not change (58.3% against 59.4%).</li>
+    <li><strong>Against.</strong> AI summaries of medical papers stated broader conclusions than expert summaries far more often (odds ratio 4.85, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12042776/">journal article</a>, 2025).</li>
+  </ul>
+  <p class="callout"><strong>Check the original.</strong> Shorter AI text can drop or overstate things, and can feel clearer than it is. Check the original before you act on it.</p>
+  <p><strong>Credits.</strong> No text is copied.</p>
+  <ul>
+    <li><a href="https://github.com/ayghri/i-have-adhd">i-have-adhd</a> by Ayoub Ghriss, MIT License.</li>
+    <li><a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/writing/skills/clearly">clearly</a> and <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/writing/skills/table">table</a>, from the writing plugin by Eve McGivern, MIT License.</li>
+    <li><a href="https://www.asd-ste100.org/">ASD-STE100</a>: this uses ideas from ASD-STE100 and is not checked against it.</li>
+    <li>William Strunk Jr., <cite>The Elements of Style</cite>.</li>
+  </ul>
+
+  <h3 id="steps">Show the plan as you go</h3>
+  <p>Off until you ask. Claude Code: <code>/fog show the plan as you go</code>. Codex: <code>$fog show the plan as you go</code>. To stop: <code>stop showing the plan</code>.</p>
+  <pre><code>Order from here:
+1. ✅ Read the notes
+2. Now: Write the draft
+3. Your turn: Check the draft</code></pre>
+  <ul>
+    <li>At most 5 steps.</li>
+    <li>"✅" is done. "Now:" is the current step. "Your turn:" waits on you.</li>
+    <li>It lasts for one session.</li>
+    <li>It is an instruction to the agent, so it can be missed.</li>
+  </ul>
+  <p><strong>Keep it always on</strong> (optional, not tried). Copy these lines into <code>~/.claude/CLAUDE.md</code> (Claude Code) or <code>~/.codex/AGENTS.md</code> (Codex):</p>
+  <pre><code>**Show the plan as you go**
+- While work has more than one step, end the reply with the heading "Order from here:" and a numbered list of at most 5 short, plain steps.
+- Mark a finished step "✅", the current one "Now:" and one that waits on me "Your turn:".
+- Skip it for one-step answers.</code></pre>
+  <p>The plugin never edits those files itself. To turn it off, delete the lines.</p>
 
   <section class="install">
   <h2 id="install">Quick install</h2>
@@ -127,7 +199,7 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
   </details>
   <details>
   <summary>Codex CLI (terminal)</summary>
-  <p>Not tried in Codex yet. There is no marketplace install for Codex here, so you copy the skill from the repo.</p>
+  <p>In Codex, only <code>$fog wakeup</code>, <code>$fog cards</code> and a focus timer were tried, once. There is no marketplace install for Codex here, so you copy the skill from the repo.</p>
   <p class="before"><strong>Before you start:</strong> you need Codex, Git and Python 3.</p>
   <pre><code>git clone https://github.com/evemcgivern/agent-skills.git &amp;&amp; cd agent-skills
 scripts/install.sh --target codex brain-fog-horn</code></pre>
@@ -138,77 +210,129 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
 
   </section>
   <h2 id="files">What it reads, writes, changes and deletes</h2>
+  <p>Everything stays on your computer. <strong>The scripts send nothing over the network.</strong> They have no network code and do not call <code>curl</code> or <code>wget</code>.</p>
+  <p>Your chat still goes to your model provider, as any chat does. That covers your messages, the notes the hooks send the agent (sometimes with topic names), and anything the agent reads for you, such as <code>/bfh summarize</code>.</p>
+  <p><strong>The data folder</strong> is <code>~/brain-fog-horn</code>, or the folder <code>BRAIN_FOG_HORN_DIR</code> names. Give it a folder of its own.</p>
+  <h3>Create</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td>The data folder</td><td>The script, if it is missing</td></tr>
+    <tr><td><code>ideas.md</code> and <code>board.md</code></td><td>The script, at the first idea or board line</td></tr>
+    <tr><td><code>settings.json</code>, <code>focus.json</code>, <code>numbers.json</code>, <code>hidden.json</code>, <code>not_today.json</code></td><td>The script and hooks, the first time each is needed</td></tr>
+    <tr><td><code>wakeup.json</code>, <code>tiny.json</code>, pane files and launcher files</td><td>The script, for breaks, timers and tiny steps. See the next table</td></tr>
+    <tr><td>Lock files (<code>.lock</code>, <code>.lock.break</code>) and temporary files (<code>.tmp</code>)</td><td>The script and hooks, at each save. Gone a moment later</td></tr>
+    <tr><td>Python's cache folder, <code>__pycache__</code>, beside the scripts</td><td>Python, the first time it runs a script</td></tr>
+    <tr><td>A "needs your OK" line on the board</td><td>The permission hook, when a session asks for permission</td></tr>
+    <tr><td>A line under "Waiting on you"</td><td>The agent, by itself, when it asks you to do something that will wait</td></tr>
+    <tr><td>One idea line, <code>Decided: ...</code></td><td>The agent, when you pick "Save" after "decide on"</td></tr>
+    <tr><td>A new empty file (Linux only), in <code>~/Documents</code>, or the home folder if there is none, under a new name</td><td>The agent, only when you say "help" in tiny steps, to open a blank document</td></tr>
+  </table></div>
+  <h3>Read</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td>Every message you send, and messages Claude Code sends itself</td><td>The plugin's hooks, to spot <code>idea:</code>, <code>next:</code>, answer words and phrases. Other messages are not stored</td></tr>
+    <tr><td>Claude Code session logs in <code>~/.claude/projects</code> (or <code>CLAUDE_CONFIG_DIR</code>) and Codex logs in <code>~/.codex/sessions</code> (or <code>CODEX_HOME</code>)</td><td>The board, top 3, session lists and check-ins. The permission hook reads one log for its title. It keeps only a topic, a folder and the last question. A Codex topic is your first message, cut to 60 characters</td></tr>
+    <tr><td>The last 8 messages of one session you name</td><td>Only <code>/bfh summarize</code>. Nothing is saved</td></tr>
+    <tr><td><code>.git</code> files in your project folder</td><td>The script and hooks, to name your project</td></tr>
+    <tr><td>Its own files in the data folder</td><td>The script and hooks</td></tr>
+    <tr><td>Claude Code and Codex config files: <code>settings.json</code>, <code>CLAUDE.md</code>, <code>hooks.json</code>, <code>config.toml</code>, <code>AGENTS.md</code>, <code>AGENTS.override.md</code></td><td>Only <code>/fog cleanup</code>, to say what is on. It changes none of them</td></tr>
+    <tr><td>Each item in "decide on": a file, or a GitHub issue with <code>gh issue view</code></td><td>The agent, read only. <code>gh</code> uses the network</td></tr>
+  </table></div>
+  <h3>Update</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td><code>ideas.md</code> and <code>board.md</code>: new lines, closed lines</td><td>The script, when you save, or say done, dropped or not today. Closed lines stay in the file</td></tr>
+    <tr><td>A linked <code>ideas.md</code> or <code>board.md</code>, for example in an Obsidian vault</td><td>The script writes to the file the link points to. Its lock and temporary files go next to that file</td></tr>
+    <tr><td><code>settings.json</code></td><td>The script, when you change top 3, check-ins, focus sound or motion</td></tr>
+    <tr><td><code>focus.json</code>, <code>numbers.json</code>, <code>hidden.json</code>, <code>not_today.json</code></td><td>The script and hooks, as boxes, numbers and closed or hidden items change</td></tr>
+    <tr><td>A pane file</td><td>The pane writes its own state and times. The message hook marks <code>missed_shown</code>, so a missed time-up line shows once</td></tr>
+    <tr><td>A broken <code>focus.json</code> (it starts with <code>{</code> but is not valid JSON)</td><td>Renamed to <code>focus.json.damaged</code> (numbered if taken), and a new one starts. Not in <code>~/.claude</code> or <code>~/.codex</code></td></tr>
+    <tr><td>The Terminal window the tool opened for a timer (macOS)</td><td>When the timer closes, the pane clears the window and what scrolled off it</td></tr>
+    <tr><td>Keyboard and mouse input in the pane</td><td>Raw keys and mouse while the pane runs (on Windows, the console mode). Put back when it closes. No terminal setting is changed</td></tr>
+    <tr><td>Your files or project</td><td>Only the agent, after you pick "Do" in "decide on", with your usual permission prompts</td></tr>
+  </table></div>
+  <h3>Delete</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td>Its own "needs your OK" lines</td><td>The permission hook, when the prompt clears, and only if you did not edit the line</td></tr>
+    <tr><td>Lock and temporary files</td><td>The script and hooks, right after each save</td></tr>
+    <tr><td>Old entries in its <code>.json</code> files</td><td>Numbers after 14 days off the board. "Not today" marks after that day. Sessions looked at after 3 days. A top 3 suggestion after 1 hour</td></tr>
+    <tr><td>Pane files, launcher files and <code>tiny.json</code></td><td>See the next table</td></tr>
+  </table></div>
+  <h3>Run</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td>A program that opens a pane or window: <code>tmux</code>, <code>osascript</code>, <code>open</code>, <code>wezterm</code>, <code>kitty</code>, <code>wt.exe</code>, <code>cmd.exe</code> (with <code>wsl.exe</code> inside WSL), <code>gnome-terminal</code>, <code>konsole</code>, <code>x-terminal-emulator</code> or <code>xterm</code></td><td>The script, only for a break or timer, and only if the program is there. The older Windows console gets a new window with no helper program</td></tr>
+    <tr><td>Python with <code>pane.py</code>, in the new pane</td><td>The pane or launcher. On macOS the launcher also sets the window size</td></tr>
+    <tr><td>A notification or chime: <code>osascript</code>, <code>afplay</code>, <code>powershell.exe</code>, <code>notify-send</code>, <code>gdbus</code>, <code>canberra-gtk-play</code> or <code>paplay</code></td><td>The timer pane, at time up or when you close it early. The chime only with "focus sound on"</td></tr>
+    <tr><td>Bring the timer forward: <code>open -a Terminal</code>, <code>tmux</code>, <code>kitty</code>, <code>wezterm</code>, or a terminal code</td><td>The timer pane, at time up</td></tr>
+    <tr><td><code>open -a APP</code> (macOS), <code>start</code> with an app name (Windows), or <code>xdg-open</code> on a new empty file (Linux)</td><td>The agent, only when you say "help" in tiny steps. The host usually asks before that command runs, but not in modes that skip prompts (Claude Code auto or bypass mode or an allow rule, Codex Full Access)</td></tr>
+  </table></div>
+  <p><strong>Breaks, timers and tiny steps</strong> add these files to the data folder:</p>
+  <div class="wide"><table>
+    <tr><th scope="col">File</th><th scope="col">What it holds</th><th scope="col">What removes it</th></tr>
+    <tr><td><code>pane-&lt;id&gt;.json</code>, one for each break or timer pane</td><td>The "then" text, a copy of the project's newest next step, the kind of pane, minutes, times, sound and still choices, and the pane's process number</td><td>The pane, when it closes. After a crash, the next <code>fog.py</code> command. For a pane that never opened, the first <code>fog.py</code> command more than 10 minutes later. Replacing a timer removes the old one</td></tr>
+    <tr><td><code>pane-&lt;id&gt;.command</code>, <code>.cmd</code> or <code>.sh</code></td><td>The pane command only (on macOS also a line that sizes the window). In iTerm there are two</td><td>Removed with its <code>pane-&lt;id&gt;.json</code></td></tr>
+    <tr><td><code>wakeup.json</code></td><td>Which game is next</td><td>Nothing. It stays until you delete it</td></tr>
+    <tr><td><code>tiny.json</code></td><td>The "good enough" line and the current step</td><td>"stop steps", or the agent when good enough is reached</td></tr>
+    <tr><td><code>focus_sound</code> and <code>motion</code> in <code>settings.json</code></td><td>Two on or off choices</td><td>Nothing. Each stays until you change it</td></tr>
+  </table></div>
   <div class="card">
-  <h3>Reads</h3>
+  <h3>How long it keeps things</h3>
   <ul>
-    <li>Claude Code and Codex session logs: topic, folder and last question. A Codex topic is your first message, cut short.</li>
-    <li>For <code>summarize</code>, the last few messages of one session you name.</li>
-    <li>With the plugin, every message, to spot its phrases.</li>
-    <li>Its own files, and <code>.git</code> files to name your project.</li>
-  </ul>
-  </div>
-  <div class="card">
-  <h3>Writes</h3>
-  <ul>
-    <li>In <code>~/brain-fog-horn</code> (or <code>BRAIN_FOG_HORN_DIR</code>): <code>ideas.md</code>, <code>board.md</code>, <code>settings.json</code>, <code>focus.json</code>, <code>numbers.json</code>, <code>hidden.json</code>, <code>not_today.json</code>, lock and temporary files.</li>
-    <li>Your ideas, next steps and waiting items.</li>
-    <li>Cache files beside the scripts.</li>
-  </ul>
-  </div>
-  <div class="card">
-  <h3>Shows and tells</h3>
-  <ul>
-    <li>Hooks show boxes and short lines.</li>
-    <li>They send the agent notes, sometimes with topic names.</li>
-    <li>Whatever the agent sees goes to your model provider.</li>
-  </ul>
-  </div>
-  <div class="card">
-  <h3>Changes</h3>
-  <ul>
-    <li>Closes items when you say so, or when you answer the agent's request.</li>
-    <li>Updates your settings and its own notes.</li>
-    <li>A linked <code>ideas.md</code> or <code>board.md</code> changes where it really lives.</li>
-    <li>A cut-off <code>focus.json</code> (it starts with <code>{</code> but is not valid JSON) is renamed to <code>focus.json.damaged</code> and a new one is started (not in <code>~/.claude</code> or <code>~/.codex</code>).</li>
-    <li>"Decide on": the agent looks items up, read-only. Pick "Do" and the agent, not the tool, changes your files or project, with the usual permission prompts. "Save" writes one idea line.</li>
-  </ul>
-  </div>
-  <div class="card">
-  <h3>Deletes</h3>
-  <ul>
-    <li>Its unedited "needs your OK" lines, once they clear.</li>
-    <li>Its lock and temporary files, and old <code>.json</code> entries.</li>
+    <li><code>ideas.md</code>, <code>board.md</code>, <code>settings.json</code>, <code>wakeup.json</code> and <code>hidden.json</code> stay until you delete them. Closed ideas and board lines stay too.</li>
+    <li>The time-up notification holds your "then" text. Your system may keep it in its notification list.</li>
+    <li>macOS may ask once for permission to control the terminal or to show notifications. If opening is refused, the tool says nothing opened. If a notification fails, the pane says it could not be sent. The tool knows only that the system took a notification, not that you saw it.</li>
   </ul>
   </div>
   <div class="card card-never">
   <h3>Never</h3>
   <ul>
-    <li>The scripts send nothing over the network.</li>
+    <li>It never runs your words. They are stored and shown as text. <code>back</code> prints a command to reopen a session. You run it, not the tool.</li>
     <li>It never approves or denies a permission prompt. Its own script is <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#no-permission-prompt-for-the-plugins-own-script">pre-approved</a>.</li>
-    <li>It never writes Claude Code or Codex settings. Give <code>BRAIN_FOG_HORN_DIR</code> its own folder.</li>
+    <li>It never writes Claude Code or Codex settings.</li>
+    <li>It never opens a link from a tip.</li>
   </ul>
   </div>
-  <p><strong>To remove everything:</strong> uninstall the plugin, delete the <code>brain-fog-horn</code> folder, and undo any optional setup.</p>
+  <p><strong>To remove everything:</strong> uninstall the plugin, delete the data folder, and undo any optional setup. <code>__pycache__</code> sits inside the skill folder, so it goes with it.</p>
   <p>More: <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#your-files">Your files</a> and <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#permission-prompts">Permission prompts</a>.</p>
 
   <h2 id="how">How it works</h2>
   <details>
   <summary>Claude Code CLI (terminal, not the desktop app)</summary>
   <figure>
-    <img src="architecture.svg" alt="Architecture diagram showing how Claude Code hooks draw boxes straight to your screen, while the skill command reads session logs and keeps plain files on your computer. You say a phrase, or type /bfh or /fog. When you say &quot;decide on&quot; with issue numbers, Claude asks you about each one through the question tool, with three options each. Say &quot;show me the plan&quot; and Claude answers with a short numbered plan, with no script and no file. Say &quot;show the plan as you go&quot; and Claude ends its reply with that list after each step.">
-    <figcaption>Hooks draw boxes on your screen with no permission prompt. <a href="architecture.html">Open the full page</a>.</figcaption>
+    <img src="architecture.svg" alt="How brain-fog-horn works in Claude Code. You say a phrase, or type /bfh or /fog. Hooks draw boxes straight to your screen. Claude loads the skill and runs its script, which reads session logs and keeps plain files on your computer. For &quot;decide on&quot; and the cleanup walk, Claude asks you and you pick. In tiny steps you get one small step at a time, and you can say &quot;help&quot;. For &quot;show me the plan&quot; and &quot;simpler&quot;, no script runs: Claude writes the answer itself. A pane window can open for a break game or a focus timer with a time bar. At time up the pane draws its screen first, then sends a notification, asks to come to the front, and plays three chimes if sound is on. Its keys are g to switch now, m for 5 more minutes and e to close. Where it asks to come forward, keys count only after 3 quiet seconds. A star marks what was not tried live: the &quot;help&quot; offer, m, e and the 3 quiet seconds. Breaks, the timer, tiny steps and cleanup were tried once, on one Mac. Windows and Linux were not tried.">
+    <figcaption>Hooks draw boxes on your screen with no permission prompt. A star means not tried live. <a href="architecture.html">Open the full page</a>.</figcaption>
   </figure>
   </details>
   <details>
   <summary>Codex CLI (terminal)</summary>
   <figure>
-    <img src="architecture-codex.svg" alt="Architecture diagram of the brain-fog-horn skill in Codex, not yet tried live: the agent loads the skill and runs its script, which saves plain files on your computer and reads Codex session logs without writing them. The agent can also ask you about each item through its question tool, with three options each, also not tried live in Codex. For &quot;show me the plan&quot; the agent answers with a short numbered plan, with no script and no file, also not tried live. With &quot;show the plan as you go&quot;, the agent ends its reply with that list after each step, also not tried live in Codex.">
-    <figcaption>Not tried live in Codex. <a href="architecture-codex.html">Open the full page</a>.</figcaption>
+    <img src="architecture-codex.svg" alt="How brain-fog-horn works in Codex. You say a phrase, or type $bfh, $fog or $brain-fog-horn. The agent loads the skill and runs its script, which keeps plain files on your computer and only reads session logs. For &quot;decide on&quot; and the cleanup walk, the agent asks you and you pick. Tiny steps offer &quot;help&quot;. For &quot;show me the plan&quot; and &quot;simpler&quot;, no script runs: the agent writes the answer itself. A pane window can open for a break game or a focus timer with a time bar. At time up the pane draws its screen first, then sends a notification, asks to come to the front, and plays three chimes if sound is on. Its keys are g to switch now, m for 5 more minutes and e to close. Where it asks to come forward, keys count only after 3 quiet seconds. Permission notes, top 3, check-ins and a missed time up need optional hooks. Tried once in Codex, in Full Access: the dot window opening, cards, a timer's time-up screen, chimes, window to front, and closing with g. A star or a dashed box marks what was not tried there, including the new message-hook behaviour.">
+    <figcaption>In Codex only the dot window, cards and a timer were tried. A star or a dashed box means not tried. <a href="architecture-codex.html">Open the full page</a>.</figcaption>
   </figure>
   </details>
 
   <h2 id="say">What you can say</h2>
   <p>Search the phrases by a word or a feeling. <a href="phrases.html">Open the phrase search</a>.</p>
+
+  <h2 id="breaks">Breaks, focus and cleanup</h2>
+  <p class="callout"><strong>Tried once, on one Mac, in Terminal.</strong> Seen in Claude Code: the dot, the maze, cards, tiny steps, the cleanup walk and the focus timer. Seen in Codex (Full Access): the dot window opening, cards, a focus time up and the closing line. <a href="https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/trials/2026-12-07-macos-pane-trial.md#build-try">Not everything was seen</a>: not "5 more minutes", the 3 quiet seconds, "help", "still" or the check timer. Windows, WSL and Linux are not tried. No study was found that a moving on-screen visual reduces daytime sleepiness, and no ADHD study was found for stop-time alarms or tiny steps.</p>
+  <p>In Codex, type <code>$fog</code> in place of <code>/fog</code>.</p>
+  <ul>
+    <li><code>/fog wakeup</code>: a moving dot (30 seconds) or a small maze (to the exit, 2 minutes at most), in turn. <code>wakeup dot</code> or <code>wakeup maze</code> picks one.</li>
+    <li><code>/fog cards</code>, or "cards" right after a "medium" check-in reply: three face-down cards. Pick one to see one line.</li>
+    <li>"motion off" and "motion on": slow jumps and no card flip, or movement again. Add "still" to a command for one run.</li>
+    <li><code>/fog focus 25 then TEXT</code>: a timer pane, 1 to 240 minutes, with a bar that empties once a minute. At time up it sends one notification that names the next thing, and offers <code>g = switch now</code>, <code>m = 5 more minutes</code> (twice at most) and <code>e = close</code>.</li>
+    <li>"focus sound on" and "focus sound off": three short chimes at time up, or none. Off at first.</li>
+    <li>At time up the timer pane asks to come forward (tmux, Apple's Terminal, iTerm, kitty, WezTerm; nowhere else; seen only in Apple's Terminal) and then counts keys and clicks only after 3 quiet seconds: if you are still typing, nothing happens until you stop.</li>
+    <li><code>/fog tiny TASK</code>: the agent says what is good enough, then gives one small step. Say "step done" or "stop steps". After each step it offers to open or draft it: say "help". It never sends, publishes, deletes or overwrites (an instruction to the agent, not tried live).</li>
+    <li><code>/fog cleanup</code>: goes through open board items, ideas and next steps, and what is switched on. It closes only what you pick.</li>
+    <li>"give me a tip" has three new tips: Short nap, Bright light and Caffeine, each with its source and how strong it is. Not medical advice.</li>
+  </ul>
+  <p><strong>How it works:</strong> the script opens a split pane or a small window, so this can happen with no permission prompt. "Opened" is said only after the pane reports it is ready. If nothing opens, the tool prints the command to run by hand. A break ends by itself, and Escape or <code>q</code> closes it. If a time up is not answered while the pane stays open, your next chat message also shows once: "Time was up at 3:25. Next: ..." (with the plugin, or the optional hook in Codex).</p>
+  <p>A study companion can use <code>fog.py focus --check</code>: a 10 minute pane that sends "10 minutes in. Where are you?".</p>
+  <p>More: <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#breaks">Breaks</a>, <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#focus">Focus</a> and <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#where-it-opens">Where it opens</a>.</p>
 
   <h2 id="looks">What it looks like (example output)</h2>
   <p>The names and work in these pictures are made up.</p>

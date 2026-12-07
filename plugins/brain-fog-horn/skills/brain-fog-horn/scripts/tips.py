@@ -1,4 +1,4 @@
-"""The optional tips: six fixed tips, shown only when the user asks. The tool only
+"""The optional tips: nine fixed tips, shown only when the user asks. The tool only
 shows text. It runs and opens nothing, and it gives no medical advice."""
 
 from __future__ import annotations
@@ -43,13 +43,35 @@ TIPS = (
      'Simply Psychology, "ADHD motivation"',
      "https://www.simplypsychology.org/adhd-motivation.html",
      "weak (three cases of listening therapy, not everyday sound)"),
+    ("Short nap",
+     "A short nap can help you feel more alert.",
+     'A review of 11 studies, "Effects of a Short Daytime Nap on the Cognitive '
+     'Performance: A Systematic Review and Meta-Analysis" (IJERPH 2021)',
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8507757/",
+     "a review of 11 studies, small effect, lab studies, modest quality, "
+     "naps of 15 to 90 minutes (mean 55); not tested in adults with ADHD for this"),
+    ("Bright light",
+     "Bright light may help you feel a little more alert in the daytime.",
+     'A review of 29 studies, "Alerting effects of light in healthy individuals: '
+     'a systematic review and meta-analysis" (Neural Regen Res 2022)',
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8848614",
+     "a review of 29 studies, modest quality; the daytime gain was self-reported "
+     "only (SMD 0.22), objective alertness showed no significant effect; "
+     "not tested in adults with ADHD for this"),
+    ("Caffeine",
+     "Caffeine can ease afternoon sleepiness. Skip it if it is not right for you.",
+     'A study of 12 sleepy drivers, Reyner and Horne, "Suppression of sleepiness '
+     'in drivers: combination of caffeine with a short nap" (Psychophysiology 1997)',
+     "https://pubmed.ncbi.nlm.nih.gov/9401427/",
+     "one small study in a driving simulator, abstract only; "
+     "not tested in adults with ADHD for this"),
 )
 NOT_ADVICE = "Not medical advice."
 SOURCES_FILE = "SOURCES.md"  # in the skill folder: every tip with its full source
 
 
 class BadNumber(ValueError):
-    """The tip number is not 1 to 6. fog.py turns this into its own error."""
+    """The tip number is not 1 to 9. fog.py turns this into its own error."""
 
 
 BAD_NUMBER = f"Tip number must be a whole number from 1 to {len(TIPS)}."
@@ -61,7 +83,7 @@ def _wrap(text: str, indent: str = "") -> list[str]:
 
 
 def tip_lines(number: int) -> list[str]:
-    """The box lines of tip `number` (1 to 6)."""
+    """The box lines of tip `number` (1 to 9)."""
     _, text, source, link, evidence = TIPS[number - 1]
     short = source.split(",")[0]  # the full title is in SOURCES.md
     return (_wrap(text) + [""] + _wrap(f"Source: {short}", "  ") + _wrap(link)

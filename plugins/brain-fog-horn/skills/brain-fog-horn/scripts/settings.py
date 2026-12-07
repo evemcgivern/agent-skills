@@ -1,9 +1,12 @@
 """The small settings file and the small state file in the data folder.
 
-settings.json holds what the user chose: top 3 on or off, and the check-in
-minutes (0 is off). focus.json holds only what is needed to not repeat a box:
-the top 3 for today, a box waiting for an answer, the time of the last check-in
-and the sessions that were already looked at. It never holds an energy answer.
+settings.json holds what the user chose: top 3 on or off, the check-in
+minutes (0 is off), the focus sound and motion in the games. focus.json holds
+only what is needed to not repeat a box or to take its reply: the top 3 for
+today, a box waiting for an answer, the time of the last check-in, the sessions
+that were already looked at, a break offer, a cat counter and the last tip. It
+never holds the word of an energy answer. After "medium" it holds a yes or no
+mark (offer_cards) that cards were offered, so the mark shows that answer.
 
 Both are read safely: a missing, bad or odd file gives the defaults, never an
 error. The functions that write raise fogfile.SaveError.
@@ -23,7 +26,8 @@ import fogfile
 SETTINGS = "settings.json"
 STATE = "focus.json"
 MIN_MINUTES, MAX_MINUTES = 5, 600
-DEFAULTS = {"top3": True, "checkin_minutes": 0}
+DEFAULTS = {"top3": True, "checkin_minutes": 0, "focus_sound": False,
+            "motion": True}
 STATE_KEYS = {"top3", "suggest", "checkin", "cats", "tips", "seen"}
 FILE_LIMIT = 65536
 KEYS_MAX = 3
@@ -64,8 +68,9 @@ def minutes_ok(value) -> bool:
 
 def clean_settings(found: dict) -> dict:
     result = dict(DEFAULTS)
-    if isinstance(found.get("top3"), bool):
-        result["top3"] = found["top3"]
+    for key in ("top3", "focus_sound", "motion"):
+        if isinstance(found.get(key), bool):
+            result[key] = found[key]
     if minutes_ok(found.get("checkin_minutes")):
         result["checkin_minutes"] = found["checkin_minutes"]
     return result
@@ -141,6 +146,8 @@ def clean_state(found: dict) -> dict:
         if _text(check.get("offer")):  # a break was offered to this session
             state["checkin"]["offer"] = check["offer"]
             state["checkin"]["offer_at"] = _time(check.get("offer_at"))
+            if type(check.get("offer_cards")) is bool:
+                state["checkin"]["offer_cards"] = check["offer_cards"]
     cats = found.get("cats")
     if type(cats) is int and 0 <= cats <= CATS_MAX:
         state["cats"] = cats

@@ -35,7 +35,15 @@ class Rules(unittest.TestCase):
 
     def test_no_claim_of_a_standard(self):
         for name in ("SKILL.md", "README.md", "CHANGELOG.md", "scripts/fog.py"):
-            text = (SKILL / name).read_text(encoding="utf-8").lower()
+            text = (SKILL / name).read_text(encoding="utf-8")
+            if name == "README.md":
+                # The one place it is named: the credit, which claims nothing.
+                before, credit = text.split("**Credits.**", 1)
+                credit, after = credit.split("\n## ", 1)
+                self.assertIn("uses ideas from ASD-STE100 and is not checked against it",
+                              credit)
+                text = before + after
+            text = text.lower()
             self.assertNotIn("ste100", text, name)
             self.assertNotIn("simplified technical english", text, name)
 

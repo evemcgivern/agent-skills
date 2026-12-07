@@ -215,7 +215,7 @@ class Untrusted(unittest.TestCase):
 
 class Words(unittest.TestCase):
     def test_description_and_rules(self):
-        self.assertIn('\\"how do I get back to it?\\"', TEXT.split("---")[1])
+        self.assertIn('"how do I get back to it?"', TEXT.split("---")[1])
         rule = next(l for l in TEXT.splitlines() if l.startswith("14. "))
         for words in ("`back -- ID`", "Only when", "Never run", "code block",
                       "letters, digits, hyphens and underscores",

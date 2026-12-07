@@ -48,7 +48,7 @@ KIT_SKILLS = KIT_ALL.split()
 EXTRAS = {
     "brain-fog-horn": {
         "codex": [
-            "The names are `$brain-fog-horn`, `$bfh` and `$fog`. The two short ones are small skills inside this folder, in `codex-aliases/`, so there is nothing more to copy. Not tried in Codex yet.",
+            "The names are `$brain-fog-horn`, `$bfh` and `$fog`. The two short ones are small skills inside this folder, in `codex-aliases/`, so there is nothing more to copy. `$fog` was tried once in Codex, for a break, cards and a timer. `$brain-fog-horn` and `$bfh` were not tried.",
         ],
     },
     "efficient-frontier-routing": {

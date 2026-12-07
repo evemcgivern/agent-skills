@@ -59,7 +59,7 @@ class Words(unittest.TestCase):
         self.assertEqual(rows['"show every idea"'], "`ideas --full`")
         self.assertEqual(rows['"list every session"'], "`sessions --full`")
         for phrase in ("show every idea", "list every session"):
-            self.assertIn(f'\\"{phrase}\\"', TEXT.split("---")[1])
+            self.assertIn(f'"{phrase}"', TEXT.split("---")[1])
 
 
 if __name__ == "__main__":

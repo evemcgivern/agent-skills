@@ -48,7 +48,8 @@ OLDER_S = 3 * DAY_S  # a question left this long is only counted
 FORGET_S = 14 * DAY_S
 HIDDEN = "hidden.json"  # session id -> last activity when the user closed it
 SAVING = ("idea", "close", "wait-you", "wait-other", "clear-session", "board-done",
-          "not-today", "top3", "checkin")
+          "not-today", "top3", "checkin", "focus", "focus-sound", "motion", "wakeup",
+          "cards", "tiny")
 DOUBLE = ("NEEDS YOU", "TOP 3", "CHECK-IN")  # boxes with the double-line frame
 NUMBERS = "numbers.json"  # shown number -> a hash of what it stood for
 NOT_TODAY = "not_today.json"  # hash of an item -> the day it was put off
@@ -1379,6 +1380,47 @@ def cmd_checkin(args):
     return focus.command_checkin(args)
 
 
+def cmd_wakeup(args):
+    import breaks
+    return breaks.command_wakeup(args)
+
+
+def cmd_cards(args):
+    import breaks
+    return breaks.command_cards(args)
+
+
+def cmd_focus(args):
+    import breaks
+    try:
+        return breaks.command_focus(args)
+    except breaks.Refused as error:
+        raise Refused(str(error)) from error
+
+
+def cmd_focus_sound(args):
+    import breaks
+    return breaks.command_focus_sound(args)
+
+
+def cmd_motion(args):
+    import breaks
+    return breaks.command_motion(args)
+
+
+def cmd_cleanup(args):
+    import cleanup
+    try:
+        return cleanup.command_cleanup(args)
+    except cleanup.Refused as error:
+        raise Refused(str(error)) from error
+
+
+def cmd_tiny(args):
+    import tiny
+    return tiny.command_tiny(args)
+
+
 def cmd_tip(args):
     import tips
     try:
@@ -1458,8 +1500,34 @@ def parser() -> argparse.ArgumentParser:
     how = sub.add_mutually_exclusive_group()
     how.add_argument("--minutes", type=int)
     how.add_argument("--off", action="store_true")
+    sub = command("wakeup", cmd_wakeup, "a short change of activity: dot or maze")
+    sub.add_argument("game", nargs="?", choices=("dot", "maze"))
+    sub.add_argument("--still", action="store_true", help="slow jumps, no gliding")
+    sub = command("cards", cmd_cards, "three cards, pick one")
+    sub.add_argument("--still", action="store_true", help="no card flip")
+    sub = command("focus", cmd_focus, "start a focus run or a check timer")
+    sub.add_argument("--minutes", type=int)
+    sub.add_argument("--replace", action="store_true", help="end the running timer")
+    sub.add_argument("--check", action="store_true", help="the 10 minute check timer")
+    sub.add_argument("then", nargs="?", help="what to open when time is up")
+    sub.set_defaults(usage_error=sub.error)
+    for name, run, help_text in (
+            ("focus-sound", cmd_focus_sound, "a chime at time up, on or off"),
+            ("motion", cmd_motion, "motion in the games, on or off")):
+        how = command(name, run, help_text).add_mutually_exclusive_group(required=True)
+        how.add_argument("--on", action="store_true")
+        how.add_argument("--off", action="store_true")
+    sub = command("tiny", cmd_tiny, "show, start or end tiny steps")
+    how = sub.add_mutually_exclusive_group()
+    how.add_argument("--good-enough", help="what is good enough: starts tiny steps")
+    how.add_argument("--next", action="store_true", help="save the next step")
+    how.add_argument("--end", action="store_true", help="end tiny steps")
+    sub.add_argument("--replace", action="store_true", help="drop the open ones")
+    sub.add_argument("step", nargs="?", help="one small step")
+    sub.set_defaults(usage_error=sub.error)
+    command("cleanup", cmd_cleanup, "list what the cleanup walk goes through")
     sub = command("tip", cmd_tip, "show a tip, only when asked")
-    sub.add_argument("number", nargs="?", help="show tip N, 1 to 6")
+    sub.add_argument("number", nargs="?", help="show tip N, 1 to 9")
     sub.add_argument("--all", action="store_true", help="show the short list")
     sub = command("recent", cmd_recent, "show the last messages of one board item")
     sub.add_argument("target", help="a board number, or words from its topic")
@@ -1482,6 +1550,11 @@ def main(argv=None) -> int:
             print(f"Not saved: {' '.join(argv[1:])}", file=sys.stderr)
         raise
     try:
+        import runs
+        runs.sweep()  # files of panes that died: they may hold typed text
+    except Exception:
+        pass  # never a reason to fail the command
+    try:
         result, lines = args.run(args)
     except Choose as choice:
         print(choice)  # a question for the user, not a failure
@@ -1492,7 +1565,8 @@ def main(argv=None) -> int:
     except Exception as error:
         if args.command not in SAVING:
             raise
-        typed = " ".join(str(value) for key in ("topic", "text", "id", "session")
+        typed = " ".join(str(value) for key in ("topic", "text", "id", "session",
+                                                    "good_enough", "step")
                          if (value := getattr(args, key, None)))
         print(f"Not saved: {typed} ({type(error).__name__}: {error})", file=sys.stderr)
         return 1

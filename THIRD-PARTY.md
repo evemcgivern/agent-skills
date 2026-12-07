@@ -2,7 +2,7 @@
 
 ## i-have-adhd
 
-The `clearly` skill adapts habits from the [i-have-adhd](https://github.com/ayghri/i-have-adhd) plugin.
+The `clearly` skill adapts habits from the [i-have-adhd](https://github.com/ayghri/i-have-adhd) plugin. The brain-fog-horn "simpler" rules also borrow ideas from it, in new words. No text is copied.
 
 MIT License
 

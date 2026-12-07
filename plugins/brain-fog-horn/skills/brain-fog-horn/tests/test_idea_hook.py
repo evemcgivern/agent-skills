@@ -381,6 +381,51 @@ class PluginHook(Base):
         self.assertEqual(len(self.lines()), 1)
 
 
+class BreakAndFocusPhrases(Base):
+    def note_for(self, prompt):
+        out = self.raw(json.dumps(self.payload(prompt)).encode())
+        if not out:
+            return None
+        found = json.loads(out)
+        self.assertEqual(set(found), {"hookSpecificOutput"})  # nothing is shown or opened
+        return found["hookSpecificOutput"]["additionalContext"]
+
+    def setUp(self):
+        super().setUp()
+        sys.path.insert(0, str(SKILL / "scripts"))
+        self.addCleanup(sys.path.remove, str(SKILL / "scripts"))
+        import idea_hook
+        self.hook = idea_hook
+
+    def check(self, prompts, expected):
+        for prompt in prompts:
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.note_for(prompt), expected)
+
+    def test_fog_prefixed_break_and_focus_phrases_route(self):
+        self.check(("/fog wakeup", "/fog wakeup dot still", "$fog cards", "/bfh cards still",
+                    "/fog focus 25 then open the report", "/fog focus 25",
+                    "/fog tiny write the status report"), self.hook.ROUTE)
+
+    def test_bare_break_words_do_not_route(self):
+        self.check(("wakeup", "cards", "focus 25 then x", "tiny write it", "cleanup"), None)
+
+    def test_focus_sound_routes_as_a_whole_message(self):
+        self.check(("focus sound on", "Focus sound off."), self.hook.ROUTE)
+
+    def test_motion_and_cleanup_route(self):
+        self.check(("motion off", "Motion on.", "/fog cleanup", "$fog cleanup"),
+                   self.hook.ROUTE)
+
+    def test_step_phrases_only_while_tiny_steps_are_open(self):
+        self.check(("step done", "stop steps"), None)
+        subprocess.run([sys.executable, "-I", str(FOG), "tiny", "--good-enough", "g",
+                        "--", "s"], cwd=self.project, env=self.env, capture_output=True,
+                       check=True, timeout=60)
+        self.check(("step done", "Stop steps."), self.hook.STEPS_NOTE)
+        self.check(("step done and then push",), None)
+
+
 if __name__ == "__main__":
     unittest.main()
 

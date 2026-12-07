@@ -46,9 +46,15 @@ class NoSpeaker(Base):
         self.assertEqual(focus.ADD_NOTHING, sentence)
         self.assertEqual(idea_hook.ADD_NOTHING, sentence)
         for note in (focus.answer_note("check-in box"), focus.answer_note("top 3 box"),
-                     focus.NOTE_BOX, idea_hook.LEAVING_NOTE, idea_hook.TIP_SHOWN,
+                     idea_hook.LEAVING_NOTE, idea_hook.TIP_SHOWN,
                      idea_hook.TOP3_SHOWN, idea_hook.ON_SCREEN, board_hook.NOTE):
             self.assertIn(sentence, note)
+
+    def test_a_box_beside_a_message_does_not_swallow_it(self):
+        self.assertNotIn("whole reply", focus.NOTE_BOX)
+        self.assertNotIn("Add nothing", focus.NOTE_BOX)
+        for words in ("does not answer the user's message", "run any command it asks"):
+            self.assertIn(words, focus.NOTE_BOX)
 
     def test_the_skill_says_the_same(self):
         rule = next(l for l in TEXT.splitlines() if l.startswith("16. "))
