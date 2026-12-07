@@ -3,8 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>brain-fog-horn</title>
-  <meta name="description" content="How brain-fog-horn works in Claude Code and in Codex. Two architecture diagrams.">
+  <title>brain-fog-horn: a memory aid for AI sessions</title>
+  <meta name="description" content="A memory aid for people who lose their place while AI sessions run. Claude Code and, in part, Codex. Command line only. Not medical advice.">
+  <link rel="canonical" href="https://evemcgivern.github.io/agent-skills/brain-fog-horn/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills">
+  <meta property="og:url" content="https://evemcgivern.github.io/agent-skills/brain-fog-horn/">
+  <meta property="og:title" content="brain-fog-horn: a memory aid for AI sessions">
+  <meta property="og:description" content="A memory aid for people who lose their place while AI sessions run. Claude Code and, in part, Codex. Command line only. Not medical advice.">
+  <meta property="og:image" content="https://evemcgivern.github.io/agent-skills/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Agent Skills: brain-fog-horn. A memory aid for people who lose their place while AI sessions run. Command line only. Not medical advice.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="brain-fog-horn: a memory aid for AI sessions">
+  <meta name="twitter:description" content="A memory aid for people who lose their place while AI sessions run. Claude Code and, in part, Codex. Command line only. Not medical advice.">
+  <meta name="twitter:image" content="https://evemcgivern.github.io/agent-skills/og-image.png">
+  <meta name="twitter:image:alt" content="Agent Skills: brain-fog-horn. A memory aid for people who lose their place while AI sessions run. Command line only. Not medical advice.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "brain-fog-horn",
+    "description": "A memory aid for people who lose their place while AI sessions run. Claude Code and, in part, Codex. Command line only. Not medical advice.",
+    "url": "https://evemcgivern.github.io/agent-skills/brain-fog-horn/",
+    "image": "https://evemcgivern.github.io/agent-skills/og-image.png",
+    "codeRepository": "https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn",
+    "license": "https://github.com/evemcgivern/agent-skills/blob/main/LICENSE",
+    "author": {
+      "@type": "Person",
+      "@id": "https://evemcgivern.github.io/#person",
+      "name": "Eve McGivern",
+      "url": "https://evemcgivern.github.io/"
+    }
+  }
+  </script>
   <style>
 /* ===== BLOCK A: index.html. Replace the contents of the style element. ===== */
 :root { color-scheme: light dark;
@@ -162,14 +195,14 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
   <details>
   <summary>Claude Code CLI (terminal, not the desktop app)</summary>
   <figure>
-    <img src="architecture.svg" alt="Architecture diagram showing how Claude Code hooks draw boxes straight to your screen, while the skill command reads session logs and keeps plain files on your computer. When you say &quot;decide on&quot; with issue numbers, Claude asks you about each one through the question tool, with three options each. Say &quot;show me the plan&quot; and Claude answers with a short numbered plan, with no script and no file.">
+    <img src="architecture.svg" alt="Architecture diagram showing how Claude Code hooks draw boxes straight to your screen, while the skill command reads session logs and keeps plain files on your computer. You say a phrase, or type /bfh or /fog. When you say &quot;decide on&quot; with issue numbers, Claude asks you about each one through the question tool, with three options each. Say &quot;show me the plan&quot; and Claude answers with a short numbered plan, with no script and no file. Say &quot;show the plan as you go&quot; and Claude ends its reply with that list after each step.">
     <figcaption>Hooks draw boxes on your screen with no permission prompt. <a href="architecture.html">Open the full page</a>.</figcaption>
   </figure>
   </details>
   <details>
   <summary>Codex CLI (terminal)</summary>
   <figure>
-    <img src="architecture-codex.svg" alt="Architecture diagram of the brain-fog-horn skill in Codex, not yet tried live: the agent loads the skill and runs its script, which saves plain files on your computer and reads Codex session logs without writing them. The agent can also ask you about each item through its question tool, with three options each, also not tried live in Codex. For &quot;show me the plan&quot; the agent answers with a short numbered plan, with no script and no file, also not tried live.">
+    <img src="architecture-codex.svg" alt="Architecture diagram of the brain-fog-horn skill in Codex, not yet tried live: the agent loads the skill and runs its script, which saves plain files on your computer and reads Codex session logs without writing them. The agent can also ask you about each item through its question tool, with three options each, also not tried live in Codex. For &quot;show me the plan&quot; the agent answers with a short numbered plan, with no script and no file, also not tried live. With &quot;show the plan as you go&quot;, the agent ends its reply with that list after each step, also not tried live in Codex.">
     <figcaption>Not tried live in Codex. <a href="architecture-codex.html">Open the full page</a>.</figcaption>
   </figure>
   </details>

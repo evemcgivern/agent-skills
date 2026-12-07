@@ -1,6 +1,6 @@
 # brain-fog-horn
 
-[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](../../../../LICENSE) [![Version](https://img.shields.io/badge/version-0.1.0-informational.svg)](CHANGELOG.md)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](../../../../LICENSE) [![Version](https://img.shields.io/badge/version-0.2.0-informational.svg)](CHANGELOG.md)
 
 [![Claude: Code full, app no](https://img.shields.io/badge/Claude-Code%20%E2%9C%94%20%C2%B7%20app%20%E2%9C%96-brightgreen)](../../../../README.md#compatibility) [![Codex / ChatGPT: Codex partial, ChatGPT no](https://img.shields.io/badge/Codex%20%2F%20ChatGPT-Codex%20%E2%97%90%20%C2%B7%20ChatGPT%20%E2%9C%96-yellow)](../../../../README.md#compatibility) [![Other agents: partial](https://img.shields.io/badge/Other%20agents-%E2%97%90-yellow)](../../../../README.md#compatibility)
 
@@ -119,6 +119,9 @@ More: [Your files](#your-files) and [Permission prompts](#permission-prompts).
 
 ## What you can say
 
+<details>
+<summary>Show all phrases</summary>
+
 There is no command to learn. Type these phrases in your own words, in Claude Code or Codex. The tool only notes, shows and tidies its own list. It runs nothing for you and never stops you.
 
 With the Claude Code plugin you can also put `/bfh` or `/fog` in front of any phrase, for example `/fog give me a tip`. It means the same as the phrase alone. The long names `/brain-fog-horn:bfh` and `/brain-fog-horn:fog` work too. They are two small shortcut skills in the plugin that hand over to this one, and Claude does not start them on its own. Tried with `claude -p` on Claude Code 2.1.337: `/fog`, `/bfh` and `/brain-fog-horn:fog` each ran, with one tip box. The interactive window is not tried with these skills. In Codex, `$bfh` and `$fog` stand for `$brain-fog-horn` (not tried in Codex).
@@ -176,7 +179,12 @@ A check-in answer counts only on your next message, in the same session, within 
 
 Tips are off until you ask. Nothing shows at the start of a session, in a check-in or in any box on its own. Each tip shows its source and how strong the evidence is. None is medical advice. The tool names no brand and shows the link as plain text: it opens nothing and runs nothing for you. The only thing it stores is a small whole number: which tip was shown last. To see one tip, say "give me a tip" (or `fog.py tip 3` for tip 3).
 
+</details>
+
 ## What it looks like (example output)
+
+<details>
+<summary>Show the example pictures</summary>
 
 The names and work in these pictures are made up.
 
@@ -208,9 +216,14 @@ Example: a "show me the plan" reply. The agent writes it, so this is not recorde
 
 ![A five-step plan with two steps ticked, a Now step and a Your turn step.](docs/screens/show-me-the-plan.svg)
 
+</details>
+
 ## FAQ
 
 ### Who is this for?
+
+<details>
+<summary>Show the answer</summary>
 
 Anyone looking for ways to stay on track and keep their attention tuned to what matters, in an age of too many tabs, too many sessions and too many ideas. You might be in the right place if you:
 
@@ -222,7 +235,12 @@ Anyone looking for ways to stay on track and keep their attention tuned to what 
 
 You need Claude Code, or Codex for part of it.
 
+</details>
+
 ### Why was this built, and what's in it?
+
+<details>
+<summary>Show the answer</summary>
 
 Based mostly on real life, with some research. I went looking for better ways to focus with 1,000 tabs open in my brain. That is part of why I built this. I also wanted to look for ways to improve focus and improve my productivity. While the AI works, I get bored, get an idea, switch terminals and lose my place. brain-fog-horn holds on to it for me.
 
@@ -248,7 +266,12 @@ What's in it today:
 
 It never stops or limits you. It has no games yet.
 
+</details>
+
 ### What science and research is this based on?
+
+<details>
+<summary>Show the research and how it fits</summary>
 
 This tool grew out of my own experiences and draws on research about attention, memory, context switching, mental fatigue, ADHD, leadership and menopause. The studies below did not test brain-fog-horn itself.
 
@@ -277,7 +300,12 @@ This tool grew out of my own experiences and draws on research about attention, 
 | Short breaks can ease tiredness a little | An energy check you can turn on, which also offers a break | Untested here |
 | Sleepiness is linked to passive leadership in leaders with ADHD symptoms | Nothing yet | Not addressed |
 
+</details>
+
 ## Just say it
+
+<details>
+<summary>Show the short phrase list and an example board</summary>
 
 You do not need a command.
 
@@ -328,7 +356,12 @@ Sections with nothing in them are left out. Where a line ends with `say "..."`, 
 
 Lists of ideas and sessions show the newest 5 as bullets, then say how many are left.
 
+</details>
+
 ## The way back
+
+<details>
+<summary>Show how to reopen a session</summary>
 
 Pick one item after "where was I?" or after you name a project, or ask "how do I get back to it?". You get the command that reopens its session:
 
@@ -350,7 +383,12 @@ Folder: not known.
 
 The session id and the folder come from log files, so they are checked first. An id that is not letters, digits, `-` and `_`, or a folder with control or invisible characters, gets no command. The command is for `sh`, `bash` and `zsh` only. On Windows, or if the folder name has a backslash or one of `'` `‘` `’` `‚` `‛`, you get the folder and the resume command on separate lines, and no `cd` command. For Claude Code, if no folder in the log matches where the log is filed (this can happen with emoji or very long paths), you get no command: `start folder not certain`.
 
+</details>
+
 ## Top 3 and pulling back
+
+<details>
+<summary>Show how the top 3 works, with example boxes</summary>
 
 With the Claude Code plugin, a hook (`focus_hook.py`) runs when a session starts and on each message. It shows a double-line box that only you see. It never blocks or changes your message.
 
@@ -408,7 +446,12 @@ The suggestion, the list after you said `2,1,3`, and the pull-back box. Every sm
 
 The text in a box comes from your board and session logs, with control characters removed. The agent gets fixed words and a board number, never that text.
 
+</details>
+
 ## Check-ins
+
+<details>
+<summary>Show how check-ins work, with example boxes</summary>
 
 One box, one setting. Check-ins are **off** until you set minutes: say "check in every 45 minutes" (5 to 600). Say "stop check-ins" to turn them off. The setting is saved in `settings.json`.
 
@@ -497,7 +540,12 @@ The replies to "low", "medium" and "high":
 
 **Tried:** the boxes, the answers and the hook's input and output are tested with made-up logs. **Not tried live:** a real Claude Code `SessionStart` hook, Codex, and Windows. How Claude Code shows a `systemMessage` at session start is not confirmed.
 
+</details>
+
 ## No permission prompt for the plugin's own script
+
+<details>
+<summary>Show what is pre-approved</summary>
 
 The skill pre-approves one thing: its own script, `fog.py`, started in the exact form the skill uses. It does this with `allowed-tools` in `SKILL.md`. So showing the board or saving an idea does not ask "allow this command?", and that request does not show on the board.
 
@@ -516,7 +564,12 @@ The skill pre-approves one thing: its own script, `fog.py`, started in the exact
 
 An agent decides when to start a skill, so a phrase can be missed. If that happens, run `/brain-fog-horn:brain-fog-horn`. With many other skills installed, use [setup A or B](#optional-have-it-in-every-session).
 
+</details>
+
 ## Idea messages
+
+<details>
+<summary>Show how idea messages are saved</summary>
 
 With the Claude Code plugin, a hook saves a message that starts with `idea:` (any case, spaces before it allowed). It does not depend on the agent choosing the skill.
 
@@ -529,7 +582,12 @@ With the Claude Code plugin, a hook saves a message that starts with `idea:` (an
 - **Codex: not supported by this hook.** A copied skill folder holds the script but does not turn the hook on. There the agent saves ideas with the skill.
 - Tried live on one Mac: `IDEA SAVED` showed. Windows is not tested.
 
+</details>
+
 ## Phrases the plugin points to the skill
+
+<details>
+<summary>Show the phrases and what the hooks do</summary>
 
 With the Claude Code plugin, the same hook also handles these, when the **whole message** is one of them:
 
@@ -568,7 +626,12 @@ For these phrases it tells the agent to load and use `brain-fog-horn:brain-fog-h
 
 When the agent runs the board command itself, for example after you name a project to pick up, another hook (`board_hook.py`) shows you that box too. It acts only after a `Bash` call that is exactly this skill's own `fog.py` started as `python3 -I`, `python -I` or `py -3 -I`, with `board` and only `--all`, `--older`, `--ideas` or `--about`. It ignores `--json`, every other command, and any command with `;`, `&`, `|`, `$`, a backtick, a redirect, parentheses, a backslash or a new line. It runs nothing from the command: it shows the command's own output, cut of control characters. It tells the agent only, with fixed words, that the box is on screen, so the agent does not repeat it. Output over 9,000 characters is not shown, and the agent repeats the box instead. It never blocks or changes the result, and exits 0. Not tested in a live session, or on Windows, where a backslash in the path means the hook does nothing. Codex: not supported by this hook.
 
+</details>
+
 ## Your files
+
+<details>
+<summary>Show what each file holds</summary>
 
 Ideas and the board are plain Markdown files, `ideas.md` and `board.md`. Five more small files hold what the tool must remember. `settings.json` holds your choices: top 3 on or off, and the check-in minutes. `focus.json` holds only what the top 3, check-ins and tips need so they do not repeat: today's top 3, a box that waits for an answer, the time of the last check-in and the sessions it already looked at. It also holds a break offer, a counter for the cats and the number of the last tip. It never holds your energy answer. The other three: `hidden.json` records which sessions you closed on the board, `numbers.json` records which number stood for which item, and `not_today.json` records what you put off until tomorrow. They hold check values and session ids, not your words. All of them are in a `brain-fog-horn` folder in your home folder. Set `BRAIN_FOG_HORN_DIR` to use another folder. Open them in any editor. You can make `ideas.md` or `board.md` a link to a file elsewhere, such as an Obsidian vault. The script then writes to that file, and puts its short-lived lock and temporary files next to it. Nothing is deleted automatically, with one exception: the [permission prompt](#permission-prompts) hook deletes its own lines when they clear. An item closes when you say it is done or dropped, or when you tick its box yourself (`- [x]`). A ticked line is not shown as open, and stays in the file. You can type a line by hand, with no id. To close it, say which one, and the agent matches its text.
 
@@ -578,7 +641,12 @@ The board also reads the session logs of Claude Code and Codex. It only reads th
 
 See the Claude Code [architecture diagram](docs/architecture.svg) for how the hooks, the skill and your files fit together. For Codex, which is not tried live, see the [Codex architecture diagram](docs/architecture-codex.svg). Both also come as a page you can download: [Claude Code](docs/architecture.html), [Codex](docs/architecture-codex.html).
 
+</details>
+
 ## Permission prompts
+
+<details>
+<summary>Show how waiting prompts are noted</summary>
 
 The plugin has several hooks for Claude Code. This section is about the permission hook (`permission_hook.py`), not the [idea and board hooks](#idea-messages) or the [top 3 and check-in hook](#top-3-and-pulling-back). When a session is about to ask "allow this command?", the hook adds a line under "Waiting on you":
 
@@ -604,6 +672,8 @@ When the board is shown, the line also says how long it has waited, such as `wai
 - The command is joined with `;` so that Windows PowerShell 5.1 can read it. The hook is not tested on Windows.
 
 **Tried once:** a real permission prompt in Claude Code on a Mac. **Not tested:** Codex and Windows.
+
+</details>
 
 ## Install
 
@@ -691,6 +761,9 @@ Use Claude Code or Codex on your computer instead.
 <!-- install:end -->
 
 ## Optional: have it in every session
+
+<details>
+<summary>Show the two setups and the Codex file setting</summary>
 
 Do A, B, both or neither. The plugin never edits these files itself. Install the skill first. Each step only adds a short reminder to the agent.
 
@@ -780,7 +853,12 @@ writable_roots = ["/full/path/to/brain-fog-horn"]
 
 If `[sandbox_workspace_write]` or `writable_roots` already exists, add to it.
 
+</details>
+
 ## Optional: permission prompts in Codex
+
+<details>
+<summary>Show the Codex hook setup</summary>
 
 **Codex on Windows is not supported yet. Do not add these hooks there.** On macOS this is not tested. This makes Codex run the same script. Install the skill first.
 
@@ -803,7 +881,12 @@ Run `/hooks` and approve the new hooks. Codex skips them until you do.
 
 To remove them, delete those entries. Remove them before you move or delete the skill folder. See the [Codex hooks docs](https://developers.openai.com/codex/hooks).
 
+</details>
+
 ## Optional: top 3 and check-ins in Codex
+
+<details>
+<summary>Show the Codex hook setup</summary>
 
 **Codex on Windows is not supported yet. Do not add these hooks there.** This is not tested. Codex has `SessionStart` and `UserPromptSubmit` hooks that can show a message, so the same script can run there. Install the skill first. The hook writes only `focus.json` and `numbers.json` in the data folder, and never `settings.json`. It never edits your own files. Codex shows a hook's message as a warning, so the boxes may look different there. Nothing in Codex is tried live.
 
@@ -820,7 +903,12 @@ Add this to `~/.codex/hooks.json` (or `hooks.json` under `CODEX_HOME`). If the f
 
 Run `/hooks` and approve the new hooks. To remove them, delete those entries. Without the hook, "show my top 3" and "check in every 45 minutes" still work through the skill, but no box appears by itself.
 
+</details>
+
 ## Known limits
+
+<details>
+<summary>Show the known limits</summary>
 
 - **Not medical advice. Not clinically tested.** There is no claim that it works or that it treats anything.
 - **Not fully private.** The plugin has no network calls and no telemetry. But whatever the agent reads, including your ideas, the board and session summaries, goes to your model provider. `/bfh summarize` also sends the last few messages of one session to your model provider.
@@ -833,6 +921,8 @@ Run `/hooks` and approve the new hooks. To remove them, delete those entries. Wi
 - **Codex and other agents are not tested** with this skill. The board reads Codex logs, but using the skill from inside Codex has not been tried.
 - A phrase can fail to start the skill, above all with many other skills installed. See setup A and B.
 - The phrases work only inside a session. Nothing reminds you while the agent is closed.
+
+</details>
 
 ---
 
