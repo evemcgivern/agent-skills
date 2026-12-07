@@ -195,7 +195,9 @@ def wait_ready(pane_id: str, wait: float = READY_WAIT_S) -> bool:
 
 
 def pid_alive(pid: int) -> bool:
-    if pid <= 0:  # 0 and below mean a process group to os.kill
+    # 0 and below mean a process group to os.kill. A larger number than a pid
+    # can be makes ctypes and os.kill raise.
+    if not 0 < pid < 2 ** 31:
         return False
     if sys.platform == "win32":  # os.kill would end the process there
         kernel = ctypes.windll.kernel32
@@ -212,7 +214,7 @@ def pid_alive(pid: int) -> bool:
         os.kill(pid, 0)
     except PermissionError:
         return True
-    except (OSError, OverflowError):
+    except OSError:
         return False
     return True
 
@@ -259,16 +261,15 @@ def _leftover(pane_id: str, now: float) -> bool:
         if pane.state in ("running", "timeup"):
             return not pid_alive(pane.pid)
         return now - pane.created > PENDING_KEEP_S
+    # Not a pane. It may hold typed text, so it does not stay.
     path = _folder() / f"pane-{pane_id}.json"
     try:
         if now - path.stat().st_mtime <= PENDING_KEEP_S:
             return False
-        json.loads(path.read_bytes().decode("utf-8-sig"))
-    except ValueError:
-        return True  # cannot be read
-    except (OSError, RecursionError):
+        with open(path, "rb"):  # a folder, or a file that is held, stays
+            return True
+    except OSError:
         return False
-    return False  # good JSON that is not a pane: another program's file
 
 
 def sweep(now: float | None = None) -> int:

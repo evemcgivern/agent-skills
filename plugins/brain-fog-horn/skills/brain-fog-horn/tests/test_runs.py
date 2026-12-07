@@ -1,5 +1,6 @@
 """Pane files, the ready handshake and the wakeup turn."""
 
+import ctypes
 import dataclasses
 import json
 import os
@@ -190,13 +191,32 @@ class Leftovers(NoLaunch):
         for kept in (runs.pane_path(alive.id), runs.pane_path(fresh.id), new_broken):
             self.assertTrue(kept.exists(), kept.name)
 
-    def test_sweep_keeps_another_programs_json(self):
+    def test_sweep_removes_old_json_that_is_not_a_pane(self):
+        now = time.time()
         self.dir.mkdir(parents=True)
-        other = self.dir / "pane-layout.json"
-        other.write_text('{"columns": 2}', encoding="utf-8")
-        os.utime(other, (0, 0))
+        fields = dataclasses.asdict(runs.Pane(id="aa", kind="focus", then="typed text"))
+        contents = {"aa": json.dumps(dict(fields, extra=1)), "bb": "[1]",
+                    "cc": "[" * 100000}
+        for pane_id, content in contents.items():
+            runs.pane_path(pane_id).write_text(content, encoding="utf-8")
+        self.assertEqual(runs.sweep(now), 0)  # still new
+        for pane_id in contents:
+            os.utime(runs.pane_path(pane_id), (now - 601, now - 601))
+        self.assertEqual(runs.sweep(now), 3)
+        self.assertEqual(list(self.dir.glob("pane-*.json")), [])
+
+    def test_sweep_leaves_a_folder_with_a_pane_name(self):
+        folder = self.dir / "pane-dd.json"
+        folder.mkdir(parents=True)
+        os.utime(folder, (0, 0))
         self.assertEqual(runs.sweep(), 0)
-        self.assertTrue(other.exists())
+        self.assertTrue(folder.is_dir())
+
+    def test_a_huge_pid_in_a_file_is_a_dead_pane(self):
+        pane = self.running(2 ** 40)
+        self.assertIsNone(runs.running_timer())
+        self.assertEqual(runs.sweep(), 1)
+        self.assertFalse(runs.pane_path(pane.id).exists())
 
     def test_missed_time_up_is_taken_once(self):
         pane = runs.create("focus", minutes=1, then="x"); runs.claim(pane.id, os.getpid(), 0.0)
@@ -215,6 +235,15 @@ class Leftovers(NoLaunch):
         self.assertTrue(runs.pid_alive(os.getpid()))
         for pid in (0, -1, DEAD, 2 ** 80):
             self.assertFalse(runs.pid_alive(pid), pid)
+
+    def test_pid_alive_never_asks_windows_about_an_impossible_pid(self):
+        kernel = mock.Mock()
+        kernel.OpenProcess.side_effect = ctypes.ArgumentError("int too long to convert")
+        with mock.patch.object(sys, "platform", "win32"), mock.patch(
+                "ctypes.windll", types.SimpleNamespace(kernel32=kernel), create=True):
+            for pid in (0, -1, 2 ** 31, 2 ** 32, 2 ** 80):
+                self.assertFalse(runs.pid_alive(pid), pid)
+        kernel.OpenProcess.assert_not_called()
 
     def test_pid_alive_on_windows_reads_the_exit_code(self):
         for handle, code, expected in ((5, 259, True), (5, 0, False), (0, 259, False)):
