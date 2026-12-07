@@ -57,8 +57,8 @@ class Replies(Base):
 
     def test_medium_says_look_away_and_does_not_push_a_break(self):
         lines = self.lines("medium")
-        self.assertEqual(" ".join(lines), "Look away from the screen for "
-                         "15 to 30 seconds. Then carry on.")
+        self.assertEqual(lines, ["Look away from the screen for", "15 to 30 seconds.",
+                                 "Then carry on.", "", 'Or say "cards".'])
         self.assertNotIn("break", " ".join(lines))
 
     def test_high_shows_a_sun_and_the_longest_waiting_item(self):

@@ -1,9 +1,10 @@
-"""The top 3, the pull back to number 1, and the check-in.
+"""The top 3, the pull back to number 1, the check-in and a missed time up.
 
 The hooks (focus_hook.py) and two fog.py commands (top3, checkin) share this
 module. It reads the board and the session logs. The hooks write only focus.json
-and numbers.json in the data folder. The two commands also write settings.json.
-Nothing here edits any other file, blocks a message or changes one.
+and numbers.json in the data folder, and mark a missed time up in its pane file.
+The two commands also write settings.json. Nothing here edits any other file,
+blocks a message or changes one.
 
 Text from the board and the logs is untrusted. It goes into a box that only the
 user sees, with control characters removed. The notes for the agent hold fixed
@@ -20,6 +21,8 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+import fogfile
+import runs
 import settings
 
 TOP_MAX = 3
@@ -101,6 +104,13 @@ ANSWER_NOTE = ("brain-fog-horn hook: brain-fog-horn already handled this message
 def answer_note(box: str) -> str:
     """The note for the agent after a box took the message. Fixed words only."""
     return ANSWER_NOTE.format(box=box)
+
+
+CARDS_NOTE = ('brain-fog-horn hook: the user said "cards" right after the check-in '
+              "box. First load the brain-fog-horn:brain-fog-horn skill with the Skill "
+              "tool, then run `cards` as the skill says. Show only the script's lines.")
+MISSED_NOTE = ("brain-fog-horn hook: a line about a missed time up is already on "
+               "screen. Do not repeat it. Carry on with the user's message.")
 
 
 NOTE_BACK = (" If the user says to go back, run `back -- {number}` as the skill "
@@ -535,6 +545,35 @@ def hold_checkin(state: dict, now: float) -> None:
     state["checkin"] = dict(check, last=now)
 
 
+def any_pane() -> bool:
+    """A cheap look: is there any pane file at all?"""
+    try:
+        return any(fogfile.data_dir(create=False).glob("pane-*.json"))
+    except Exception:
+        return False
+
+
+def missed_line(pane: runs.Pane) -> str:
+    """The line for a time up that was not answered in its pane."""
+    at = time.localtime(pane.timeup_at)
+    clock = f"{at.tm_hour % 12 or 12}:{at.tm_min:02d}"
+    if pane.kind == "check":
+        return f"Time was up at {clock}. 10 minutes in. Where are you?"
+    return f"Time was up at {clock}. Next: {clean(pane.then)}"
+
+
+def take_missed(now: float) -> str:
+    """The missed line, once, else "". A failure must not lose the other boxes."""
+    if not any_pane():
+        return ""
+    try:
+        load_fog()  # short lock waits
+        pane = runs.take_missed_time_up(now)
+        return missed_line(pane) if pane else ""
+    except Exception:
+        return ""
+
+
 def wanted(state: dict, cfg: dict, sid: str, now: float) -> bool:
     """False if nothing here can apply to this message: no file is written."""
     check = state.get("checkin", {})
@@ -544,7 +583,8 @@ def wanted(state: dict, cfg: dict, sid: str, now: float) -> bool:
                 or check.get("offer") == sid
                 or (cfg["top3"] and sid not in state.get("seen", {}))
                 or (minutes and (not check.get("last")
-                                 or now - check["last"] >= minutes * 60)))
+                                 or now - check["last"] >= minutes * 60))
+                or any_pane())
 
 
 def decide(state: dict, cfg: dict, sid: str, reply: str, now: float) -> dict:
@@ -577,12 +617,15 @@ def decide(state: dict, cfg: dict, sid: str, reply: str, now: float) -> dict:
     if plan.get("change") or (cfg["top3"] and reply in ASKS_TOP3):
         hold_checkin(state, now)
     check = dict(state.get("checkin") or {"last": 0.0, "sid": "", "at": 0.0})
-    # An energy answer offers a break. "break" is taken once, on the very next
-    # message of that session, and only for ANSWER_S seconds.
+    # An energy answer offers a break, and "medium" offers cards too. Either word
+    # is taken once, on the very next message of that session, and only for
+    # ANSWER_S seconds.
     offered = False
     if check.get("offer") == sid:  # another session's message leaves it alone
         offered = now - check.get("offer_at", 0.0) <= ANSWER_S
         check.pop("offer"), check.pop("offer_at", None)
+        if check.pop("offer_cards", False) and offered and reply == "cards":
+            plan["cards"] = True
     if check["sid"] == sid:
         # "no", "skip" and "ignore" only close the box: nothing is shown or told.
         if now - check["at"] <= ANSWER_S and (reply in ENERGY or reply in BREAK):
@@ -590,11 +633,14 @@ def decide(state: dict, cfg: dict, sid: str, reply: str, now: float) -> dict:
             check["last"] = now
             if reply in ENERGY:
                 check["offer"], check["offer_at"] = sid, now
+                check.pop("offer_cards", None)  # also one made for another session
+                if reply == "medium":
+                    check["offer_cards"] = True
         check["sid"], check["at"] = "", 0.0  # a box is answered only once
     elif offered and reply in BREAK:
         plan["energy"] = "break"
     minutes = cfg["checkin_minutes"]
-    if minutes and "energy" not in plan:
+    if minutes and "energy" not in plan and "cards" not in plan:
         if not check["last"]:
             check["last"] = now  # the clock starts at the first message
         elif now - check["last"] >= minutes * 60:
@@ -644,6 +690,7 @@ BREAK_MAY_HELP = 'A short break may help. Say "take a break".'
 LOOK_AWAY = ["Look away from the screen for", "15 to 30 seconds.", "Then carry on."]
 
 
+CARDS_LINE = 'Or say "cards".'
 ITEM_ROWS = 2
 
 
@@ -666,7 +713,7 @@ def item_lines(entry: Entry) -> list:
 def energy_reply(answer: str, now: float) -> list[str]:
     """The lines of the reply to a check-in answer. Each is at most INNER columns."""
     if answer == "medium":
-        return list(LOOK_AWAY)
+        return LOOK_AWAY + ["", CARDS_LINE]
     try:
         found = pending(now)
         thing = small_thing(found) if answer == "low" else (
@@ -686,7 +733,8 @@ def energy_reply(answer: str, now: float) -> list[str]:
 
 def on_prompt(data: dict, now: float | None = None) -> dict | None:
     """Answer a box that was just shown, pull back to number 1 on the first
-    message of a session, and ask for a check-in when it is due."""
+    message of a session, ask for a check-in when it is due, and say once that a
+    time up was missed."""
     now = time.time() if now is None else now
     sid, prompt = text_of(data.get("session_id")), data.get("prompt")
     if not sid or not isinstance(prompt, str):
@@ -751,6 +799,12 @@ def on_prompt(data: dict, now: float | None = None) -> dict | None:
     elif plan.get("due"):
         boxes += frame("CHECK-IN", CAT_ONE if plan["due"] == 1 else CAT_THREE)
         notes.append(NOTE_BOX)
+    if plan.get("cards"):
+        notes.append(CARDS_NOTE)
+    # Taken last, so that a slow or failed step above does not use it up.
+    if missed := take_missed(now):
+        boxes.insert(0, missed)
+        notes.insert(0, MISSED_NOTE)
     return tell("UserPromptSubmit", boxes, list(dict.fromkeys(notes)))
 
 

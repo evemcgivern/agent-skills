@@ -143,6 +143,8 @@ def clean_state(found: dict) -> dict:
         if _text(check.get("offer")):  # a break was offered to this session
             state["checkin"]["offer"] = check["offer"]
             state["checkin"]["offer_at"] = _time(check.get("offer_at"))
+            if type(check.get("offer_cards")) is bool:
+                state["checkin"]["offer_cards"] = check["offer_cards"]
     cats = found.get("cats")
     if type(cats) is int and 0 <= cats <= CATS_MAX:
         state["cats"] = cats

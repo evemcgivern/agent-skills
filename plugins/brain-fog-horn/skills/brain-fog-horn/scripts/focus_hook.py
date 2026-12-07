@@ -6,8 +6,9 @@ elsewhere, and asks for a check-in when one is due. The box goes to the user
 only. The agent gets fixed words and a board number, never log or board text.
 
 It never blocks or changes a message, keeps to a few seconds and always exits 0.
-It writes only focus.json and numbers.json in the data folder, and never
-settings.json. It writes nothing to stderr.
+It writes only focus.json and numbers.json in the data folder, and
+"missed_shown" in a pane file once it has said that a time up was missed. It
+never writes settings.json. It writes nothing to stderr.
 """
 
 from __future__ import annotations

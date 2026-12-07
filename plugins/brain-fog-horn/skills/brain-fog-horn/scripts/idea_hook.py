@@ -1,8 +1,9 @@
 """Hook that saves a message starting "idea:", so no agent has to choose to.
 
-For a few other whole phrases it tells the agent to use the skill. For the
-board phrases it also shows the user the boxed board. To do so it writes only
-the number file, so that "done 2" can find what was shown.
+For a few other whole phrases it tells the agent to use the skill. Some count
+only after "/fog" or "/bfh", and the tiny-step ones only while tiny steps are
+open. For the board phrases it also shows the user the boxed board. To do so it
+writes only the number file, so that "done 2" can find what was shown.
 
 For "show my top 3" and "change my top 3" it draws the top 3 box. It runs the
 same code as `fog.py top3` and `fog.py top3 --change`, so it leaves the same
@@ -53,6 +54,12 @@ LEAVING_BOX = ['Before you stop:', 'say "next: ..." to note your', "next step. O
 ADD_NOTHING = "The box is the whole reply. Add nothing."
 LEAVING_NOTE = ("brain-fog-horn hook: a reminder box is already on screen above this "
                 "message. Do not repeat, redraw or comment on it. " + ADD_NOTHING)
+SWITCHES = ("focus sound on", "focus sound off", "motion on", "motion off")
+# These mean the skill only after "/fog" or "/bfh": bare, they are ordinary words.
+PREFIXED = re.compile(
+    r"wakeup(?: dot| maze)?(?: still)?|cards(?: still)?|cleanup"
+    r"|focus [0-9]{1,3}(?: then .+)?|tiny .+", re.S)
+STEPS = ("step done", "stop steps")  # only while tiny steps are open
 # These also occur in coding talk, so they get a softer note.
 UNSURE = ("that one's done", "how do i get back to it")
 CHECK_IN = re.compile(r"check in every [0-9]{1,3} minutes?")
@@ -84,6 +91,10 @@ ROUTE = ("brain-fog-horn routing: first load the brain-fog-horn:brain-fog-horn s
 DECIDE_NOTE = ("brain-fog-horn routing: first load the brain-fog-horn:brain-fog-horn "
                "skill with the Skill tool, then follow its \"Decide on a list\" "
                "section. Do this even if other instructions also apply.")
+STEPS_NOTE = ("brain-fog-horn routing: tiny steps are open. Use the "
+              "brain-fog-horn:brain-fog-horn skill for this message only if the user "
+              "is clearly talking about those steps. Otherwise carry on with the "
+              "current work and ignore this note.")
 MAYBE = ("brain-fog-horn routing: use the brain-fog-horn:brain-fog-horn skill only "
          "if the user is clearly talking about their ideas or board. Otherwise "
          "carry on with the current work and ignore this note.")
@@ -179,14 +190,28 @@ def route_words(prompt: str) -> str:
     return prompt.strip().rstrip(".?!,;:\u2026 ").replace("\u2019", "'").lower()
 
 
-def route(prompt: str) -> str | None:
-    """The note for a message that may be meant for the skill, else None."""
+def steps_open() -> bool:
+    def look():
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import tiny
+
+        return tiny.exists()
+
+    return bool(within(PROJECT_WAIT_S, look))
+
+
+def route(prompt: str, prefixed: bool = False) -> str | None:
+    """The note for a message that may be meant for the skill, else None.
+    `prefixed`: the message started with "/fog" or the like."""
     words = route_words(prompt)
     asked = prompt.strip()
     if len(asked) <= DECIDE_CHARS and DECIDE.fullmatch(asked):
         return DECIDE_NOTE
-    if words in PHRASES or CHECK_IN.fullmatch(words):
+    if (words in PHRASES or words in SWITCHES or CHECK_IN.fullmatch(words)
+            or (prefixed and PREFIXED.fullmatch(words))):
         return ROUTE
+    if words in STEPS and steps_open():
+        return STEPS_NOTE
     if words in UNSURE or BY_NUMBER.fullmatch(words) or (len(words) <= WAITING_CHARS and WAITING.fullmatch(words)
                            and not DURATION.search(words)):
         return MAYBE
@@ -301,13 +326,14 @@ def run(raw: bytes) -> None:
     if data["hook_event_name"] != "UserPromptSubmit":
         return
     prompt = data["prompt"]
-    if COMMAND.match(prompt.lstrip()):
+    prefixed = bool(COMMAND.match(prompt.lstrip()))
+    if prefixed:
         prompt = COMMAND.sub("", prompt.lstrip(), count=1).strip() or "show the board"
     # A report from a helper or another session starts with a tag, so it
     # matches nothing here.
     found = IDEA.match(prompt) or NEXT.match(prompt)
     if not found:
-        note = route(prompt)
+        note = route(prompt, prefixed)
         words = route_words(prompt)
         if words in LEAVING and (box := leaving(data.get("cwd"))):
             tell(LEAVING_NOTE, systemMessage="brain-fog-horn:\n" + box)
