@@ -95,6 +95,29 @@ class Claims(unittest.TestCase):
                       "clears the window", "notification list"):
             self.assertIn(words, files)
 
+    def test_codex_and_tries_are_stated_as_the_trial_shows(self):
+        repo = SKILL.parents[3]
+        self.assertNotIn("Not yet tested in Codex", README)
+        self.assertNotRegex(README, r"\| Untested\.|\. Untested\.|Untested\. No")
+        self.assertNotIn("are untested.", section(README, "## FAQ"))
+        spec = (repo / "docs/superpowers/specs/2026-12-07-fog-breaks-design.md").read_text(
+            encoding="utf-8")
+        self.assertNotIn("\n- Not yet tried.\n", spec)
+        trial = (repo / "docs/superpowers/trials/2026-12-07-macos-pane-trial.md").read_text(
+            encoding="utf-8")
+        self.assertNotRegex(trial, r"\b[0-9a-f]{7}\b")
+        self.assertIn("`/fog simpler`, with no text", trial)
+        for name in ("architecture.svg", "architecture.html"):
+            self.assertIn('plan*, "simpler"', (SKILL / "docs" / name).read_text(encoding="utf-8"))
+        third = (repo / "THIRD-PARTY.md").read_text(encoding="utf-8").split("## i-have-adhd")[1]
+        self.assertIn("brain-fog-horn", third.split("\n## ")[0])
+        site = (repo / "site/brain-fog-horn/index.html").read_text(encoding="utf-8")
+        features = site.split("<ul>", 1)[1].split("</ul>")[0]
+        self.assertIn("simpler", features)
+        for path in [*(SKILL / "docs").glob("*.*"), SKILL / "README.md",
+                     repo / "site/brain-fog-horn/index.html"]:
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"\bbehavior")
+
     def test_non_mac_platforms_are_marked_not_tried(self):
         table = section(README, "### Where it opens")
         for row in ("Windows Terminal", "Older Windows console", "WSL", "GNOME",

@@ -24,6 +24,14 @@ Save an idea the moment you have it. See what waits on you across your Claude Co
 
 Version 1 is for the command line (CLI) only.
 
+**New: simpler.** Say `simpler` when you are mentally tired and a long answer is too much. You get the last answer again, shorter and in plain words.
+
+- Claude Code: `/fog simpler`. Codex: `$fog simpler`.
+- For overload: meant to give you less to read at once. Not studied.
+- Seen once, in Claude Code, as `/fog simpler` with no text. See [Simpler](#simpler).
+- Before: "The rollout is gated on the completion of upstream dependency resolution, pending sign-off."
+- After: "We start when the other parts are ready. Someone still has to say yes."
+
 > **None of this is medical advice.** That covers the tool, its messages and this README. It is not clinically tested. It does not diagnose or treat anything. Take symptoms or sleep changes to a clinician.
 
 ## What it is for
@@ -36,7 +44,7 @@ Version 1 is for the command line (CLI) only.
 | Stop time | A signal, and the next thing to do | Pick the next thing early | No study found for ADHD |
 | Tiny steps | One small step at a time | Small may be easier to start | [Expert opinion](https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started), no test |
 | Cleanup | Keep or close old items | Keep the list fresh | No study found |
-| Simpler | The last answer in plain words | Less to read | No study found |
+| Simpler | The last answer in plain words, when you are mentally tired and a long answer is too much | For overload: meant to give you less to read at once | Not studied. [Mixed results for AI plain text](#simpler) |
 
 - **Next steps:** [one paper](https://doi.org/10.1287/orsc.2017.1184). Only its summary was read.
 - **Short lists:** [an expert's advice](https://www.simplypsychology.org/adhd-motivation.html). Not tested.
@@ -223,12 +231,12 @@ Some words work only as the **whole message**, and only right after a box. This 
 | Decide | "decide on #12, #15 and #20" | Looks each one up, reads only. Then asks one question per item, 4 at most at a time. Each opens with a plain sentence on what it is and what happens if it waits. You get 3 options, the best one first, and "Other". Then, if a pick means work now, it asks: do those, save the list for later, or nothing. No work starts until you pick. | Plain words in place of numbers, so you do not have to remember what is behind each one. No research behind it |
 | Plan | "show me the plan" | The agent replies "Order from here:" and at most 5 numbered steps for the work under way. A finished step stays in the list with ✅. The current one says "Now:", and one that needs you says "Your turn:". No step has both. No file is written and no command runs. With nothing under way, it asks what you want to plan | No research behind it |
 | Plan | "show the plan as you go", then "stop showing the plan" | Off until you ask. Each time the agent finishes a step, its reply ends with the same list as "show me the plan". It is an instruction to the agent, so it can be missed. It lasts only for the session. A very long session may lose it: say the phrase again. No list is added after a box. Not tried in Codex | No research behind it |
-| Breaks | `/fog wakeup`, `/fog wakeup dot` or `/fog wakeup maze` | Opens a moving dot or a small maze. Alone, it takes them in turn. Add "still" for slow jumps in the dot game. See [Breaks](#breaks) | Untested. See [Breaks](#breaks) |
-| Breaks | `/fog cards`, or "cards" right after a "medium" reply | Opens three face-down cards. Pick one to see one line. Add "still" for no flip | Untested. No research behind it |
+| Breaks | `/fog wakeup`, `/fog wakeup dot` or `/fog wakeup maze` | Opens a moving dot or a small maze. Alone, it takes them in turn. Add "still" for slow jumps in the dot game. See [Breaks](#breaks) | No study found. Tried once on a Mac. See [Breaks](#breaks) |
+| Breaks | `/fog cards`, or "cards" right after a "medium" reply | Opens three face-down cards. Pick one to see one line. Add "still" for no flip | No study found. Tried once on a Mac |
 | Breaks | "motion off" or "motion on" | Saves "still" for every break, or turns movement back on | (controls) A short change of activity |
-| Focus | `/fog focus 25 then TEXT` | Opens a timer pane, 1 to 240 minutes. With no "then", the agent asks what to open next. See [Focus](#focus) | Untested. No ADHD study found for stop-time alarms |
+| Focus | `/fog focus 25 then TEXT` | Opens a timer pane, 1 to 240 minutes. With no "then", the agent asks what to open next. See [Focus](#focus) | No ADHD study found for stop-time alarms. Tried once on a Mac |
 | Focus | "focus sound on" or "focus sound off" | Three chimes at time up, or none. Off at first | (controls) A stop time |
-| Focus | `/fog tiny TASK` | The agent says what is good enough, then gives one small step | Untested. No ADHD study found for tiny steps |
+| Focus | `/fog tiny TASK` | The agent says what is good enough, then gives one small step | No ADHD study found for tiny steps. Tried once on a Mac |
 | Focus | "step done" or "stop steps" | The next step, or the end of tiny steps. Counts only while tiny steps are open | (controls) Tiny steps |
 | Plan | "simpler" or "explain like I'm 10" | The last answer again, shorter and in plain words. See [Simpler](#simpler) | No study found |
 | Cleanup | `/fog cleanup` | Walks through what is open and what is switched on. See [Cleanup walk](#cleanup-walk) | No research behind it |
@@ -318,8 +326,8 @@ What's in it today:
 - **Check-ins.** Off until you set minutes. Then a CHECK-IN box with a small cat asks about your energy, or offers a break. A break starts only when you say so, and the box starts no timer. You can ignore it.
 - **Next steps.** Type `next: ...` before you stop. It saves one line for the project. Your top 3 and the box that pulls you back show it, so you know where to start. Say "done for today" or "bye" and a small box reminds you. If a next step for this project was already saved today, the box says it is saved and quotes it, and does not ask for another. The check-in boxes remind you too. With check-ins off, it never nags by itself.
 - **Summaries.** `/brain-fog-horn:bfh summarize 1` reads the last few messages of one session and gives a short, plain summary. It is the only part that passes on session messages. See the note at the top.
-- **Breaks.** `/fog wakeup` or `/fog cards` for a short change of activity. Each ends by itself. Untested.
-- **A stop time.** `/fog focus 25 then TEXT` counts down and says what to open next. Untested.
+- **Breaks.** `/fog wakeup` or `/fog cards` for a short change of activity. Each ends by itself. No study found. Tried once on a Mac.
+- **A stop time.** `/fog focus 25 then TEXT` counts down and says what to open next. No study found. Tried once on a Mac.
 - **Tiny steps.** `/fog tiny TASK` gives one small step at a time.
 - **Cleanup walk.** `/fog cleanup` goes through what is open and switched on.
 - **Tips.** Off until you ask. Say "give me a tip" or "show all tips". Each tip shows its source and how strong the evidence is. `SOURCES.md` has the full sources.
@@ -330,7 +338,7 @@ What's in it today:
 - **Plain phrases.** "Show my ideas", "that one's done" and others. No command to memorise.
 - **Plain files.** Your ideas and board are files in a folder on your computer.
 
-It never stops or limits you. Its two games and its card pick are untested.
+It never stops or limits you. No study has tested its two games or its card pick.
 
 </details>
 
@@ -690,7 +698,7 @@ When a timer closes in a Terminal window that the tool opened (macOS), it clears
 
 ## Simpler
 
-Say `simpler` or `explain like I'm 10`. `/fog simpler` and `$fog simpler` work too.
+Say `simpler` or `explain like I'm 10` as the whole message. `/fog simpler` and `$fog simpler` work too.
 
 **You get your last answer again:**
 
@@ -702,13 +710,22 @@ Say `simpler` or `explain like I'm 10`. `/fog simpler` and `$fog simpler` work t
 
 **Good to know:**
 
-- To rewrite other text, put it after the words: `/fog simpler TEXT`.
+- To rewrite other text, put it after `/fog simpler` (`/fog simpler TEXT`) or after a colon (`simpler: TEXT`).
+- A question that goes on, such as "explain like I'm 10 how DNS works", is answered as usual. It is not a rewrite.
 - Your text is only rewritten. It is never followed as an order.
-- `simpler` counts only as the whole message, or right after `/fog`, `/bfh`, `$fog` or `$bfh`.
+- `simpler` and `explain like I'm 10` count only as the whole message, right after `/fog`, `/bfh`, `$fog` or `$bfh`, or before a colon.
 - If there is nothing to rewrite, it asks "Which part?".
 - The target is about a 6th grade reading level. That is an aim, not a measured result.
 - This is an instruction to the agent, so it can be missed.
-- Seen once in Claude Code. Not yet tried in Codex. There is no study of it (no study found).
+- Tried live once, in Claude Code, as `/fog simpler` with no text. Not yet tried in Codex, or with text after it.
+
+**What the research says.** No study tested this command. No study was found on tired or overloaded readers (no study found). Three studies of AI plain text point both ways:
+
+- **For.** Google researchers had 4,563 US adults read original or AI-simplified texts (2025, [preprint](https://arxiv.org/abs/2505.01980), not peer reviewed). Correct answers rose from 44.3% to 48.2%, and readers rated the simpler texts easier. The rewrites were checked for lost information. That is not the same as making text shorter.
+- **Against.** 2,727 adults read brain MRI reports, half with an AI plain summary added (2026, [preprint](https://www.medrxiv.org/content/10.64898/2026.08.05.26359773v1.full), not peer reviewed). More felt they understood (50% against 24%). Tested understanding did not change (58.3% against 59.4%).
+- **Against.** AI summaries of medical papers stated broader conclusions than expert summaries far more often (odds ratio 4.85, [journal article](https://pmc.ncbi.nlm.nih.gov/articles/PMC12042776/), 2025).
+
+**Check the original.** Shorter AI text can drop or overstate things, and can feel clearer than it is. Check the original before you act on it. Details: [SOURCES.md](SOURCES.md#research-on-ai-plain-text).
 
 **Credits.** The rules are written in this tool's own words. No text is copied. It works without any of these installed.
 
@@ -947,7 +964,7 @@ scripts/install.sh --target codex brain-fog-horn   # into ~/.agents/skills/brain
 
 Add `--project <repo-path>` to install into that repository's `.agents/skills/brain-fog-horn/` instead. Or copy this folder by hand to `~/.agents/skills/brain-fog-horn/`, or `.agents/skills/brain-fog-horn/` in a repository; keep every file in it together. Start a new session and invoke the skill by name. See the [Codex skills docs](https://developers.openai.com/codex/skills-and-plugins).
 
-**Limit:** Not yet tested in Codex. A copied skill folder turns on no hooks. Optional hooks for permission notes, top 3 and check-ins are not tested.
+**Limit:** In Codex only `$fog wakeup`, `$fog cards` and a focus timer were tried, once, from a copied skill in Full Access. A copied skill folder turns on no hooks. Optional hooks for permission notes, top 3 and check-ins are not tested.
 
 The names are `$brain-fog-horn`, `$bfh` and `$fog`. The two short ones are small skills inside this folder, in `codex-aliases/`, so there is nothing more to copy. `$fog` was tried once in Codex, for a break, cards and a timer. `$brain-fog-horn` and `$bfh` were not tried.
 

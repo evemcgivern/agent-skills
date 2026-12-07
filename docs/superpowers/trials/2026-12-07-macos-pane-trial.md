@@ -47,7 +47,7 @@ The finished feature, tried by the owner in macOS Terminal, 2026-12-07.
 
 | From | Tried | Seen |
 |---|---|---|
-| Claude Code (plugin loaded from the worktree) | `/fog wakeup` | The first try ran nothing (fixed in 7f1193f). Then the dot ran and ended, and the maze worked |
+| Claude Code (plugin loaded from the worktree) | `/fog wakeup` | The first try ran nothing (fixed the same day). Then the dot ran and ended, and the maze worked |
 | Claude Code | Cards | A card flipped |
 | Claude Code | Tiny steps | `tiny`, "step done" and "stop steps" worked |
 | Claude Code | Cleanup walk | Finished: items closed and dropped, check-ins turned off |
@@ -57,8 +57,8 @@ The finished feature, tried by the owner in macOS Terminal, 2026-12-07.
 | Claude Code | A second focus | It asked: keep or replace |
 | Claude Code | Time up left unanswered | The next message showed "Time was up at 3:07. Next: stretch" |
 | Claude Code | Check-in at 5 minutes | "medium" offered cards, and "cards" opened them |
-| Claude Code | `/fog simpler` | It rewrote an answer about mortgages: short sentences, hard words explained, bullets, numbers kept |
-| Codex (skill copy of f07e09a in `~/.agents/skills`, Full Access) | `$fog wakeup` | The dot window opened |
+| Claude Code | `/fog simpler`, with no text | It rewrote an answer about mortgages: short sentences, hard words explained, bullets, numbers kept |
+| Codex (skill copy from the branch on 2026-12-07, in `~/.agents/skills`, Full Access) | `$fog wakeup` | The dot window opened |
 | Codex | `$fog cards` | Opened and flipped |
 | Codex | `$fog focus 1` | Time-up screen with the new wording, three chimes, window came to the front |
 | Codex | A timer closed with `g` | The window showed "Done. You can close this window.", then Terminal's "Saving session..." lines and "[Process completed]" |

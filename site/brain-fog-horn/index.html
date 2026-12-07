@@ -98,6 +98,7 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
     <li><strong>Catches ideas:</strong> type <code>idea: ...</code></li>
     <li><strong>Finds your place:</strong> "where was I?"</li>
     <li><strong>Picks your top 3:</strong> "show my top 3"</li>
+    <li><strong>Says it again in plain words:</strong> <a href="#simpler">"simpler"</a></li>
     <li><strong>Helps you choose:</strong> "decide on #12, #15" and "show me the plan"</li>
     <li><strong>Nudges a pause:</strong> "check in every 45 minutes", then "take a break"</li>
     <li><strong>Offers a <a href="#breaks">break</a>:</strong> <code>/fog wakeup</code> (a moving dot or a maze) or <code>/fog cards</code>. Tried once on a Mac</li>
@@ -107,6 +108,16 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
     <li><strong>Shows each step as you go, if you ask:</strong> "show the plan as you go"</li>
   </ul>
   <p>Version 1 is for the command line (CLI) only.</p>
+  <div class="callout">
+  <p><strong>New: simpler.</strong> Say <code>simpler</code> when you are mentally tired and a long answer is too much. You get the last answer again, shorter and in plain words.</p>
+  <ul>
+    <li>Claude Code: <code>/fog simpler</code>. Codex: <code>$fog simpler</code>.</li>
+    <li>For overload: meant to give you less to read at once. Not studied.</li>
+    <li>Seen once, in Claude Code, as <code>/fog simpler</code> with no text. See <a href="#simpler">Simpler</a>.</li>
+    <li>Before: "The rollout is gated on the completion of upstream dependency resolution, pending sign-off."</li>
+    <li>After: "We start when the other parts are ready. Someone still has to say yes."</li>
+  </ul>
+  </div>
   <p class="callout"><strong>This is not medical advice.</strong> It is not clinically tested.</p>
 
   <nav aria-label="On this page">
@@ -122,18 +133,25 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
     <tr><th scope="row">Stop time</th><td>A signal, and the next thing to do</td><td>No study found for ADHD</td></tr>
     <tr><th scope="row">Tiny steps</th><td>One small step at a time</td><td><a href="https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started">Expert opinion</a>, no test</td></tr>
     <tr><th scope="row">Cleanup</th><td>Keep or close old items</td><td>No study found</td></tr>
-    <tr><th scope="row">Simpler</th><td>The last answer in plain words</td><td>No study found</td></tr>
+    <tr><th scope="row">Simpler</th><td>The last answer in plain words, when you are mentally tired and a long answer is too much. For overload: meant to give you less to read at once</td><td>Not studied. <a href="#simpler">Mixed results for AI plain text</a></td></tr>
   </table></div>
   <p>Sources: <a href="https://github.com/evemcgivern/agent-skills/blob/main/plugins/brain-fog-horn/skills/brain-fog-horn/SOURCES.md">tip sources</a> and <a href="https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/specs/2026-12-07-fog-breaks-design.md#what-the-research-says">what the research says</a>. Not medical advice.</p>
 
   <h3 id="simpler">Simpler</h3>
-  <p>Say <code>simpler</code> or <code>explain like I'm 10</code>.</p>
+  <p>Say <code>simpler</code> or <code>explain like I'm 10</code> as the whole message, or <code>/fog simpler</code> (Codex: <code>$fog simpler</code>). Text after a colon, or after <code>/fog simpler</code>, is rewritten. A question that goes on, such as "explain like I'm 10 how DNS works", is answered as usual.</p>
   <ul>
     <li>You get the last answer again: shorter, in plain words.</li>
     <li>Commands, numbers, warnings and choices stay exact. No new facts.</li>
     <li>The aim is about a 6th grade reading level. It is not measured.</li>
-    <li>It is an instruction to the agent, so it can be missed. Seen once in Claude Code. Not yet tried in Codex.</li>
+    <li>It is an instruction to the agent, so it can be missed. Tried live once, in Claude Code, as <code>/fog simpler</code> with no text. Not yet tried in Codex, or with text after it.</li>
   </ul>
+  <p><strong>What the research says.</strong> No study tested this command. No study was found on tired or overloaded readers. Three studies of AI plain text point both ways:</p>
+  <ul>
+    <li><strong>For.</strong> Google researchers had 4,563 US adults read original or AI-simplified texts (2025, <a href="https://arxiv.org/abs/2505.01980">preprint</a>, not peer reviewed). Correct answers rose from 44.3% to 48.2%, and readers rated the simpler texts easier. The rewrites were checked for lost information. That is not the same as making text shorter.</li>
+    <li><strong>Against.</strong> 2,727 adults read brain MRI reports, half with an AI plain summary added (2026, <a href="https://www.medrxiv.org/content/10.64898/2026.08.05.26359773v1.full">preprint</a>, not peer reviewed). More felt they understood (50% against 24%). Tested understanding did not change (58.3% against 59.4%).</li>
+    <li><strong>Against.</strong> AI summaries of medical papers stated broader conclusions than expert summaries far more often (odds ratio 4.85, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12042776/">journal article</a>, 2025).</li>
+  </ul>
+  <p class="callout"><strong>Check the original.</strong> Shorter AI text can drop or overstate things, and can feel clearer than it is. Check the original before you act on it.</p>
   <p><strong>Credits.</strong> No text is copied.</p>
   <ul>
     <li><a href="https://github.com/ayghri/i-have-adhd">i-have-adhd</a> by Ayoub Ghriss, MIT License.</li>

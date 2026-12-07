@@ -118,7 +118,7 @@ class Simpler(unittest.TestCase):
                       "`$fog`", "`$bfh`", 'See "Simpler"'):
             self.assertIn(words, row)
         self.assertIn('"simpler" counts only when it is the whole message', self.section())
-        self.assertIn("(the whole message only)", DESCRIPTION)
+        self.assertIn("the whole message only)", DESCRIPTION)
 
     def test_the_rules(self):
         section = self.section()
@@ -153,6 +153,44 @@ class Simpler(unittest.TestCase):
                               "plugins/writing/skills/table", "ideas from ASD-STE100",
                               "Strunk", "Elements of Style", "No text is copied"):
                     self.assertIn(words, text)
+
+    def test_a_question_that_goes_on_is_not_a_rewrite(self):
+        section = self.section()
+        for words in ('"explain like I\'m 10" counts only when it is the whole message',
+                      "after a colon", '"explain like I\'m 10 how DNS works"',
+                      "ordinary request"):
+            self.assertIn(words, section)
+        self.assertIn("(each the whole message only)", DESCRIPTION)
+        self.assertIn("GitHub issue tracking", DESCRIPTION)
+        self.assertNotIn("GitHub issues.", DESCRIPTION)
+
+    def test_the_new_feature_is_called_out_with_research(self):
+        readme = (SKILL / "README.md").read_text(encoding="utf-8")
+        site = (SKILL.parents[3] / "site/brain-fog-horn/index.html").read_text(
+            encoding="utf-8").replace("<code>", "`").replace("</code>", "`")
+        sources = (SKILL / "SOURCES.md").read_text(encoding="utf-8")
+        links = ("https://arxiv.org/abs/2505.01980",
+                 "https://www.medrxiv.org/content/10.64898/2026.08.05.26359773v1.full",
+                 "https://pmc.ncbi.nlm.nih.gov/articles/PMC12042776/")
+        for name, text in (("README", readme), ("site", site)):
+            with self.subTest(page=name):
+                self.assertLess(text.index("New: simpler"), text.index("What it is for"))
+                for words in ("`/fog simpler`", "`$fog simpler`", "with no text",
+                              "For overload: meant to give you less to read at once",
+                              "when you are mentally tired", "44.3%", "48.2%",
+                              "58.3%", "59.4%", "4.85", "Check the original",
+                              "No study tested this command",
+                              "No study was found on tired or overloaded readers", *links):
+                    self.assertIn(words, text)
+                for untrue in ("eases fatigue", "reduces fatigue", "saves time",
+                               "helps ADHD", "Seen once in Claude Code. Not yet"):
+                    self.assertNotIn(untrue, text)
+        for words in (*links, "4,563", "2,727", "preprint", "Abstract", "Full text"):
+            self.assertIn(words, sources)
+        root = (SKILL.parents[3] / "README.md").read_text(encoding="utf-8")
+        llms = (SKILL.parents[3] / "site/llms.txt").read_text(encoding="utf-8")
+        for text in (root.split("### `brain-fog-horn`")[1], llms):
+            self.assertIn('"simpler"', text)
 
     def test_the_pages_say_it_is_not_tried_and_claim_no_study(self):
         readme = (SKILL / "README.md").read_text(encoding="utf-8")
