@@ -57,6 +57,7 @@ The finished feature, tried by the owner in macOS Terminal, 2026-12-07.
 | Claude Code | A second focus | It asked: keep or replace |
 | Claude Code | Time up left unanswered | The next message showed "Time was up at 3:07. Next: stretch" |
 | Claude Code | Check-in at 5 minutes | "medium" offered cards, and "cards" opened them |
+| Claude Code | `/fog simpler` | It rewrote an answer about mortgages: short sentences, hard words explained, bullets, numbers kept |
 | Codex (skill copy of f07e09a in `~/.agents/skills`, Full Access) | `$fog wakeup` | The dot window opened |
 | Codex | `$fog cards` | Opened and flipped |
 | Codex | `$fog focus 1` | Time-up screen with the new wording, three chimes, window came to the front |
@@ -65,4 +66,4 @@ The finished feature, tried by the owner in macOS Terminal, 2026-12-07.
 - Codex ran in Full Access, so no permission prompt was seen.
 - The released 0.2.0 plugin's hooks were also installed in Codex, so the new message-hook behaviour was **not** tried there.
 
-Not seen: "simpler" (added after the try), `m = 5 more minutes`, the 3 quiet seconds rule, the tiny steps "help" offer, "still" and "motion off", the 60 second card, the check timer, the maze or the dot to the end in Codex, tmux and iTerm splits, a data folder with spaces or quotes, Windows, WSL and Linux.
+Not seen: "simpler" in Codex, `m = 5 more minutes`, the 3 quiet seconds rule, the tiny steps "help" offer, "still" and "motion off", the 60 second card, the check timer, the maze or the dot to the end in Codex, tmux and iTerm splits, a data folder with spaces or quotes, Windows, WSL and Linux.

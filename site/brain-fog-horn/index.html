@@ -132,7 +132,7 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
     <li>You get the last answer again: shorter, in plain words.</li>
     <li>Commands, numbers, warnings and choices stay exact. No new facts.</li>
     <li>The aim is about a 6th grade reading level. It is not measured.</li>
-    <li>It is an instruction to the agent, so it can be missed. Not yet tried.</li>
+    <li>It is an instruction to the agent, so it can be missed. Seen once in Claude Code. Not yet tried in Codex.</li>
   </ul>
   <p><strong>Credits.</strong> No text is copied.</p>
   <ul>
@@ -265,7 +265,7 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
   <details>
   <summary>Claude Code CLI (terminal, not the desktop app)</summary>
   <figure>
-    <img src="architecture.svg" alt="How brain-fog-horn works in Claude Code. You say a phrase, or type /bfh or /fog. Hooks draw boxes straight to your screen. Claude loads the skill and runs its script, which reads session logs and keeps plain files on your computer. For &quot;decide on&quot; and the cleanup walk, Claude asks you and you pick. In tiny steps you get one small step at a time, and you can say &quot;help&quot;. For &quot;show me the plan&quot; and &quot;simpler&quot;, no script runs: Claude writes the answer itself. A pane window can open for a break game or a focus timer with a time bar. At time up the pane draws its screen first, then sends a notification, asks to come to the front, and plays three chimes if sound is on. Its keys are g to switch now, m for 5 more minutes and e to close. Where it asks to come forward, keys count only after 3 quiet seconds. A star marks what was not tried live: &quot;simpler&quot;, the &quot;help&quot; offer, m, e and the 3 quiet seconds. Breaks, the timer, tiny steps and cleanup were tried once, on one Mac. Windows and Linux were not tried.">
+    <img src="architecture.svg" alt="How brain-fog-horn works in Claude Code. You say a phrase, or type /bfh or /fog. Hooks draw boxes straight to your screen. Claude loads the skill and runs its script, which reads session logs and keeps plain files on your computer. For &quot;decide on&quot; and the cleanup walk, Claude asks you and you pick. In tiny steps you get one small step at a time, and you can say &quot;help&quot;. For &quot;show me the plan&quot; and &quot;simpler&quot;, no script runs: Claude writes the answer itself. A pane window can open for a break game or a focus timer with a time bar. At time up the pane draws its screen first, then sends a notification, asks to come to the front, and plays three chimes if sound is on. Its keys are g to switch now, m for 5 more minutes and e to close. Where it asks to come forward, keys count only after 3 quiet seconds. A star marks what was not tried live: the &quot;help&quot; offer, m, e and the 3 quiet seconds. Breaks, the timer, tiny steps and cleanup were tried once, on one Mac. Windows and Linux were not tried.">
     <figcaption>Hooks draw boxes on your screen with no permission prompt. A star means not tried live. <a href="architecture.html">Open the full page</a>.</figcaption>
   </figure>
   </details>

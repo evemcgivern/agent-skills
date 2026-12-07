@@ -703,7 +703,7 @@ Say `simpler` or `explain like I'm 10`. `/fog simpler` and `$fog simpler` work t
 - If there is nothing to rewrite, it asks "Which part?".
 - The target is about a 6th grade reading level. That is an aim, not a measured result.
 - This is an instruction to the agent, so it can be missed.
-- Not yet tried. There is no study of it (no study found).
+- Seen once in Claude Code. Not yet tried in Codex. There is no study of it (no study found).
 
 **Credits.** The rules are written in this tool's own words. No text is copied. It works without any of these installed.
 
@@ -1137,7 +1137,7 @@ Run `/hooks` and approve the new hooks. To remove them, delete those entries. Wi
 - **Top 3 is tested with made-up data only.** Check-ins had one live try in Claude Code. A live Claude Code session start, Codex and Windows are not tried. The check-in box shows on a message, so it cannot appear while you are away.
 - **Windows is not tested.**
 - **Breaks and focus have had one live try**, in macOS Terminal ([what was seen](https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/trials/2026-12-07-macos-pane-trial.md#build-try)). In Claude Code: the dot, the maze, cards, tiny steps, the cleanup walk and the focus timer. In Codex: the dot window opening, cards, a focus time up and the closing line after `g`.
-- **Not seen live:** "simpler", `m = 5 more minutes`, the 3 quiet seconds rule, the tiny steps "help" offer, "still" and "motion off", the 60 second card, the check timer, the maze or the dot to the end in Codex, tmux and iTerm splits, and a data folder with spaces or quotes.
+- **Not seen live:** "simpler" in Codex, `m = 5 more minutes`, the 3 quiet seconds rule, the tiny steps "help" offer, "still" and "motion off", the 60 second card, the check timer, the maze or the dot to the end in Codex, tmux and iTerm splits, and a data folder with spaces or quotes.
 - **Windows, WSL and Linux are not tried** for breaks and focus. Only automated tests cover them.
 - A window closed hard may send no cancel notification.
 - On macOS, WezTerm and kitty open a new Terminal window, because the macOS row comes first.
