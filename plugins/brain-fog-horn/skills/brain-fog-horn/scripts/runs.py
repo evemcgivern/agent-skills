@@ -109,6 +109,18 @@ def save(pane: Pane) -> None:
         _put(pane, owns)
 
 
+def update(pane: Pane) -> bool:
+    """Save over a file that is still there. A pane that was replaced must not
+    bring its file back."""
+    if load(pane.id) is None:
+        return False
+    with _lock() as owns:
+        if load(pane.id) is None:
+            return False
+        _put(pane, owns)
+        return True
+
+
 def _ids() -> list:
     try:
         return sorted(path.name[len("pane-"):-len(".json")]
@@ -169,6 +181,23 @@ def claim(pane_id: str, pid: int, now: float) -> str:
         pane.state, pane.pid, pane.ready_at = "running", pid, now
         if pane.kind in TIMED:
             pane.ends_at = now + pane.minutes * 60
+        _put(pane, owns)
+        return "running"
+
+
+def revive(pane_id: str, pid: int, now: float) -> str:
+    """Pane side, on "g" in an abandoned timer pane: "running", "busy" (another
+    timer is open or being opened) or "gone"."""
+    with _lock() as owns:
+        pane = load(pane_id)
+        if not pane or pane.state != "abandoned":
+            return "gone"
+        if running_timer(now) or any(
+                p.kind in TIMED and p.state == "waiting"
+                and now - p.created < READY_WAIT_S for p in _panes()):
+            return "busy"
+        pane.state, pane.pid, pane.ready_at = "running", pid, now
+        pane.ends_at = now + pane.minutes * 60
         _put(pane, owns)
         return "running"
 
