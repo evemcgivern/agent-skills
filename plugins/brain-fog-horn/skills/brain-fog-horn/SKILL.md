@@ -83,6 +83,7 @@ python3 -I "${CLAUDE_SKILL_DIR}/scripts/fog.py" idea -- 'TEXT'
 - After a hook note about `cards`, run `cards` only.
 - Never call any of this waking up, treatment or help with ADHD. Say "a short change of activity".
 - "tiny TASK": propose "good enough" in one line and one step small enough to start now, then run `tiny --good-enough 'G' -- 'STEP'`.
+- On "Tiny steps are open for: ... Replace them, or keep them?", ask that with the question tool (options "Keep them (Recommended)", "Replace them"). Run `tiny --replace --good-enough 'G' -- 'STEP'` only for "Replace them".
 - On "step done", give the next step and run `tiny --next -- 'STEP'`.
 - On "stop steps", run `tiny --end`.
 - When good enough is reached, say so, run `tiny --end`, and add no further steps.
@@ -108,7 +109,8 @@ If `started` is false, say so plainly: no timer is running for this check.
 - Ask with the question tool, four items at most per call, in this order.
 - First the board items: options "Close it (Recommended)", "Keep it", "Not today".
 - Then ideas and next steps, each named with its `project`: options "Keep it", "Done", "Drop it".
-- Then each switched-on setting, with its `change` text as the description.
+- Then each switched-on setting, with its `change` text as the description. For `top3`, `checkin_minutes`, `focus_sound` and `motion`: options "Keep as is (Recommended)", "Turn it off". Run `top3 --off`, `checkin --off`, `focus-sound --off` or `motion --off` only for "Turn it off".
+- For hooks and optional setups, only explain the `change` text. Never edit them.
 - Run `board-done -- ID`, `not-today -- ID`, `close --done -- ID` or `close --dropped -- ID` only for what the owner picked. Closed lines are kept, not erased. For an empty id, see rule 4.
 - Stop at once on "stop" or a dismissed question. What was answered stays done.
 - Never edit terminal, Claude Code or Codex settings: show the `change` text.

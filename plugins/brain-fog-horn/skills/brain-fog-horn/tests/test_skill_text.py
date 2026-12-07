@@ -335,6 +335,14 @@ class BreaksAndFocus(unittest.TestCase):
         self.assertIn('python3 -I "${CLAUDE_SKILL_DIR}/scripts/fog.py" focus --check --json',
                       TEXT)
 
+    def test_replace_and_setting_questions_have_options(self):
+        section = TEXT.split("## Breaks and focus\n")[1].split("\n## ")[0]
+        for words in ('"Keep them (Recommended)", "Replace them"',
+                      "`tiny --replace --good-enough 'G' -- 'STEP'`",
+                      '"Keep as is (Recommended)"', "`top3 --off`", "`checkin --off`",
+                      "`focus-sound --off`", "`motion --off`", "only explain"):
+            self.assertIn(words, section)
+
     def test_aliases_name_the_new_phrases(self):
         for path in ALIAS_FILES:
             text = path.read_text(encoding="utf-8")
