@@ -49,7 +49,7 @@ FORGET_S = 14 * DAY_S
 HIDDEN = "hidden.json"  # session id -> last activity when the user closed it
 SAVING = ("idea", "close", "wait-you", "wait-other", "clear-session", "board-done",
           "not-today", "top3", "checkin", "focus", "focus-sound", "motion", "wakeup",
-          "cards")
+          "cards", "tiny")
 DOUBLE = ("NEEDS YOU", "TOP 3", "CHECK-IN")  # boxes with the double-line frame
 NUMBERS = "numbers.json"  # shown number -> a hash of what it stood for
 NOT_TODAY = "not_today.json"  # hash of an item -> the day it was put off
@@ -1408,6 +1408,11 @@ def cmd_motion(args):
     return breaks.command_motion(args)
 
 
+def cmd_tiny(args):
+    import tiny
+    return tiny.command_tiny(args)
+
+
 def cmd_tip(args):
     import tips
     try:
@@ -1504,6 +1509,14 @@ def parser() -> argparse.ArgumentParser:
         how = command(name, run, help_text).add_mutually_exclusive_group(required=True)
         how.add_argument("--on", action="store_true")
         how.add_argument("--off", action="store_true")
+    sub = command("tiny", cmd_tiny, "show, start or end tiny steps")
+    how = sub.add_mutually_exclusive_group()
+    how.add_argument("--good-enough", help="what is good enough: starts tiny steps")
+    how.add_argument("--next", action="store_true", help="save the next step")
+    how.add_argument("--end", action="store_true", help="end tiny steps")
+    sub.add_argument("--replace", action="store_true", help="drop the open ones")
+    sub.add_argument("step", nargs="?", help="one small step")
+    sub.set_defaults(usage_error=sub.error)
     sub = command("tip", cmd_tip, "show a tip, only when asked")
     sub.add_argument("number", nargs="?", help="show tip N, 1 to 9")
     sub.add_argument("--all", action="store_true", help="show the short list")
@@ -1543,7 +1556,8 @@ def main(argv=None) -> int:
     except Exception as error:
         if args.command not in SAVING:
             raise
-        typed = " ".join(str(value) for key in ("topic", "text", "id", "session")
+        typed = " ".join(str(value) for key in ("topic", "text", "id", "session",
+                                                    "good_enough", "step")
                          if (value := getattr(args, key, None)))
         print(f"Not saved: {typed} ({type(error).__name__}: {error})", file=sys.stderr)
         return 1
