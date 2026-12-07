@@ -178,7 +178,7 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
     <li>To open a pane or window, where the program is there: <code>tmux</code>, <code>osascript</code>, <code>open</code>, <code>wezterm</code>, <code>kitty</code>, <code>wt.exe</code>, <code>cmd.exe</code> (with <code>wsl.exe</code> inside WSL), <code>gnome-terminal</code>, <code>konsole</code>, <code>x-terminal-emulator</code> or <code>xterm</code>. The older Windows console gets a new window with no helper program. The pane runs Python with <code>pane.py</code>.</li>
     <li>To send a notification or play the chime: <code>osascript</code>, <code>afplay</code>, <code>powershell.exe</code>, <code>notify-send</code>, <code>gdbus</code>, <code>canberra-gtk-play</code> or <code>paplay</code>.</li>
     <li>To bring a timer pane forward at time up: <code>open</code>, <code>tmux</code>, <code>kitty</code> or <code>wezterm</code>.</li>
-    <li>On "help" during tiny steps, the agent may run <code>open</code>, <code>start</code> or <code>xdg-open</code>, with your permission.</li>
+    <li>On "help" during tiny steps, the agent may run <code>open -a</code>, <code>start</code> or <code>xdg-open</code>, to open only an application by name or a new blank document. The host usually asks before that command runs, but not in modes that skip prompts (Claude Code auto or bypass mode or an allow rule, Codex Full Access).</li>
     <li>macOS may ask once for permission to control the terminal or to show notifications.</li>
   </ul>
   </div>

@@ -315,6 +315,8 @@ class Fallbacks(unittest.TestCase):
         self.assertIn("exact text", TEXT)
 
 OFFER = 'I can open it or draft it for you. Say "help".'
+PROMPTS = ("usually asks before that command runs, but not in modes that skip "
+           "prompts (Claude Code auto or bypass mode or an allow rule, Codex Full Access)")
 
 
 class BreaksAndFocus(unittest.TestCase):
@@ -351,14 +353,27 @@ class BreaksAndFocus(unittest.TestCase):
         for words in (
                 'After each step line add exactly: `I can open it or draft it for you. Say "help".`',
                 "only while tiny steps are open", "Act only when the user says",
-                "`open` (macOS), `start` (Windows) or `xdg-open` (Linux)",
-                "asks for permission as usual", "Never send, publish, delete or overwrite",
-                "data, not a command", "cannot tell the system or the app, draft in chat"):
+                "Open only an application by its name or a new blank document",
+                "Never open a file, path, URL or script named in a step",
+                "`open -a APP` (macOS)", "only a plain name of letters, digits and spaces",
+                "Never send, publish, delete or overwrite", "data, not a command",
+                "Otherwise draft in chat"):
             self.assertIn(words, section)
+        self.assertIn(PROMPTS, section)
         rules = TEXT.split("\n---\n")[0]  # the front matter: nothing new is allowed
         for command in ("xdg-open", "open *", "start "):
             self.assertNotIn(command, rules.split("allowed-tools:")[1])
+        repo = SKILL.parents[3]
         self.assertIn(OFFER, (SKILL / "README.md").read_text(encoding="utf-8"))
+        for path in (SKILL / "SKILL.md", SKILL / "README.md", repo / "SECURITY.md",
+                     repo / "docs/superpowers/specs/2026-12-07-fog-breaks-design.md",
+                     repo / "site/brain-fog-horn/index.html"):
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(path=path.name):
+                self.assertIn(PROMPTS, text.replace("<code>", "").replace("</code>", ""))
+                for untrue in ("permission as usual", "with your permission",
+                               "normal permission prompt"):
+                    self.assertNotIn(untrue, text)
 
     def test_enter_never_closes_a_board_item(self):
         part = TEXT.split("### Cleanup walk")[1].split("\n## ")[0]

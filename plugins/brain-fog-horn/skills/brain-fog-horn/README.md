@@ -123,7 +123,7 @@ Only for a break or timer, and only where the program is there:
 - To open a pane or window: `tmux`, `osascript`, `open`, `wezterm`, `kitty`, `wt.exe`, `cmd.exe` (with `wsl.exe` inside WSL), `gnome-terminal`, `konsole`, `x-terminal-emulator` or `xterm`. The older Windows console gets a new window with no helper program. The new pane runs Python with `pane.py`.
 - To send a notification or play the chime: `osascript`, `afplay`, `powershell.exe`, `notify-send`, `gdbus`, `canberra-gtk-play` or `paplay`.
 - To bring a timer pane forward at time up: `open`, `tmux`, `kitty` or `wezterm`.
-- On "help" during tiny steps, the agent may run `open`, `start` or `xdg-open`, with your permission.
+- On "help" during tiny steps, the agent may run `open -a`, `start` or `xdg-open`. The host usually asks before that command runs, but not in modes that skip prompts (Claude Code auto or bypass mode or an allow rule, Codex Full Access).
 - macOS may ask once for permission to control the terminal or to show notifications. If opening is refused, the tool says nothing opened. If the notification command fails, the pane says it could not be sent. The tool only knows whether the system took a notification, not whether you saw it.
 
 **Shows and tells**
@@ -647,7 +647,7 @@ A stop time for work you enjoy, and tiny steps for work that drains you.
 
 `/fog tiny write the status report`: the agent says in one line what "good enough" is, then gives one step small enough to start now. Say "step done" for the next one, or "stop steps" to end. When good enough is reached, the agent says so and stops. Tiny steps open no pane and are separate from the stop time.
 
-After each step the agent writes: `I can open it or draft it for you. Say "help".` Nothing happens until you say it, and "help" means this only while tiny steps are open. The agent then drafts the words in chat, or opens the app or a new blank document with `open` (macOS), `start` (Windows) or `xdg-open` (Linux), which asks for your permission as usual. It is told never to send, publish, delete or overwrite anything. These are instructions to the agent, not something the script enforces, and they are not tried live.
+After each step the agent writes: `I can open it or draft it for you. Say "help".` Nothing happens until you say it, and "help" means this only while tiny steps are open. The agent then drafts the words in chat, or opens only an application by its name or a new blank document: `open -a APP` (macOS), `start` with a plain app name (Windows), or `xdg-open` on a new empty file it just made (Linux). It is told never to open a file, path, URL or script named in a step, and never to send, publish, delete or overwrite anything. If it cannot, it drafts in chat. Your app usually asks before that command runs, but not in modes that skip prompts (Claude Code auto or bypass mode or an allow rule, Codex Full Access). These are instructions to the agent, not something the script enforces, and they are not tried live.
 
 ### Check timer (for fog-study)
 
