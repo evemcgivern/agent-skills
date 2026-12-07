@@ -208,6 +208,26 @@ class TimerTest(pane_base.NoLaunch):
         self.assertTrue(all(stoptime.term._fit(line, 30) == line for line in frame))
         self.assertEqual(timer.bold, set(range(len(frame))))
 
+    def test_a_very_long_then_is_cut_and_time_up_stays(self):
+        timer = focus_timer(minutes=1, then="read the next part " * 60)
+        timer.start(0.0)
+        running = timer.frame(48, 14, 0.0)
+        self.assertEqual((running[0], running[-1]), ("1 min left", "e = end"))
+        self.assertTrue(running[-3].endswith("..."))
+        timer.tick(60.0)
+        timer.notified(True)
+        frame = timer.frame(48, 14, 60.0)
+        self.assertEqual(len(frame), 14)
+        self.assertEqual((frame[0], frame[-1]), ("Time is up.", KEYS))
+        self.assertIn("Notification sent.", frame)
+        self.assertTrue(frame[-4].endswith("..."))
+        self.assertTrue(all(stoptime.term._fit(line, 48) == line for line in frame))
+        timer.feed([Key("g")], 61.0)
+        large = timer.frame(48, 14, 61.0)
+        self.assertEqual(len(large), 14)
+        self.assertTrue(large[-1].endswith("..."))
+        self.assertEqual(timer.bold, set(range(14)))
+
     def test_a_small_window_says_so_and_still_times_up(self):
         timer = focus_timer(minutes=1)
         timer.start(0.0)

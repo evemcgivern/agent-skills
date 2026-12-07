@@ -47,6 +47,14 @@ def _wrap(text: str, cols: int) -> list[str]:
     return rows
 
 
+def _cut(lines: list[str], room: int, cols: int) -> list[str]:
+    """At most `room` rows (never none), the last one ending in "..." if cut."""
+    room = max(room, 1)
+    if len(lines) <= room:
+        return lines
+    return [*lines[:room - 1], term._fit(lines[room - 1], max(cols - 3, 0)) + "..."]
+
+
 class Timer:
     def __init__(self, pane: runs.Pane):
         self.pane = pane  # changed here; "save" asks for it to be written
@@ -113,14 +121,19 @@ class Timer:
         if self.done:
             return []
         if self._went is not None:
-            lines = _wrap(self._then, cols)
+            lines = _cut(_wrap(self._then, cols), rows, cols)
             if len(lines) > rows:
                 return [TOO_SMALL]
             self.bold = set(range(len(lines)))
             return lines
         keys = _GAP.join(self._offered())
-        lines = [row for text in self._text(now) for row in _wrap(text, cols)]
-        lines += ["", keys]
+        head, then, tail = self._text(now)
+        head, tail = ([row for text in part for row in _wrap(text, cols)]
+                      for part in (head, tail))
+        tail += ["", keys]
+        # Only the "then" text gives up rows, so "Time is up." is always there.
+        lines = head + _cut(_wrap(then, cols), rows - len(head) - len(tail),
+                            cols) + tail
         if len(keys) > cols or len(lines) > rows:
             return [TOO_SMALL]
         self._keys = (len(lines) - 1, keys)
@@ -142,16 +155,20 @@ class Timer:
             return [_GO, _MORE, _END]
         return [_GO, _END]
 
-    def _text(self, now: float) -> list[str]:
+    def _text(self, now: float) -> tuple[list[str], str, list[str]]:
+        """The lines above the "then" text, that text, and the lines under it."""
         check = self.pane.kind == "check"
         if self.pane.state != "timeup":
-            return [f"{runs.minutes_left(self.pane, now)} min left",
-                    "Study check" if check else f"Then: {self._then}"]
-        lines = [CHECK_TEXT] if check else ["Time is up.", f"Next: {self._then}"]
+            left = f"{runs.minutes_left(self.pane, now)} min left"
+            if check:
+                return [left, "Study check"], "", []
+            return [left], f"Then: {self._then}", []
+        head = [CHECK_TEXT] if check else ["Time is up."]
+        sent = []
         if self._sent is not None:
-            lines.append("Notification sent." if self._sent
-                         else "The notification could not be sent.")
-        return lines
+            sent = ["Notification sent." if self._sent
+                    else "The notification could not be sent."]
+        return head, "" if check else f"Next: {self._then}", sent
 
     def _key(self, event) -> str:
         """The key pressed, or the key of the label that was clicked."""
