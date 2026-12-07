@@ -217,6 +217,61 @@ class Commands(pane_base.NoLaunch):
             self.assertEqual(lines[-1],
                              "No notification can be sent here. Watch the pane.")
 
+    def test_a_run_replaced_before_it_opens_stays_removed(self):
+        real = runs.start_timer
+        others = []
+
+        def replaced_at_once(*args):
+            made = real(*args)
+            others.append(real("focus", 5, "other", False, True)[0])
+            return made
+
+        for argv, mode in ((["focus", "--check"], "check"),
+                           (["focus", "--minutes", "25", "--replace", "--", "x"],
+                            "focus")):
+            with self.subTest(mode=mode), \
+                    mock.patch.object(runs, "start_timer", replaced_at_once):
+                for pane_file in self.dir.glob("pane-*"):
+                    pane_file.unlink()
+                result, lines = self.run_cmd(argv)
+                self.assertEqual(result, {"started": False, "mode": mode,
+                                          "reason": "replaced"})
+                self.assertEqual(lines, [
+                    "Not started: another command replaced this timer."])
+                self.assertEqual([p.name for p in self.dir.glob("pane-*.json")],
+                                 [f"pane-{others[-1].id}.json"])
+        self.assertEqual(self.opened, [])
+
+    def test_a_game_file_removed_before_it_opens_is_not_restored(self):
+        real = runs.create
+
+        def removed_at_once(*args, **kwargs):
+            made = real(*args, **kwargs)
+            runs.remove(made.id)
+            return made
+
+        with mock.patch.object(runs, "create", removed_at_once):
+            result, lines = self.run_cmd(["cards"])
+        self.assertEqual(result, {"started": False, "mode": "cards",
+                                  "reason": "replaced"})
+        self.assertEqual(lines, ["Nothing opened."])
+        self.assertEqual(list(self.dir.glob("pane-*")), [])
+        self.assertEqual(self.opened, [])
+
+    def test_one_minute_is_singular(self):
+        _, lines = self.run_cmd(["focus", "--minutes", "1", "--", "x"])
+        self.assertEqual(lines[1], "Focus run: 1 minute. Then: x.")
+        _, lines = self.run_cmd(["focus", "--minutes", "5", "--", "y"])
+        self.assertEqual(lines, [
+            "A focus run is running: 1 minute left. Replace it, or keep it?"])
+        _, lines = self.run_cmd(["focus", "--check"])
+        self.assertEqual(lines, [
+            "No check timer started: a focus run is running, 1 minute left."])
+
+    def test_then_ending_in_a_period_gets_no_second_one(self):
+        _, lines = self.run_cmd(["focus", "--minutes", "25", "--", "Open the report."])
+        self.assertEqual(lines[1], "Focus run: 25 minutes. Then: Open the report.")
+
     # games
 
     def test_wakeup_alternates_and_names_pick_one(self):

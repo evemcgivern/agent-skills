@@ -79,7 +79,7 @@ python3 -I "${CLAUDE_SKILL_DIR}/scripts/fog.py" idea -- 'TEXT'
 - Repeat the script's lines exactly and add nothing.
 - Never say a pane opened unless the script said `Opened`.
 - If a focus run has no "then", ask one question with the question tool, "What do you want to open next?", then run `focus --minutes 25 -- 'TEXT'` with the user's number and words.
-- On "A focus run is running ... Replace it, or keep it?", ask that with the question tool (options "Keep it (Recommended)", "Replace it"). Run `focus --replace --minutes 25 -- 'TEXT'` only for "Replace it".
+- On "A focus run is running ... Replace it, or keep it?" or "A check timer is running ... Replace it, or keep it?", ask that with the question tool (options "Keep it (Recommended)", "Replace it"). Run `focus --replace --minutes 25 -- 'TEXT'` only for "Replace it".
 - After a hook note about `cards`, run `cards` only.
 - Never call any of this waking up, treatment or help with ADHD. Say "a short change of activity".
 - "tiny TASK": propose "good enough" in one line and one step small enough to start now, then run `tiny --good-enough 'G' -- 'STEP'`.
@@ -95,11 +95,12 @@ python3 -I "${CLAUDE_SKILL_DIR}/scripts/fog.py" idea -- 'TEXT'
 python3 -I "${CLAUDE_SKILL_DIR}/scripts/fog.py" focus --check --json
 ```
 
-The JSON says one of three things:
+The JSON says one of four things:
 
 - `started` is true: the timer is running. `minutes`, `ends_at`, `opened` and `notify` describe it.
 - `started` is false and `reason` is `running`: another timer is open. `running` and `minutes_left` describe it.
 - `started` is false and `reason` is `not_opened`: nothing opened. `command` and `launcher` start it by hand.
+- `started` is false and `reason` is `replaced`: another command replaced this timer before it opened.
 
 If `started` is false, say so plainly: no timer is running for this check.
 

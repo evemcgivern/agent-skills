@@ -343,6 +343,21 @@ class BreaksAndFocus(unittest.TestCase):
                       "`focus-sound --off`", "`motion --off`", "only explain"):
             self.assertIn(words, section)
 
+    def test_every_running_timer_line_is_asked(self):
+        import breaks
+        section = TEXT.split("## Breaks and focus\n")[1].split("\n## ")[0]
+        rule = next(l for l in section.splitlines()
+                    if "Replace it, or keep it?" in l)
+        for name in breaks.NAMES.values():
+            self.assertIn(f'"{name.capitalize()} is running ... '
+                          'Replace it, or keep it?"', rule)
+
+    def test_check_mode_lists_every_reason(self):
+        part = TEXT.split("### Check timer")[1].split("\n### ")[0]
+        for reason in ("running", "not_opened", "replaced"):
+            self.assertIn(f"`reason` is `{reason}`", part)
+        self.assertIn("one of four things", part)
+
     def test_aliases_name_the_new_phrases(self):
         for path in ALIAS_FILES:
             text = path.read_text(encoding="utf-8")

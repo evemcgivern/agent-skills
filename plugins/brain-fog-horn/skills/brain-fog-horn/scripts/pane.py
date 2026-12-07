@@ -152,7 +152,8 @@ class _Waiting(_View):
     def __init__(self, pane, now: float):
         super().__init__(pane)
         self._lines = ("No timer is running yet.",
-                       f"Press g to start {pane.minutes} minutes.", STOP_TEXT)
+                       f"Press g to start {pane.minutes} "
+                       f"minute{'' if pane.minutes == 1 else 's'}.", STOP_TEXT)
         self._since = now
 
     def frame(self, cols: int, rows: int, now: float):

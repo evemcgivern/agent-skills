@@ -37,6 +37,10 @@ class Refused(Exception):
     """Bad input. The message is shown as it is."""
 
 
+class _Gone(Exception):
+    """The pane file was removed before the pane could be opened."""
+
+
 class _Busy(Exception):
     def __init__(self, running: runs.Pane):
         super().__init__(running.id)
@@ -51,7 +55,8 @@ def _back_to() -> str:
 
 
 def start_pane(kind: str, **fields) -> tuple[runs.Pane, opener.Way, bool]:
-    """(pane, way, ready). Raises _Busy for a timer while one is open."""
+    """(pane, way, ready). Raises _Busy for a timer while one is open, and _Gone
+    when another command removed the new file."""
     back_to = _back_to()
     fogfile.LOCK_WAIT_S = 5.0  # after _back_to, which sets a hook's short wait
     if kind in runs.TIMED:
@@ -63,7 +68,8 @@ def start_pane(kind: str, **fields) -> tuple[runs.Pane, opener.Way, bool]:
     else:
         pane = runs.create(kind, still=fields.get("still", False))
     pane.back_to = back_to
-    runs.save(pane)  # before the pane starts, so nothing else writes it yet
+    if not runs.update(pane):  # a "--replace" may have removed it by now
+        raise _Gone
     way = opener.open_pane(pane.id, keep_focus=kind in runs.TIMED)
     # Nothing was started: no wait, but the file is still marked "abandoned".
     wait = 0 if way == opener.NONE else runs.READY_WAIT_S
@@ -85,9 +91,20 @@ def _not_opened(pane: runs.Pane, first: str) -> tuple[dict, list]:
     return result, lines + ([f"Or open: {link}"] if link else [])
 
 
+def _replaced(mode: str, line: str) -> tuple[dict, list]:
+    return {"started": False, "mode": mode, "reason": "replaced"}, [line]
+
+
+def _minutes(count: int) -> str:
+    return f"{count} minute{'' if count == 1 else 's'}"
+
+
 def _game(kind: str, still: bool) -> tuple[dict, list]:
     still = still or not settings.load()["motion"]
-    pane, way, ready = start_pane(kind, still=still)
+    try:
+        pane, way, ready = start_pane(kind, still=still)
+    except _Gone:
+        return _replaced(kind, "Nothing opened.")
     if not ready:
         return _not_opened(pane, "Nothing opened.")
     return ({"started": True, "mode": kind, "opened": way.shows},
@@ -128,11 +145,13 @@ def command_focus(args):
         kind = busy.running.kind
         left = runs.minutes_left(busy.running, time.time())
         line = (f"No check timer started: {NAMES[kind]} is running, "
-                f"{left} minutes left." if mode == "check" else
-                f"{NAMES[kind].capitalize()} is running: {left} minutes left. "
+                f"{_minutes(left)} left." if mode == "check" else
+                f"{NAMES[kind].capitalize()} is running: {_minutes(left)} left. "
                 "Replace it, or keep it?")
         return ({"started": False, "mode": mode, "reason": "running",
                  "running": kind, "minutes_left": left}, [line])
+    except _Gone:
+        return _replaced(mode, "Not started: another command replaced this timer.")
     if not ready:
         return _not_opened(pane, "Nothing opened. No timer is running.")
     found = runs.load(pane.id)  # the pane set the end time when it claimed it
@@ -143,10 +162,11 @@ def command_focus(args):
                   timespec="seconds"),
               "opened": way.shows, "notify": can_notify}
     if mode == "check":
-        lines = [f"Check timer: {minutes} minutes. Opened in a {way.shows}."]
+        lines = [f"Check timer: {_minutes(minutes)}. Opened in a {way.shows}."]
     else:
+        stop = "" if then.endswith(".") else "."
         lines = [f"Opened in a {way.shows}.",
-                 f"Focus run: {minutes} minutes. Then: {then}."]
+                 f"Focus run: {_minutes(minutes)}. Then: {then}{stop}"]
     return result, lines + ([] if can_notify else [NO_NOTIFICATION])
 
 

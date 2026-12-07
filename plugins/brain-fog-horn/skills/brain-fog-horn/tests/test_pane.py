@@ -315,6 +315,11 @@ class Abandoned(Case):
         self.assertEqual(self.sent, [])
         self.assertIsNone(runs.load(made.id))
 
+    def test_one_minute_is_singular(self):
+        made = self.make(abandoned=True, minutes=1)
+        terminal = self.go(made, [wait(59), wait(1)])
+        self.assertIn("Press g to start 1 minute.", terminal.text)
+
     def test_untouched_for_60_seconds_it_closes_and_removes_the_file(self):
         made = self.make(abandoned=True)
         self.go(made, [wait(59), wait(1)])
