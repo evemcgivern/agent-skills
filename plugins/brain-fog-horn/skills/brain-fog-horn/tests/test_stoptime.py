@@ -1,0 +1,221 @@
+"""The focus timer and check mode. Pure: time and input are passed in."""
+
+import unittest
+
+import pane_base
+
+import runs
+import stoptime
+from term import Key, Mouse
+
+KEYS = "g = go   m = 5 more   e = end"
+
+
+def focus_timer(minutes=25, then="open the report", sound=False):
+    return stoptime.Timer(runs.Pane(id="a", kind="focus", minutes=minutes,
+                                    then=then, sound=sound))
+
+
+def check_timer():
+    return stoptime.Timer(runs.Pane(id="a", kind="check",
+                                    minutes=stoptime.CHECK_MINUTES))
+
+
+def time_up_timer(**fields):
+    timer = focus_timer(minutes=1, **fields)
+    timer.start(-60.0)
+    timer.tick(0.0)
+    return timer
+
+
+def notices(actions):
+    return [a for a in actions if a.startswith("notify:")]
+
+
+class TimerTest(pane_base.NoLaunch):
+    def test_start_sets_the_end_and_asks_to_save(self):
+        timer = focus_timer(minutes=25)
+        self.assertEqual(timer.start(10.0), ["save"])
+        self.assertEqual((timer.pane.state, timer.pane.ends_at), ("running", 1510.0))
+
+    def test_countdown_copy(self):
+        timer = focus_timer()
+        timer.start(0.0)
+        self.assertEqual(timer.frame(48, 12, 0.0),
+                         ["25 min left", "Then: open the report", "", "e = end"])
+        check = check_timer()
+        check.start(0.0)
+        self.assertEqual(check.frame(48, 12, 0.0),
+                         ["10 min left", "Study check", "", "e = end"])
+
+    def test_time_up_notifies_once_and_changes_the_pane(self):
+        timer = focus_timer(minutes=25, then="open the report")
+        timer.start(0.0)
+        self.assertEqual(timer.tick(1499.0), [])
+        self.assertEqual(timer.tick(1500.0),
+                         ["notify:Time is up. Next: open the report", "save"])
+        self.assertEqual(timer.tick(1501.0), [])
+        self.assertIn("Time is up.", timer.frame(48, 12, 1501.0))
+        self.assertEqual((timer.pane.state, timer.pane.timeup_at,
+                          timer.pane.missed_shown), ("timeup", 1500.0, False))
+
+    def test_chime_only_when_sound_is_on(self):
+        timer = focus_timer(minutes=1, sound=True)
+        timer.start(0.0)
+        self.assertEqual(timer.tick(60.0),
+                         ["notify:Time is up. Next: open the report", "chime", "save"])
+        self.assertEqual(timer.tick(61.0), [])
+        quiet = focus_timer(minutes=1)
+        quiet.start(0.0)
+        self.assertNotIn("chime", quiet.tick(60.0))
+
+    def test_five_more_twice_then_only_go_and_end(self):
+        timer = focus_timer(minutes=1)
+        timer.start(0.0)
+        timer.tick(60.0)
+        self.assertIn(KEYS, timer.frame(48, 12, 60.0))
+        self.assertEqual(timer.feed([Key("m")], 61.0), ["save"])
+        self.assertEqual((timer.pane.state, timer.pane.ends_at), ("running", 361.0))
+        self.assertIn("5 min left", timer.frame(48, 12, 61.0))
+        timer.tick(361.0)
+        timer.feed([Key("m")], 362.0)
+        timer.tick(662.0)
+        self.assertIn("g = go   e = end", timer.frame(48, 12, 663.0))
+        self.assertEqual(timer.feed([Key("m")], 664.0), [])
+        self.assertEqual(timer.pane.more_used, stoptime.MORE_MAX)
+
+    def test_each_time_up_sends_one_notification(self):
+        timer = focus_timer(minutes=1)
+        timer.start(0.0)
+        actions = []
+        for second in range(0, 800):
+            actions += timer.tick(float(second))
+            actions += timer.feed([Key("m")], float(second))
+        self.assertEqual(len(notices(actions)), 3)
+
+    def test_go_shows_the_then_line_large_then_closes_and_runs_nothing(self):
+        timer = time_up_timer()
+        self.assertEqual(timer.feed([Key("g")], 1.0), ["save"])
+        self.assertTrue(timer.pane.missed_shown)  # answered: not repeated in chat
+        self.assertEqual(timer.frame(48, 12, 2.0), ["open the report"])
+        self.assertEqual(timer.bold, {0})
+        self.assertEqual(timer.feed([Key("e"), Key("m"), Key("g")], 2.0), [])
+        self.assertEqual(timer.tick(4.9), [])
+        self.assertFalse(timer.done)
+        self.assertEqual(timer.tick(1.0 + stoptime.GO_SHOW_S), ["close"])
+        self.assertTrue(timer.done)
+        self.assertEqual(timer.tick(9.0), [])
+
+    def test_end_at_time_up_closes_with_nothing_else(self):
+        timer = time_up_timer()
+        self.assertEqual(timer.feed([Key("e")], 1.0), ["close"])
+        self.assertTrue(timer.done)
+        self.assertEqual(timer.cancel(), [])
+
+    def test_closing_before_time_up_sends_one_cancel(self):
+        timer = focus_timer(minutes=25)
+        timer.start(0.0)
+        self.assertEqual(timer.cancel(), ["notify:Focus run cancelled.", "close"])
+        self.assertTrue(timer.done)
+        self.assertEqual(timer.cancel(), [])
+
+    def test_closing_at_time_up_sends_nothing(self):
+        self.assertEqual(time_up_timer().cancel(), ["close"])
+
+    def test_other_keys_are_ignored(self):
+        timer = time_up_timer()
+        for key in ("enter", "esc", "q", "space", "5", "x"):
+            self.assertEqual(timer.feed([Key(key)], 1.0), [])
+        running = focus_timer()
+        running.start(0.0)
+        for key in ("enter", "esc", "q", "g", "m"):
+            self.assertEqual(running.feed([Key(key)], 1.0), [])
+        self.assertFalse(timer.done or running.done)
+
+    def test_e_before_time_up_ends_without_a_notification(self):
+        timer = focus_timer(minutes=25)
+        timer.start(0.0)
+        self.assertEqual(timer.feed([Key("e")], 5.0), ["close"])
+        self.assertEqual(timer.tick(1500.0), [])
+
+    def test_a_press_on_a_label_works_like_its_key(self):
+        timer = time_up_timer()
+        row = timer.frame(48, 12, 1.0).index(KEYS)
+        for event in (Mouse("press", 7, row), Mouse("press", 0, row - 1),
+                      Mouse("drag", 0, row), Mouse("release", 0, row),
+                      Mouse("press", 40, row)):
+            self.assertEqual(timer.feed([event], 1.0), [], event)
+        self.assertEqual(timer.feed([Mouse("press", KEYS.index("5"), row)], 1.0),
+                         ["save"])
+        self.assertEqual(timer.pane.more_used, 1)
+        # The old row is gone until the next frame is drawn.
+        self.assertEqual(timer.feed([Mouse("press", 0, row)], 1.0), [])
+        row = timer.frame(48, 12, 2.0).index("e = end")
+        self.assertEqual(timer.feed([Mouse("press", 0, row)], 2.0), ["close"])
+
+    def test_redraws_once_a_minute(self):
+        timer = focus_timer(minutes=25)
+        timer.start(0.0)
+        self.assertEqual(timer.frame(48, 12, 61.0), timer.frame(48, 12, 119.0))
+
+    def test_time_up_is_in_words(self):
+        timer = time_up_timer()
+        frame = timer.frame(48, 12, 1.0)
+        self.assertEqual(frame, ["Time is up.", "Next: open the report", "", KEYS])
+        self.assertNotIn("\x1b", "".join(frame))
+        self.assertEqual(timer.bold, set())
+
+    def test_the_pane_says_if_the_notification_was_sent(self):
+        timer = time_up_timer()
+        timer.notified(True)
+        self.assertIn("Notification sent.", timer.frame(48, 12, 1.0))
+        timer.notified(False)
+        self.assertIn("The notification could not be sent.", timer.frame(48, 12, 1.0))
+        timer.feed([Key("m")], 1.0)
+        timer.tick(301.0)
+        self.assertEqual(timer.frame(48, 12, 301.0),
+                         ["Time is up.", "Next: open the report", "", KEYS])
+
+    def test_check_mode_offers_only_end_and_its_fixed_text(self):
+        timer = check_timer()
+        timer.start(0.0)
+        self.assertEqual(timer.tick(600.0),
+                         ["notify:10 minutes in. Where are you?", "save"])
+        self.assertEqual(timer.feed([Key("m")], 601.0), [])
+        self.assertEqual(timer.feed([Key("g")], 601.0), [])
+        self.assertEqual(timer.frame(48, 12, 601.0),
+                         [stoptime.CHECK_TEXT, "", "e = end"])
+        self.assertEqual(timer.feed([Key("e")], 602.0), ["close"])
+
+    def test_time_up_after_a_long_gap_notifies_once(self):
+        timer = focus_timer(minutes=1)
+        timer.start(0.0)
+        self.assertEqual(len(notices(timer.tick(9999.0))), 1)
+        self.assertEqual(timer.tick(10000.0), [])
+
+    def test_then_text_is_shown_without_control_characters(self):
+        timer = time_up_timer(then="\x1b[31mred\x1b[0m\nline\x07 $(x)")
+        self.assertIn("Next: red line $(x)", timer.frame(48, 12, 1.0))
+        timer.feed([Key("g")], 1.0)
+        self.assertEqual(timer.frame(48, 12, 1.0), ["red line $(x)"])
+
+    def test_long_then_text_wraps_and_stays_whole(self):
+        then = "open the quarterly report and read the second section " + "報" * 30
+        timer = time_up_timer(then=then)
+        timer.feed([Key("g")], 1.0)
+        frame = timer.frame(30, 12, 1.0)
+        self.assertEqual("".join(frame).replace(" ", ""), then.replace(" ", ""))
+        self.assertTrue(all(stoptime.term._fit(line, 30) == line for line in frame))
+        self.assertEqual(timer.bold, set(range(len(frame))))
+
+    def test_a_small_window_says_so_and_still_times_up(self):
+        timer = focus_timer(minutes=1)
+        timer.start(0.0)
+        self.assertEqual(timer.frame(5, 12, 0.0), [stoptime.TOO_SMALL])
+        self.assertEqual(timer.frame(48, 2, 0.0), [stoptime.TOO_SMALL])
+        self.assertEqual(len(notices(timer.tick(60.0))), 1)
+        self.assertEqual(timer.frame(20, 12, 60.0), [stoptime.TOO_SMALL])
+
+
+if __name__ == "__main__":
+    unittest.main()
