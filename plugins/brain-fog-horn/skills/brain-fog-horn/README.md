@@ -15,8 +15,8 @@ Save an idea the moment you have it. See what waits on you across your Claude Co
 - **Picks your top 3:** "show my top 3"
 - **Helps you choose:** "decide on #12, #15" and "show me the plan"
 - **Nudges a pause:** "check in every 45 minutes", then "take a break"
-- **Offers a [break](#breaks):** `/fog wakeup` (a moving dot or a maze) or `/fog cards`. Untested
-- **Helps you [stop and switch](#focus):** `/fog focus 25 then TEXT`, or `/fog tiny TASK`. Untested
+- **Offers a [break](#breaks):** `/fog wakeup` (a moving dot or a maze) or `/fog cards`. No study tested it. Tried once on a Mac
+- **Helps you [stop and switch](#focus):** `/fog focus 25 then TEXT`, or `/fog tiny TASK`. No study tested it. Tried once on a Mac
 - **Walks you through a [cleanup](#cleanup-walk):** `/fog cleanup`
 - **Keeps its own answers short:** topic first, 5 bullets at most
 - **Shows each step as you go, if you ask:** "show the plan as you go"
@@ -40,7 +40,7 @@ More: [tip sources](SOURCES.md) and [what the research says](https://github.com/
 
 **Start here:** [install it](#install), then type `idea: try brain-fog-horn`. With the Claude Code plugin, a [hook saves it](#idea-messages). If another phrase does not start the skill, use [setup A or B](#optional-have-it-in-every-session).
 
-**How it works:** see the [Claude Code architecture diagram](docs/architecture.svg) and the [Codex architecture diagram](docs/architecture-codex.svg). The Codex path is not tried live. Each shows you, the app, the skill, your files, the session logs, the question tool and the pane window for breaks and the focus timer, which opens from the script and can send a notification back to you. The pane features are not yet tried.
+**How it works:** see the [Claude Code architecture diagram](docs/architecture.svg) and the [Codex architecture diagram](docs/architecture-codex.svg). In Codex only `$fog` breaks, cards and the timer were tried live. Each shows you, the app, the skill, your files, the session logs, the question tool and the pane window for breaks and the focus timer, which opens from the script and can send a notification back to you. The pane features had one live try, in macOS Terminal; the diagrams were drawn before it.
 
 **Jump to:** [Install](#quick-install) · [What it touches](#what-it-reads-writes-changes-and-deletes) · [What you can say](#what-you-can-say) · [Examples](#what-it-looks-like-example-output) · [Breaks](#breaks) · [Focus](#focus) · [FAQ](#faq) · [Known limits](#known-limits)
 
@@ -72,7 +72,7 @@ Already inside a session? Type `/plugin marketplace add evemcgivern/agent-skills
 <details>
 <summary>Codex CLI (terminal)</summary>
 
-Not tried in Codex yet. There is no marketplace install for Codex here, so you copy the skill from the repo.
+In Codex, only `$fog wakeup`, `$fog cards` and a focus timer were tried, once, from a copied skill in Full Access. There is no marketplace install for Codex here, so you copy the skill from the repo.
 
 **Before you start:** you need Codex, Git and Python 3.
 
@@ -592,7 +592,7 @@ The replies to "low", "medium" and "high":
 ╚══════════════════════════════════════════════╝
 ```
 
-**Tried:** the boxes, the answers and the hook's input and output are tested with made-up logs. **Not tried live:** a real Claude Code `SessionStart` hook, Codex, and Windows. How Claude Code shows a `systemMessage` at session start is not confirmed.
+**Tried:** the boxes, the answers and the hook's input and output are tested with made-up logs. **Not tried live:** a real Claude Code `SessionStart` hook, Codex, and Windows. How Claude Code shows a `systemMessage` at session start is not confirmed. A 5 minute check-in, its "medium" reply and "cards" were seen once in Claude Code on a Mac.
 
 </details>
 
@@ -602,7 +602,7 @@ A short change of activity, in a split pane or its own window. See [Where it ope
 
 **What the research says.** No study was found that eye exercises, following a moving target or a moving on-screen visual reduce daytime sleepiness. One study of 22 air traffic controllers found a video game before a shift raised self-rated alertness ([PubMed 31101139](https://pubmed.ncbi.nlm.nih.gov/31101139/), abstract only). Naps, caffeine and bright light have better support.
 
-**These tools are untested.**
+**These tools are untested.** No study tested them, and they have had one live try on one Mac.
 
 | Say | What opens | When it ends |
 |---|---|---|
@@ -626,7 +626,7 @@ A stop time for work you enjoy, and tiny steps for work that drains you.
 
 **What the research says.** No study was found that tests a fix for adults with ADHD leaving enjoyable work to return to other work. No ADHD study was found for stop-time alarms or for doing work in tiny steps.
 
-**These tools are untested.**
+**These tools are untested.** No study tested them, and they have had one live try on one Mac.
 
 ### Stop time
 
@@ -636,7 +636,7 @@ A stop time for work you enjoy, and tiny steps for work that drains you.
 - At time up it says `Time is up.` in words, sends one notification that names the next thing, and offers three keys, one to a line: `g = switch now`, `m = 5 more minutes`, `e = close`. It ignores every other key, including Enter, Escape and `q`.
 - `g` shows your "then" line for a few seconds and closes. It opens and runs nothing. `m` adds 5 minutes, twice at most; after that only the `g` and `e` lines show. `e` closes the pane.
 - "focus sound on" adds three short chimes, once, at each time up. It is off until you ask.
-- At time up the pane also asks to come forward: tmux picks the pane inside tmux; Apple's Terminal and iTerm come in front of other apps; kitty and WezTerm get a focus request. Elsewhere, including Windows, WSL, other Linux terminals and SSH without tmux, nothing moves. **Not tried anywhere yet.** Where it tries, even if that fails, keys and clicks count only after 3 quiet seconds. Each one before that is thrown away and starts the 3 seconds again. So if you are still typing, nothing happens until you stop for 3 seconds.
+- At time up the pane also asks to come forward: tmux picks the pane inside tmux; Apple's Terminal and iTerm come in front of other apps; kitty and WezTerm get a focus request. Elsewhere, including Windows, WSL, other Linux terminals and SSH without tmux, nothing moves. **Seen once in macOS Terminal, from Claude Code and from Codex. Not seen anywhere else.** Where it tries, even if that fails, keys and clicks count only after 3 quiet seconds. Each one before that is thrown away and starts the 3 seconds again. So if you are still typing, nothing happens until you stop for 3 seconds. This rule was not seen live.
 - If time up is not answered while the pane stays open, your next chat message also shows once, for example: `Time was up at 3:25. Next: open the report`. This needs the Claude Code plugin, or [the optional hook in Codex](#optional-top-3-and-check-ins-in-codex).
 - One timer at a time. A second one says how many minutes are left and asks: replace it, or keep it.
 - Closing the pane or window while it counts cancels the run and tries to send one `Focus run cancelled.` notification.
@@ -655,14 +655,14 @@ After each step the agent writes: `I can open it or draft it for you. Say "help"
 
 ### Where it opens
 
-This covers breaks and timers. The first row that fits is used. "Tried" means that way of opening was run in a trial on one Mac before the feature was built. **The finished feature has not been tried live yet, anywhere.**
+This covers breaks and timers. The first row that fits is used. "Tried" means that way of opening was run in a trial on one Mac before the feature was built. The finished feature has had one live try, in macOS Terminal only ([what was seen](https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/trials/2026-12-07-macos-pane-trial.md#build-try)).
 
 | Where | Opens as | Tried |
 |---|---|---|
 | tmux (macOS, Linux, WSL, SSH) | Split pane | not tried (not installed on the trial Mac) |
 | SSH without tmux | Nothing. The command is printed | not tried |
-| macOS: iTerm | Split pane | Yes, in the trial, from Claude Code and from Codex |
-| macOS: Apple's Terminal and every other terminal | Small new Terminal window | Yes, in the trial, with Apple's Terminal and iTerm as the starting point |
+| macOS: iTerm | Split pane | Yes, in the trial, from Claude Code and from Codex. Not in the finished feature |
+| macOS: Apple's Terminal and every other terminal | Small new Terminal window | Yes: in the trial, with Apple's Terminal and iTerm as the starting point, and in the live try of the finished feature, from Terminal |
 | Windows Terminal, also from WSL | Split pane. It may land in the most recently used window | not tried |
 | Older Windows console | New window | not tried |
 | WSL, outside Windows Terminal | New window, only if `cmd.exe` is found and no path holds a character it could run, such as `( ) & %`. Else the Linux rows below apply | not tried |
@@ -672,7 +672,7 @@ This covers breaks and timers. The first row that fits is used. "Tried" means th
 
 Codex was tried only in its "Full Access" mode. A Codex sandbox may block opening. If nothing opens, the tool says so, prints the command to run by hand and gives a link to a small launcher file. It never changes a terminal's settings.
 
-When a timer closes in a Terminal window that the tool opened (macOS), it clears that window and writes `Done. You can close this window.` Terminal's own lines, such as `Saving session...` and `[Process completed]`, still appear under it. A command that you run by hand clears nothing. Not tried live.
+When a timer closes in a Terminal window that the tool opened (macOS), it clears that window and writes `Done. You can close this window.` Terminal's own lines, such as `Saving session...` and `[Process completed]`, still appear under it. A command that you run by hand clears nothing. This ending was seen once, for a timer opened from Codex and closed with `g`.
 
 ## Cleanup walk
 
@@ -869,7 +869,7 @@ Add `--project <repo-path>` to install into that repository's `.agents/skills/br
 
 **Limit:** Not yet tested in Codex. A copied skill folder turns on no hooks. Optional hooks for permission notes, top 3 and check-ins are not tested.
 
-The names are `$brain-fog-horn`, `$bfh` and `$fog`. The two short ones are small skills inside this folder, in `codex-aliases/`, so there is nothing more to copy. Not tried in Codex yet.
+The names are `$brain-fog-horn`, `$bfh` and `$fog`. The two short ones are small skills inside this folder, in `codex-aliases/`, so there is nothing more to copy. `$fog` was tried once in Codex, for a break, cards and a timer. `$brain-fog-horn` and `$bfh` were not tried.
 
 </details>
 
@@ -1059,9 +1059,10 @@ Run `/hooks` and approve the new hooks. To remove them, delete those entries. Wi
 - **Not fully private.** The plugin has no network calls and no telemetry. But whatever the agent reads, including your ideas, the board and session summaries, goes to your model provider. `/bfh summarize` also sends the last few messages of one session to your model provider.
 - **Session log formats may change.** Claude Code and Codex do not promise them. Session lines can be wrong or out of date. The board counts the logs it cannot read.
 - **Permission prompt lines have had one live try**, in Claude Code on a Mac: a line appeared, showed its waiting time and cleared after the answer. Codex is not tried. They need the plugin in Claude Code, or [the optional hooks in Codex](#optional-permission-prompts-in-codex). A line can stay too long or clear too soon. See [Permission prompts](#permission-prompts).
-- **Top 3 and check-ins are tested with made-up data only.** A live Claude Code session start, Codex and Windows are not tried. The check-in box shows on a message, so it cannot appear while you are away.
+- **Top 3 is tested with made-up data only.** Check-ins had one live try in Claude Code. A live Claude Code session start, Codex and Windows are not tried. The check-in box shows on a message, so it cannot appear while you are away.
 - **Windows is not tested.**
-- **Breaks and focus are untested.** Only the ways of opening a pane were tried on one Mac. The finished feature has not been tried live.
+- **Breaks and focus have had one live try**, in macOS Terminal ([what was seen](https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/trials/2026-12-07-macos-pane-trial.md#build-try)). In Claude Code: the dot, the maze, cards, tiny steps, the cleanup walk and the focus timer. In Codex: the dot window opening, cards, a focus time up and the closing line after `g`.
+- **Not seen live:** `m = 5 more minutes`, the 3 quiet seconds rule, the tiny steps "help" offer, "still" and "motion off", the 60 second card, the check timer, the maze or the dot to the end in Codex, tmux and iTerm splits, and a data folder with spaces or quotes.
 - **Windows, WSL and Linux are not tried** for breaks and focus. Only automated tests cover them.
 - A window closed hard may send no cancel notification.
 - On macOS, WezTerm and kitty open a new Terminal window, because the macOS row comes first.
@@ -1069,7 +1070,7 @@ Run `/hooks` and approve the new hooks. To remove them, delete those entries. Wi
 - Closing a Terminal window that is still running asks you to confirm "Terminate".
 - **The resume command has not been tried live.** `claude --resume ID` and `codex resume ID` were not run, and the tests use made-up logs. For Claude Code, the folder is the first one in the log that matches where the log is filed, which is not a documented format. Two folders can match the same name. If the session is not found, try the folder you started it in. The command is not checked against a folder that was moved or deleted.
 - A line marked "Claude Code and Codex" gets the command for one of the two, named in the answer.
-- **Codex and other agents are not tested** with this skill. The board reads Codex logs, but using the skill from inside Codex has not been tried.
+- **Codex is barely tested.** Only `$fog wakeup`, `$fog cards` and a focus timer were tried inside Codex, in Full Access, so no permission prompt was seen. The released 0.2.0 plugin hooks were installed too, so the new message-hook behaviour was not tried there. Other agents are not tested. The board reads Codex logs.
 - A phrase can fail to start the skill, above all with many other skills installed. See setup A and B.
 - The phrases work only inside a session. Nothing reminds you while the agent is closed, except a timer pane you already opened.
 

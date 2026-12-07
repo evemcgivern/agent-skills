@@ -97,8 +97,8 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
     <li><strong>Picks your top 3:</strong> "show my top 3"</li>
     <li><strong>Helps you choose:</strong> "decide on #12, #15" and "show me the plan"</li>
     <li><strong>Nudges a pause:</strong> "check in every 45 minutes", then "take a break"</li>
-    <li><strong>Offers a <a href="#breaks">break</a>:</strong> <code>/fog wakeup</code> (a moving dot or a maze) or <code>/fog cards</code>. Not yet tried</li>
-    <li><strong>Helps you <a href="#breaks">stop and switch</a>:</strong> <code>/fog focus 25 then TEXT</code>, or <code>/fog tiny TASK</code>. Not yet tried</li>
+    <li><strong>Offers a <a href="#breaks">break</a>:</strong> <code>/fog wakeup</code> (a moving dot or a maze) or <code>/fog cards</code>. Tried once on a Mac</li>
+    <li><strong>Helps you <a href="#breaks">stop and switch</a>:</strong> <code>/fog focus 25 then TEXT</code>, or <code>/fog tiny TASK</code>. Tried once on a Mac</li>
     <li><strong>Walks you through a cleanup:</strong> <code>/fog cleanup</code></li>
     <li><strong>Keeps its own answers short:</strong> topic first, 5 bullets at most</li>
     <li><strong>Shows each step as you go, if you ask:</strong> "show the plan as you go"</li>
@@ -141,7 +141,7 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
   </details>
   <details>
   <summary>Codex CLI (terminal)</summary>
-  <p>Not tried in Codex yet. There is no marketplace install for Codex here, so you copy the skill from the repo.</p>
+  <p>In Codex, only <code>$fog wakeup</code>, <code>$fog cards</code> and a focus timer were tried, once. There is no marketplace install for Codex here, so you copy the skill from the repo.</p>
   <p class="before"><strong>Before you start:</strong> you need Codex, Git and Python 3.</p>
   <pre><code>git clone https://github.com/evemcgivern/agent-skills.git &amp;&amp; cd agent-skills
 scripts/install.sh --target codex brain-fog-horn</code></pre>
@@ -233,7 +233,7 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
   <summary>Codex CLI (terminal)</summary>
   <figure>
     <img src="architecture-codex.svg" alt="Architecture diagram of the brain-fog-horn skill in Codex, not yet tried live: the agent loads the skill and runs its script, which saves plain files on your computer and reads Codex session logs without writing them, while permission notes, the top 3 and check-ins need optional hooks, and other hook boxes are not supported. The agent can also ask you about each item through its question tool, with three options each, also not tried live in Codex. For &quot;show me the plan&quot; the agent answers with a short numbered plan, with no script and no file, also not tried live in Codex. With &quot;show the plan as you go&quot;, the agent ends its reply with that list after each step, also not tried live in Codex. With $fog, the script can open a pane window for a break game or a focus timer, and a timer pane sends a system notification at time up; the missed time-up line in chat needs the optional hook. Tiny steps and a cleanup walk also run through the skill. None of this has been tried live as a finished feature.">
-    <figcaption>Not tried live in Codex. <a href="architecture-codex.html">Open the full page</a>.</figcaption>
+    <figcaption>Drawn before the one live try, which in Codex covered only breaks, cards and the timer. <a href="architecture-codex.html">Open the full page</a>.</figcaption>
   </figure>
   </details>
 
@@ -241,7 +241,7 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
   <p>Search the phrases by a word or a feeling. <a href="phrases.html">Open the phrase search</a>.</p>
 
   <h2 id="breaks">Breaks, focus and cleanup</h2>
-  <p class="callout"><strong>Not yet tried.</strong> The break tools and the focus timer have not been tried live as finished features. Only a trial pane was run, on one Mac. Windows, WSL and Linux are not tried. No study was found that a moving on-screen visual reduces daytime sleepiness, and no ADHD study was found for stop-time alarms or tiny steps.</p>
+  <p class="callout"><strong>Tried once, on one Mac, in Terminal.</strong> Seen in Claude Code: the dot, the maze, cards, tiny steps, the cleanup walk and the focus timer. Seen in Codex (Full Access): the dot window opening, cards, a focus time up and the closing line. <a href="https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/trials/2026-12-07-macos-pane-trial.md#build-try">Not everything was seen</a>: not "5 more minutes", the 3 quiet seconds, "help", "still" or the check timer. Windows, WSL and Linux are not tried. No study was found that a moving on-screen visual reduces daytime sleepiness, and no ADHD study was found for stop-time alarms or tiny steps.</p>
   <p>In Codex, type <code>$fog</code> in place of <code>/fog</code>.</p>
   <ul>
     <li><code>/fog wakeup</code>: a moving dot (30 seconds) or a small maze (to the exit, 2 minutes at most), in turn. <code>wakeup dot</code> or <code>wakeup maze</code> picks one.</li>
@@ -249,7 +249,7 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
     <li>"motion off" and "motion on": slow jumps and no card flip, or movement again. Add "still" to a command for one run.</li>
     <li><code>/fog focus 25 then TEXT</code>: a timer pane, 1 to 240 minutes, with a bar that empties once a minute. At time up it sends one notification that names the next thing, and offers <code>g = switch now</code>, <code>m = 5 more minutes</code> (twice at most) and <code>e = close</code>.</li>
     <li>"focus sound on" and "focus sound off": three short chimes at time up, or none. Off at first.</li>
-    <li>At time up the timer pane asks to come forward (tmux, Apple's Terminal, iTerm, kitty, WezTerm; nowhere else; not tried yet) and then counts keys and clicks only after 3 quiet seconds: if you are still typing, nothing happens until you stop.</li>
+    <li>At time up the timer pane asks to come forward (tmux, Apple's Terminal, iTerm, kitty, WezTerm; nowhere else; seen only in Apple's Terminal) and then counts keys and clicks only after 3 quiet seconds: if you are still typing, nothing happens until you stop.</li>
     <li><code>/fog tiny TASK</code>: the agent says what is good enough, then gives one small step. Say "step done" or "stop steps". After each step it offers to open or draft it: say "help". It never sends, publishes, deletes or overwrites (an instruction to the agent, not tried live).</li>
     <li><code>/fog cleanup</code>: goes through open board items, ideas and next steps, and what is switched on. It closes only what you pick.</li>
     <li>"give me a tip" has three new tips: Short nap, Bright light and Caffeine, each with its source and how strong it is. Not medical advice.</li>

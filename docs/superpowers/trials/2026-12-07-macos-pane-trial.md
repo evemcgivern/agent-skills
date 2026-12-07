@@ -40,3 +40,29 @@ The owner saw a macOS permission pop-up during the trial and allowed it. Which m
 - Chosen: mouse drag works in the pane.
 - Chosen: closing the window does let the pane send one notification.
 - Wait up to 6 seconds for a pane to report ready.
+
+## Build try
+
+The finished feature, tried by the owner in macOS Terminal, 2026-12-07.
+
+| From | Tried | Seen |
+|---|---|---|
+| Claude Code (plugin loaded from the worktree) | `/fog wakeup` | The first try ran nothing (fixed in 7f1193f). Then the dot ran and ended, and the maze worked |
+| Claude Code | Cards | A card flipped |
+| Claude Code | Tiny steps | `tiny`, "step done" and "stop steps" worked |
+| Claude Code | Cleanup walk | Finished: items closed and dropped, check-ins turned off |
+| Claude Code | Focus, 1 minute | Opened, showed the time-up screen, sent a notification with a sound, and `g` worked |
+| Claude Code | Closing a timer early | The cancelled notice was sent |
+| Claude Code, after the later changes | Focus | The bar was full at 1 minute and shrank on a 3 minute run, the new key wording showed, three chimes played and the window came to the front |
+| Claude Code | A second focus | It asked: keep or replace |
+| Claude Code | Time up left unanswered | The next message showed "Time was up at 3:07. Next: stretch" |
+| Claude Code | Check-in at 5 minutes | "medium" offered cards, and "cards" opened them |
+| Codex (skill copy of f07e09a in `~/.agents/skills`, Full Access) | `$fog wakeup` | The dot window opened |
+| Codex | `$fog cards` | Opened and flipped |
+| Codex | `$fog focus 1` | Time-up screen with the new wording, three chimes, window came to the front |
+| Codex | A timer closed with `g` | The window showed "Done. You can close this window.", then Terminal's "Saving session..." lines and "[Process completed]" |
+
+- Codex ran in Full Access, so no permission prompt was seen.
+- The released 0.2.0 plugin's hooks were also installed in Codex, so the new message-hook behaviour was **not** tried there.
+
+Not seen: `m = 5 more minutes`, the 3 quiet seconds rule, the tiny steps "help" offer, "still" and "motion off", the 60 second card, the check timer, the maze or the dot to the end in Codex, tmux and iTerm splits, a data folder with spaces or quotes, Windows, WSL and Linux.

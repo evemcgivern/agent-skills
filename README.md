@@ -227,7 +227,7 @@ Everyday engineering skills: service debugging, background jobs, transactional e
 
 ### `brain-fog-horn`
 
-Save ideas the moment you have them, and see what is waiting on you and on other people across Claude Code and Codex sessions. It also has break games, a focus timer, tiny steps and a cleanup walk. The break tools and the focus timer are not yet tried. Not medical advice. Not clinically tested.
+Save ideas the moment you have them, and see what is waiting on you and on other people across Claude Code and Codex sessions. It also has break games, a focus timer, tiny steps and a cleanup walk. The break tools and the focus timer have had one live try on one Mac. Not medical advice. Not clinically tested.
 
 - [`brain-fog-horn`](plugins/brain-fog-horn/skills/brain-fog-horn/README.md) v0.2.0 — Save ideas by saying so, ask "where was I?", and see what is waiting on you and on someone else, in plain local Markdown files.
 
