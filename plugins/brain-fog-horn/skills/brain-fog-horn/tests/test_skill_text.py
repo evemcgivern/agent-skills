@@ -163,6 +163,36 @@ class Simpler(unittest.TestCase):
             self.assertNotIn(words, readme)
 
 
+class PlanAsYouGo(unittest.TestCase):
+    BLOCK = """**Show the plan as you go**
+- While work has more than one step, end the reply with the heading "Order from here:" and a numbered list of at most 5 short, plain steps.
+- Mark a finished step "✅", the current one "Now:" and one that waits on me "Your turn:".
+- Skip it for one-step answers."""
+
+    def test_the_skill_gives_the_marks_the_docs_describe(self):
+        plan = TEXT.split("## Show me the plan\n")[1].split("\n## ")[0]
+        for words in ('"Order from here:"', "at most 5", '"✅ <step>"', '"Now:"',
+                      '"Your turn:"'):
+            self.assertIn(words, plan)
+
+    def test_the_pages_say_what_it_looks_like(self):
+        readme = (SKILL / "README.md").read_text(encoding="utf-8")
+        part = readme.split("\n## Show the plan as you go\n")[1].split("\n## ")[0]
+        site = (SKILL.parents[3] / "site/brain-fog-horn/index.html").read_text(
+            encoding="utf-8")
+        site = site.split('<h3 id="steps">')[1].split("<h2")[0].replace("&quot;", '"')
+        for name, text in (("README", part), ("site", site)):
+            with self.subTest(page=name):
+                for words in ("Off until you ask", "Order from here:", "At most 5 steps",
+                              "✅", "Now:", "Your turn:", "/fog show the plan as you go",
+                              "$fog show the plan as you go", "one session",
+                              "can be missed", "stop showing the plan", "~/.claude/CLAUDE.md",
+                              "~/.codex/AGENTS.md", "never edits", "delete the lines",
+                              "not tried"):
+                    self.assertIn(words, text)
+                self.assertIn(self.BLOCK, text)
+
+
 class HookSaves(unittest.TestCase):
     def test_skill_does_not_save_a_second_time(self):
         rule = next(l for l in TEXT.splitlines() if l.startswith("1. "))

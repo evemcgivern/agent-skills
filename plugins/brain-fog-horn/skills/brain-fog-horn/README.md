@@ -20,7 +20,7 @@ Save an idea the moment you have it. See what waits on you across your Claude Co
 - **Helps you [stop and switch](#focus):** `/fog focus 25 then TEXT`, or `/fog tiny TASK`. No study tested it. Tried once on a Mac
 - **Walks you through a [cleanup](#cleanup-walk):** `/fog cleanup`
 - **Keeps its own answers short:** topic first, 5 bullets at most
-- **Shows each step as you go, if you ask:** "show the plan as you go"
+- **Shows each step as you go, if you ask:** ["show the plan as you go"](#show-the-plan-as-you-go)
 
 Version 1 is for the command line (CLI) only.
 
@@ -713,6 +713,41 @@ Say `simpler` or `explain like I'm 10`. `/fog simpler` and `$fog simpler` work t
 | [clearly](https://github.com/evemcgivern/agent-skills/tree/main/plugins/writing/skills/clearly) and [table](https://github.com/evemcgivern/agent-skills/tree/main/plugins/writing/skills/table) | Skills in the writing plugin by Eve McGivern, MIT License |
 | [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/) | A copyrighted standard. This uses ideas from ASD-STE100 and is not checked against it |
 | William Strunk Jr., *The Elements of Style* | A writing guide, by way of `clearly` |
+
+## Show the plan as you go
+
+Off until you ask.
+
+- Claude Code: `/fog show the plan as you go`
+- Codex: `$fog show the plan as you go`
+- To stop: `stop showing the plan`
+
+After each finished step, the reply ends like this:
+
+```
+Order from here:
+1. ✅ Read the notes
+2. Now: Write the draft
+3. Your turn: Check the draft
+```
+
+- At most 5 steps.
+- "✅" is done. "Now:" is the current step. "Your turn:" waits on you.
+- It lasts for one session. A very long session may lose it: say it again.
+- It is an instruction to the agent, so it can be missed.
+- No list is added after one of the tool's boxes.
+
+**Keep it always on** (optional, not tried). Copy these lines into `~/.claude/CLAUDE.md` (Claude Code) or `~/.codex/AGENTS.md` (Codex):
+
+```markdown
+**Show the plan as you go**
+- While work has more than one step, end the reply with the heading "Order from here:" and a numbered list of at most 5 short, plain steps.
+- Mark a finished step "✅", the current one "Now:" and one that waits on me "Your turn:".
+- Skip it for one-step answers.
+```
+
+- The plugin never edits those files itself.
+- To turn it off, delete the lines.
 
 ## Cleanup walk
 

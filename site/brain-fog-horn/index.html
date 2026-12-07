@@ -142,6 +142,25 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
     <li>William Strunk Jr., <cite>The Elements of Style</cite>.</li>
   </ul>
 
+  <h3 id="steps">Show the plan as you go</h3>
+  <p>Off until you ask. Claude Code: <code>/fog show the plan as you go</code>. Codex: <code>$fog show the plan as you go</code>. To stop: <code>stop showing the plan</code>.</p>
+  <pre><code>Order from here:
+1. ✅ Read the notes
+2. Now: Write the draft
+3. Your turn: Check the draft</code></pre>
+  <ul>
+    <li>At most 5 steps.</li>
+    <li>"✅" is done. "Now:" is the current step. "Your turn:" waits on you.</li>
+    <li>It lasts for one session.</li>
+    <li>It is an instruction to the agent, so it can be missed.</li>
+  </ul>
+  <p><strong>Keep it always on</strong> (optional, not tried). Copy these lines into <code>~/.claude/CLAUDE.md</code> (Claude Code) or <code>~/.codex/AGENTS.md</code> (Codex):</p>
+  <pre><code>**Show the plan as you go**
+- While work has more than one step, end the reply with the heading "Order from here:" and a numbered list of at most 5 short, plain steps.
+- Mark a finished step "✅", the current one "Now:" and one that waits on me "Your turn:".
+- Skip it for one-step answers.</code></pre>
+  <p>The plugin never edits those files itself. To turn it off, delete the lines.</p>
+
   <section class="install">
   <h2 id="install">Quick install</h2>
   <p>Pick your tool.</p>
