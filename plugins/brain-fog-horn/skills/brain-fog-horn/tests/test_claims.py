@@ -95,6 +95,37 @@ class Claims(unittest.TestCase):
                       "clears the window", "notification list"):
             self.assertIn(words, files)
 
+    def test_the_linux_blank_file_has_a_named_place(self):
+        line = next(l for l in SKILL_TEXT.splitlines() if "`xdg-open` (Linux)" in l)
+        for words in ("`~/Documents`", "home folder", "a name that does not exist yet",
+                      "Never in the current folder"):
+            self.assertIn(words, line)
+        files = section(README, "## What it reads, writes, changes and deletes")
+        for text in (files, section(README, "### Tiny steps"), SECURITY):
+            self.assertIn("`~/Documents`", text)
+            self.assertIn("home folder", text)
+
+    def test_the_site_access_list_matches_the_readme(self):
+        site = (SKILL.parents[3] / "site/brain-fog-horn/index.html").read_text(
+            encoding="utf-8")
+        part = site.split('<h2 id="files">')[1].split('<h2 id="how">')[0]
+        part = part.replace("<code>", "`").replace("</code>", "`").replace("&lt;", "<")
+        part = part.replace("&gt;", ">")
+        for kind in ("Create", "Read", "Update", "Delete", "Run"):
+            self.assertIn(f"<h3>{kind}</h3>", part)
+        for words in ("ideas.md", "board.md", "settings.json", "focus.json", "numbers.json",
+                      "hidden.json", "not_today.json", "wakeup.json", "tiny.json",
+                      ".lock", ".tmp", "focus.json.damaged", "__pycache__",
+                      "BRAIN_FOG_HORN_DIR", "~/.claude/projects", "~/.codex/sessions",
+                      "The scripts send nothing over the network", "model provider",
+                      "`gh` uses the network", "clears the window", "notification list",
+                      "`~/Documents`", "tmux", "osascript", "wezterm", "kitty", "wt.exe",
+                      "cmd.exe", "wsl.exe", "gnome-terminal", "konsole",
+                      "x-terminal-emulator", "xterm", "afplay", "powershell.exe",
+                      "notify-send", "gdbus", "canberra-gtk-play", "paplay", "pane.py",
+                      "xdg-open", "gh issue view", "14 days", "3 days", "1 hour"):
+            self.assertIn(words, part)
+
     def test_codex_and_tries_are_stated_as_the_trial_shows(self):
         repo = SKILL.parents[3]
         self.assertNotIn("Not yet tested in Codex", README)

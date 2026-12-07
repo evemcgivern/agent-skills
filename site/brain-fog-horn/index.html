@@ -210,73 +210,91 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
 
   </section>
   <h2 id="files">What it reads, writes, changes and deletes</h2>
+  <p>Everything stays on your computer. <strong>The scripts send nothing over the network.</strong> They have no network code and do not call <code>curl</code> or <code>wget</code>.</p>
+  <p>Your chat still goes to your model provider, as any chat does. That covers your messages, the notes the hooks send the agent (sometimes with topic names), and anything the agent reads for you, such as <code>/bfh summarize</code>.</p>
+  <p><strong>The data folder</strong> is <code>~/brain-fog-horn</code>, or the folder <code>BRAIN_FOG_HORN_DIR</code> names. Give it a folder of its own.</p>
+  <h3>Create</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td>The data folder</td><td>The script, if it is missing</td></tr>
+    <tr><td><code>ideas.md</code> and <code>board.md</code></td><td>The script, at the first idea or board line</td></tr>
+    <tr><td><code>settings.json</code>, <code>focus.json</code>, <code>numbers.json</code>, <code>hidden.json</code>, <code>not_today.json</code></td><td>The script and hooks, the first time each is needed</td></tr>
+    <tr><td><code>wakeup.json</code>, <code>tiny.json</code>, pane files and launcher files</td><td>The script, for breaks, timers and tiny steps. See the next table</td></tr>
+    <tr><td>Lock files (<code>.lock</code>, <code>.lock.break</code>) and temporary files (<code>.tmp</code>)</td><td>The script and hooks, at each save. Gone a moment later</td></tr>
+    <tr><td>Python's cache folder, <code>__pycache__</code>, beside the scripts</td><td>Python, the first time it runs a script</td></tr>
+    <tr><td>A "needs your OK" line on the board</td><td>The permission hook, when a session asks for permission</td></tr>
+    <tr><td>A line under "Waiting on you"</td><td>The agent, by itself, when it asks you to do something that will wait</td></tr>
+    <tr><td>One idea line, <code>Decided: ...</code></td><td>The agent, when you pick "Save" after "decide on"</td></tr>
+    <tr><td>A new empty file (Linux only), in <code>~/Documents</code>, or the home folder if there is none, under a new name</td><td>The agent, only when you say "help" in tiny steps, to open a blank document</td></tr>
+  </table></div>
+  <h3>Read</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td>Every message you send, and messages Claude Code sends itself</td><td>The plugin's hooks, to spot <code>idea:</code>, <code>next:</code>, answer words and phrases. Other messages are not stored</td></tr>
+    <tr><td>Claude Code session logs in <code>~/.claude/projects</code> (or <code>CLAUDE_CONFIG_DIR</code>) and Codex logs in <code>~/.codex/sessions</code> (or <code>CODEX_HOME</code>)</td><td>The board, top 3, session lists and check-ins. The permission hook reads one log for its title. It keeps only a topic, a folder and the last question. A Codex topic is your first message, cut to 60 characters</td></tr>
+    <tr><td>The last 8 messages of one session you name</td><td>Only <code>/bfh summarize</code>. Nothing is saved</td></tr>
+    <tr><td><code>.git</code> files in your project folder</td><td>The script and hooks, to name your project</td></tr>
+    <tr><td>Its own files in the data folder</td><td>The script and hooks</td></tr>
+    <tr><td>Claude Code and Codex config files: <code>settings.json</code>, <code>CLAUDE.md</code>, <code>hooks.json</code>, <code>config.toml</code>, <code>AGENTS.md</code>, <code>AGENTS.override.md</code></td><td>Only <code>/fog cleanup</code>, to say what is on. It changes none of them</td></tr>
+    <tr><td>Each item in "decide on": a file, or a GitHub issue with <code>gh issue view</code></td><td>The agent, read only. <code>gh</code> uses the network</td></tr>
+  </table></div>
+  <h3>Update</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td><code>ideas.md</code> and <code>board.md</code>: new lines, closed lines</td><td>The script, when you save, or say done, dropped or not today. Closed lines stay in the file</td></tr>
+    <tr><td>A linked <code>ideas.md</code> or <code>board.md</code>, for example in an Obsidian vault</td><td>The script writes to the file the link points to. Its lock and temporary files go next to that file</td></tr>
+    <tr><td><code>settings.json</code></td><td>The script, when you change top 3, check-ins, focus sound or motion</td></tr>
+    <tr><td><code>focus.json</code>, <code>numbers.json</code>, <code>hidden.json</code>, <code>not_today.json</code></td><td>The script and hooks, as boxes, numbers and closed or hidden items change</td></tr>
+    <tr><td>A pane file</td><td>The pane writes its own state and times. The message hook marks <code>missed_shown</code>, so a missed time-up line shows once</td></tr>
+    <tr><td>A broken <code>focus.json</code> (it starts with <code>{</code> but is not valid JSON)</td><td>Renamed to <code>focus.json.damaged</code> (numbered if taken), and a new one starts. Not in <code>~/.claude</code> or <code>~/.codex</code></td></tr>
+    <tr><td>The Terminal window the tool opened for a timer (macOS)</td><td>When the timer closes, the pane clears the window and what scrolled off it</td></tr>
+    <tr><td>Keyboard and mouse input in the pane</td><td>Raw keys and mouse while the pane runs (on Windows, the console mode). Put back when it closes. No terminal setting is changed</td></tr>
+    <tr><td>Your files or project</td><td>Only the agent, after you pick "Do" in "decide on", with your usual permission prompts</td></tr>
+  </table></div>
+  <h3>Delete</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td>Its own "needs your OK" lines</td><td>The permission hook, when the prompt clears, and only if you did not edit the line</td></tr>
+    <tr><td>Lock and temporary files</td><td>The script and hooks, right after each save</td></tr>
+    <tr><td>Old entries in its <code>.json</code> files</td><td>Numbers after 14 days off the board. "Not today" marks after that day. Sessions looked at after 3 days. A top 3 suggestion after 1 hour</td></tr>
+    <tr><td>Pane files, launcher files and <code>tiny.json</code></td><td>See the next table</td></tr>
+  </table></div>
+  <h3>Run</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td>A program that opens a pane or window: <code>tmux</code>, <code>osascript</code>, <code>open</code>, <code>wezterm</code>, <code>kitty</code>, <code>wt.exe</code>, <code>cmd.exe</code> (with <code>wsl.exe</code> inside WSL), <code>gnome-terminal</code>, <code>konsole</code>, <code>x-terminal-emulator</code> or <code>xterm</code></td><td>The script, only for a break or timer, and only if the program is there. The older Windows console gets a new window with no helper program</td></tr>
+    <tr><td>Python with <code>pane.py</code>, in the new pane</td><td>The pane or launcher. On macOS the launcher also sets the window size</td></tr>
+    <tr><td>A notification or chime: <code>osascript</code>, <code>afplay</code>, <code>powershell.exe</code>, <code>notify-send</code>, <code>gdbus</code>, <code>canberra-gtk-play</code> or <code>paplay</code></td><td>The timer pane, at time up or when you close it early. The chime only with "focus sound on"</td></tr>
+    <tr><td>Bring the timer forward: <code>open -a Terminal</code>, <code>tmux</code>, <code>kitty</code>, <code>wezterm</code>, or a terminal code</td><td>The timer pane, at time up</td></tr>
+    <tr><td><code>open -a APP</code> (macOS), <code>start</code> with an app name (Windows), or <code>xdg-open</code> on a new empty file (Linux)</td><td>The agent, only when you say "help" in tiny steps. The host usually asks before that command runs, but not in modes that skip prompts (Claude Code auto or bypass mode or an allow rule, Codex Full Access)</td></tr>
+  </table></div>
+  <p><strong>Breaks, timers and tiny steps</strong> add these files to the data folder:</p>
+  <div class="wide"><table>
+    <tr><th scope="col">File</th><th scope="col">What it holds</th><th scope="col">What removes it</th></tr>
+    <tr><td><code>pane-&lt;id&gt;.json</code>, one for each break or timer pane</td><td>The "then" text, a copy of the project's newest next step, the kind of pane, minutes, times, sound and still choices, and the pane's process number</td><td>The pane, when it closes. After a crash, the next <code>fog.py</code> command. For a pane that never opened, the first <code>fog.py</code> command more than 10 minutes later. Replacing a timer removes the old one</td></tr>
+    <tr><td><code>pane-&lt;id&gt;.command</code>, <code>.cmd</code> or <code>.sh</code></td><td>The pane command only (on macOS also a line that sizes the window). In iTerm there are two</td><td>Removed with its <code>pane-&lt;id&gt;.json</code></td></tr>
+    <tr><td><code>wakeup.json</code></td><td>Which game is next</td><td>Nothing. It stays until you delete it</td></tr>
+    <tr><td><code>tiny.json</code></td><td>The "good enough" line and the current step</td><td>"stop steps", or the agent when good enough is reached</td></tr>
+    <tr><td><code>focus_sound</code> and <code>motion</code> in <code>settings.json</code></td><td>Two on or off choices</td><td>Nothing. Each stays until you change it</td></tr>
+  </table></div>
   <div class="card">
-  <h3>Reads</h3>
+  <h3>How long it keeps things</h3>
   <ul>
-    <li>Claude Code and Codex session logs: topic, folder and last question. A Codex topic is your first message, cut short.</li>
-    <li>For <code>summarize</code>, the last few messages of one session you name.</li>
-    <li>With the plugin, every message, to spot its phrases.</li>
-    <li>Its own files, and <code>.git</code> files to name your project.</li>
-    <li>For <code>/fog cleanup</code>, these Claude Code and Codex config files, only to say what is on: <code>settings.json</code>, <code>CLAUDE.md</code>, <code>hooks.json</code>, <code>config.toml</code>, <code>AGENTS.md</code> and <code>AGENTS.override.md</code>.</li>
-  </ul>
-  </div>
-  <div class="card">
-  <h3>Writes</h3>
-  <ul>
-    <li>In <code>~/brain-fog-horn</code> (or <code>BRAIN_FOG_HORN_DIR</code>): <code>ideas.md</code>, <code>board.md</code>, <code>settings.json</code>, <code>focus.json</code>, <code>numbers.json</code>, <code>hidden.json</code>, <code>not_today.json</code>, lock and temporary files.</li>
-    <li>Your ideas, next steps and waiting items.</li>
-    <li>Cache files beside the scripts.</li>
-    <li>For breaks and focus, in the same folder: <code>pane-&lt;id&gt;.json</code> (the "then" text, a copy of the project's newest next step, minutes, times, choices and a process number), a small launcher file <code>pane-&lt;id&gt;.command</code>, <code>.cmd</code> or <code>.sh</code>, <code>wakeup.json</code> (which game is next) and <code>tiny.json</code> (the "good enough" line and the current step).</li>
-    <li>The focus sound and motion choices, in <code>settings.json</code>.</li>
-  </ul>
-  </div>
-  <div class="card">
-  <h3>Starts (only for a break or timer)</h3>
-  <ul>
-    <li>To open a pane or window, where the program is there: <code>tmux</code>, <code>osascript</code>, <code>open</code>, <code>wezterm</code>, <code>kitty</code>, <code>wt.exe</code>, <code>cmd.exe</code> (with <code>wsl.exe</code> inside WSL), <code>gnome-terminal</code>, <code>konsole</code>, <code>x-terminal-emulator</code> or <code>xterm</code>. The older Windows console gets a new window with no helper program. The pane runs Python with <code>pane.py</code>.</li>
-    <li>To send a notification or play the chime: <code>osascript</code>, <code>afplay</code>, <code>powershell.exe</code>, <code>notify-send</code>, <code>gdbus</code>, <code>canberra-gtk-play</code> or <code>paplay</code>.</li>
-    <li>To bring a timer pane forward at time up: <code>open</code>, <code>tmux</code>, <code>kitty</code> or <code>wezterm</code>.</li>
-    <li>On "help" during tiny steps, the agent may run <code>open -a</code>, <code>start</code> or <code>xdg-open</code>, to open only an application by name or a new blank document. The host usually asks before that command runs, but not in modes that skip prompts (Claude Code auto or bypass mode or an allow rule, Codex Full Access).</li>
-    <li>macOS may ask once for permission to control the terminal or to show notifications.</li>
-  </ul>
-  </div>
-  <div class="card">
-  <h3>Shows and tells</h3>
-  <ul>
-    <li>Hooks show boxes and short lines.</li>
-    <li>They send the agent notes, sometimes with topic names.</li>
-    <li>Whatever the agent sees goes to your model provider.</li>
-  </ul>
-  </div>
-  <div class="card">
-  <h3>Changes</h3>
-  <ul>
-    <li>Closes items when you say so, or when you answer the agent's request.</li>
-    <li>Updates your settings and its own notes.</li>
-    <li>No terminal setting is changed. The pane sets raw input and mouse reporting for its own run (on Windows, the console mode) and puts them back when it exits.</li>
-    <li>A linked <code>ideas.md</code> or <code>board.md</code> changes where it really lives.</li>
-    <li>A cut-off <code>focus.json</code> (it starts with <code>{</code> but is not valid JSON) is renamed to <code>focus.json.damaged</code> and a new one is started (not in <code>~/.claude</code> or <code>~/.codex</code>).</li>
-    <li>"Decide on": the agent looks items up, read-only. Pick "Do" and the agent, not the tool, changes your files or project, with the usual permission prompts. "Save" writes one idea line.</li>
-  </ul>
-  </div>
-  <div class="card">
-  <h3>Deletes</h3>
-  <ul>
-    <li>Its unedited "needs your OK" lines, once they clear.</li>
-    <li>Its lock and temporary files, and old <code>.json</code> entries.</li>
-    <li>Pane and launcher files: when the pane closes, when a new timer replaces one, or at a later command after a crash (more than 10 minutes later for a pane that never opened).</li>
-    <li><code>tiny.json</code>, on "stop steps" or when good enough is reached. <code>wakeup.json</code> stays until you delete it.</li>
+    <li><code>ideas.md</code>, <code>board.md</code>, <code>settings.json</code>, <code>wakeup.json</code> and <code>hidden.json</code> stay until you delete them. Closed ideas and board lines stay too.</li>
+    <li>The time-up notification holds your "then" text. Your system may keep it in its notification list.</li>
+    <li>macOS may ask once for permission to control the terminal or to show notifications. If opening is refused, the tool says nothing opened. If a notification fails, the pane says it could not be sent. The tool knows only that the system took a notification, not that you saw it.</li>
   </ul>
   </div>
   <div class="card card-never">
   <h3>Never</h3>
   <ul>
-    <li>The scripts send nothing over the network.</li>
+    <li>It never runs your words. They are stored and shown as text. <code>back</code> prints a command to reopen a session. You run it, not the tool.</li>
     <li>It never approves or denies a permission prompt. Its own script is <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#no-permission-prompt-for-the-plugins-own-script">pre-approved</a>.</li>
-    <li>It never writes Claude Code or Codex settings. Give <code>BRAIN_FOG_HORN_DIR</code> its own folder.</li>
+    <li>It never writes Claude Code or Codex settings.</li>
+    <li>It never opens a link from a tip.</li>
   </ul>
   </div>
-  <p><strong>To remove everything:</strong> uninstall the plugin, delete the <code>brain-fog-horn</code> folder, and undo any optional setup.</p>
+  <p><strong>To remove everything:</strong> uninstall the plugin, delete the data folder, and undo any optional setup. <code>__pycache__</code> sits inside the skill folder, so it goes with it.</p>
   <p>More: <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#your-files">Your files</a> and <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#permission-prompts">Permission prompts</a>.</p>
 
   <h2 id="how">How it works</h2>

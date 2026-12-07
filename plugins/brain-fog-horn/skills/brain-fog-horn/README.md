@@ -124,7 +124,7 @@ Your chat still goes to your model provider, as any chat does. That covers your 
 | **Create** | A "needs your OK" line on the board | The permission hook, when a session asks for permission |
 | **Create** | A line under "Waiting on you" | The agent, by itself, when it asks you to do something that will wait |
 | **Create** | One idea line, `Decided: ...` | The agent, when you pick "Save" after "decide on" |
-| **Create** | A new empty file (Linux only) | The agent, only when you say "help" in tiny steps, to open a blank document |
+| **Create** | A new empty file (Linux only), in `~/Documents`, or the home folder if there is none, under a new name | The agent, only when you say "help" in tiny steps, to open a blank document |
 | **Read** | Every message you send, and messages Claude Code sends itself | The plugin's hooks, to spot `idea:`, `next:`, answer words and phrases. Other messages are not stored |
 | **Read** | Claude Code session logs in `~/.claude/projects` (or `CLAUDE_CONFIG_DIR`) and Codex logs in `~/.codex/sessions` (or `CODEX_HOME`) | The board, top 3, session lists and check-ins. The permission hook reads one log for its title. It keeps only a topic, a folder and the last question. A Codex topic is your first message, cut to 60 characters |
 | **Read** | The last 8 messages of one session you name | Only `/bfh summarize`. Nothing is saved |
@@ -669,7 +669,7 @@ A stop time for work you enjoy, and tiny steps for work that drains you.
 
 `/fog tiny write the status report`: the agent says in one line what "good enough" is, then gives one step small enough to start now. Say "step done" for the next one, or "stop steps" to end. When good enough is reached, the agent says so and stops. Tiny steps open no pane and are separate from the stop time.
 
-After each step the agent writes: `I can open it or draft it for you. Say "help".` Nothing happens until you say it, and "help" means this only while tiny steps are open. The agent then drafts the words in chat, or opens only an application by its name or a new blank document: `open -a APP` (macOS), `start` with a plain app name (Windows), or `xdg-open` on a new empty file it just made (Linux). It is told never to open a file, path, URL or script named in a step, and never to send, publish, delete or overwrite anything. If it cannot, it drafts in chat. Your app usually asks before that command runs, but not in modes that skip prompts (Claude Code auto or bypass mode or an allow rule, Codex Full Access). These are instructions to the agent, not something the script enforces, and they are not tried live.
+After each step the agent writes: `I can open it or draft it for you. Say "help".` Nothing happens until you say it, and "help" means this only while tiny steps are open. The agent then drafts the words in chat, or opens only an application by its name or a new blank document: `open -a APP` (macOS), `start` with a plain app name (Windows), or `xdg-open` on a new empty file it just made in `~/Documents`, or in the home folder if there is none, under a new name (Linux). It is told never to open a file, path, URL or script named in a step, and never to send, publish, delete or overwrite anything. If it cannot, it drafts in chat. Your app usually asks before that command runs, but not in modes that skip prompts (Claude Code auto or bypass mode or an allow rule, Codex Full Access). These are instructions to the agent, not something the script enforces, and they are not tried live.
 
 ### Check timer (for fog-study)
 
