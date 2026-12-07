@@ -1,0 +1,135 @@
+"""A desktop notification and a short chime, on the systems that have them.
+
+The scripts here are fixed. The text of a notification is never part of one: it
+goes as its own argv item or in an environment variable. The terminal bell is
+not used, because a visual bell flashes the screen.
+"""
+
+from __future__ import annotations
+
+import os
+import platform
+import shutil
+import subprocess
+import unicodedata
+from typing import Callable, Mapping
+
+TITLE = "brain-fog-horn"
+TEXT_MAX = 200
+TIMEOUT_S = 10
+
+POWERSHELL = ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command"]
+WSL_POWERSHELL = "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+TOAST = r"""[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null
+$t = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
+$x = $t.GetElementsByTagName('text')
+$x.Item(0).AppendChild($t.CreateTextNode('brain-fog-horn')) > $null
+$x.Item(1).AppendChild($t.CreateTextNode($env:BFH_NOTE)) > $null
+[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe').Show([Windows.UI.Notifications.ToastNotification]::new($t))"""
+
+MAC_SOUND = "/System/Library/Sounds/Glass.aiff"
+WINDOWS_CHIME = r"(New-Object Media.SoundPlayer 'C:\Windows\Media\chimes.wav').PlaySync()"
+LINUX_SOUND = "/usr/share/sounds/freedesktop/stereo/complete.oga"
+
+
+def clean_text(text: str) -> str:
+    """Control characters to spaces, collapsed, cut to TEXT_MAX."""
+    # Cs: a lone surrogate cannot be passed to a program.
+    plain = "".join(" " if unicodedata.category(c) in ("Cc", "Cs") else c for c in text)
+    return " ".join(plain.split())[:TEXT_MAX]
+
+
+def is_wsl() -> bool:
+    return bool(os.environ.get("WSL_DISTRO_NAME")) or "microsoft" in platform.release().lower()
+
+
+def _powershell(wsl: bool, has: Callable, exists: Callable) -> list | None:
+    if has(POWERSHELL[0]):
+        return list(POWERSHELL)
+    if wsl and exists(WSL_POWERSHELL):  # Windows programs may be off the PATH
+        return [WSL_POWERSHELL, *POWERSHELL[1:]]
+    return None
+
+
+def notify_argv(text: str, system: str, wsl: bool, has: Callable[[str], str | None],
+                env: Mapping[str, str]) -> tuple[list[str], dict] | None:
+    """(argv, extra environment), or None if there is no way to notify."""
+    text = clean_text(text)
+    if system == "Windows" or wsl:
+        start = _powershell(wsl, has, os.path.exists)
+        if not start:
+            return None
+        extra = {"BFH_NOTE": text}
+        if wsl:  # WSL passes a variable to Windows only if WSLENV names it
+            extra["WSLENV"] = ":".join(filter(None, (env.get("WSLENV"), "BFH_NOTE/u")))
+        return [*start, TOAST], extra
+    if system == "Darwin":
+        if not has("osascript"):
+            return None
+        return ["osascript", "-e", "on run argv",
+                "-e", "display notification (item 2 of argv) with title (item 1 of argv)",
+                "-e", "end run", TITLE, text], {}
+    if not env.get("DBUS_SESSION_BUS_ADDRESS"):
+        return None
+    if has("notify-send"):
+        return ["notify-send", f"--app-name={TITLE}", "--", TITLE, text], {}
+    if has("gdbus"):
+        quoted = "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'"
+        return ["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications",
+                "--object-path", "/org/freedesktop/Notifications",
+                "--method", "org.freedesktop.Notifications.Notify",
+                TITLE, "0", "", TITLE, quoted, "[]", "{}", "10000"], {}
+    return None
+
+
+def chime_argv(system: str, wsl: bool, has: Callable[[str], str | None],
+               exists: Callable[[str], bool]) -> list[str] | None:
+    if system == "Windows" or wsl:
+        start = _powershell(wsl, has, exists)
+        return [*start, WINDOWS_CHIME] if start else None
+    if system == "Darwin":
+        return ["afplay", MAC_SOUND] if has("afplay") else None
+    if has("canberra-gtk-play"):
+        return ["canberra-gtk-play", "--id=complete"]
+    if has("paplay") and exists(LINUX_SOUND):
+        return ["paplay", LINUX_SOUND]
+    return None
+
+
+def _notification(text: str) -> tuple[list[str], dict] | None:
+    return notify_argv(text, platform.system(), is_wsl(), shutil.which, os.environ)
+
+
+def _chime() -> list[str] | None:
+    return chime_argv(platform.system(), is_wsl(), shutil.which, os.path.exists)
+
+
+def _run(argv: list[str], extra: dict) -> bool:
+    return subprocess.run(argv, env=dict(os.environ, **extra), stdin=subprocess.DEVNULL,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                          timeout=TIMEOUT_S).returncode == 0
+
+
+def can_notify() -> bool:
+    return _notification("") is not None
+
+
+def notify(text: str) -> bool:
+    """True if the system took the notification. Never raises."""
+    try:
+        found = _notification(text)
+        return bool(found) and _run(*found)
+    except Exception:  # a missed notification must not stop a timer
+        return False
+
+
+def can_chime() -> bool:
+    return _chime() is not None
+
+
+def chime() -> bool:
+    try:
+        argv = _chime()
+        return bool(argv) and _run(argv, {})
+    except Exception:
+        return False
