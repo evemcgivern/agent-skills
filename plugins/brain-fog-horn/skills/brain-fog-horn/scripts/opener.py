@@ -41,8 +41,12 @@ CREATE_NEW_CONSOLE = 0x10  # subprocess has the name only on Windows
 WSL_EXE = r"C:\Windows\System32\wsl.exe"
 CMD_UNSAFE = frozenset('&|<>^()%!"')
 
-# The AppleScript is fixed. The command arrives as an argument.
-SPLIT = "split vertically with default profile command (item 1 of argv)"
+# PowerShell takes each of these as a single quote.
+PS_QUOTES = "'\u2018\u2019\u201a\u201b"
+
+# The AppleScript is fixed, as in the live trial. The launcher's path arrives as
+# an argument, and iTerm gets it quoted.
+SPLIT = "split vertically with default profile command (quoted form of (item 1 of argv))"
 ITERM = ("on run argv", 'tell application "iTerm"',
          "tell current session of current window", SPLIT, "end tell",
          "end tell", "end run")
@@ -58,10 +62,24 @@ def pane_argv(python: str, data_dir: Path, pane_id: str) -> list[str]:
 
 
 def manual_command(argv: list[str], windows: bool) -> str:
-    """The pane command as one line to run by hand."""
+    """The pane command as one line to run by hand: in PowerShell on Windows."""
     if not windows:
         return shlex.join(argv)
+    # In single quotes PowerShell runs nothing. A quote is doubled to stay text.
+    items = ("".join(c * 2 if c in PS_QUOTES else c for c in item) for item in argv)
+    return "& " + " ".join(f"'{item}'" for item in items)
+
+
+def _cmd_line(argv: list[str]) -> str:
     return " ".join('"' + item.replace('"', '""') + '"' for item in argv)
+
+
+def manual_lines(argv: list[str], windows: bool) -> list[str]:
+    """The lines to print. On Windows the shell is not known, so each is named."""
+    if not windows:
+        return [manual_command(argv, windows=False)]
+    return ["PowerShell: " + manual_command(argv, windows=True),
+            "Command Prompt: " + _cmd_line(argv)]
 
 
 def write_launcher(data_dir: Path, pane_id: str, argv: list[str], system: str) -> Path:
@@ -70,7 +88,7 @@ def write_launcher(data_dir: Path, pane_id: str, argv: list[str], system: str) -
     if system == "Windows":
         end = ".cmd"
         # A batch file reads %name% as a variable, also inside quotes.
-        lines = ["@echo off", manual_command(argv, windows=True).replace("%", "%%")]
+        lines = ["@echo off", _cmd_line(argv).replace("%", "%%")]
         newline = "\r\n"
         if sys.platform == "win32":
             encoding = "oem"  # what cmd reads
@@ -137,9 +155,10 @@ def choose(env: Mapping[str, str], system: str, wsl: bool,
     if system == "Darwin":
         if env.get("TERM_PROGRAM") == "iTerm.app" and program("osascript"):
             script = ITERM_KEEP_FOCUS if keep_focus else ITERM
+            # Not the .command file: its resize line would resize iTerm itself.
             return Way("iterm", "split pane"), [
                 "osascript", *(part for line in script for part in ("-e", line)),
-                manual_command(argv, windows=False)]
+                str(launcher.with_suffix(".sh"))]
         if program("open"):
             return Way("terminal", "new window"), [
                 "open", *(["-g"] if keep_focus else []), "-a", "Terminal",
@@ -195,6 +214,8 @@ def open_pane(pane_id: str, keep_focus: bool) -> Way:
                               keep_focus, argv, launcher)
         if way == NONE:
             return NONE
+        if way.name == "iterm":
+            write_launcher(data_dir, pane_id, argv, "Linux")  # .sh: no resize line
         if command is None:
             # No redirected streams: the pane draws and reads in the new console.
             command, options = argv, {"creationflags": CREATE_NEW_CONSOLE}

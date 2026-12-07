@@ -2,6 +2,7 @@
 
 import ntpath
 import os
+import re
 import shlex
 import stat
 import subprocess
@@ -71,6 +72,16 @@ def choose(env, system="Linux", wsl=False, programs=(), keep_focus=False, argv=A
                          keep_focus, argv, LAUNCHER)
 
 
+def powershell_items(line):
+    """The strings in `& 'a' 'b'`, read as PowerShell reads single quotes."""
+    quote = "['\u2018\u2019\u201a\u201b]"
+    string = f"{quote}((?:(?!{quote}).|{quote}{quote})*){quote}"
+    if not re.fullmatch(f"&(?: {string})+", line, re.S):
+        raise AssertionError(f"PowerShell would not read this as strings: {line}")
+    return [re.sub(f"{quote}({quote})", r"\1", item)
+            for item in re.findall(string, line, re.S)]
+
+
 def names(command):
     """The command with each Windows program shown by its file name."""
     return [ntpath.basename(item) if item.lower().endswith(".exe")
@@ -100,14 +111,17 @@ class Rows(pane_base.NoLaunch):
         command = choose({}, "Darwin", programs={"open"})[1]
         self.assertEqual(command, ["open", "-a", "Terminal", str(LAUNCHER)])
 
-    def test_iterm_gets_the_command_as_an_argument_not_in_the_script(self):
-        argv = opener.pane_argv("/usr/bin/python3", Path('/data/a"b $(x)'), "deadbeef")
+    def test_iterm_gets_one_launcher_file_as_the_trial_did(self):
         for keep_focus in (False, True):
             command = choose({"TERM_PROGRAM": "iTerm.app"}, "Darwin",
-                             programs={"osascript"}, keep_focus=keep_focus, argv=argv)[1]
-            self.assertEqual(command[-1], opener.manual_command(argv, windows=False))
-            self.assertNotIn("$(x)", " ".join(command[:-1]))
+                             programs={"osascript"}, keep_focus=keep_focus)[1]
+            # The .sh file: the .command one would resize iTerm itself.
+            self.assertEqual(command[-1], str(LAUNCHER.with_suffix(".sh")))
+            self.assertIn("split vertically with default profile command "
+                          "(quoted form of (item 1 of argv))", command)
             self.assertEqual(command[:3], ["osascript", "-e", "on run argv"])
+            for item in ARGV:
+                self.assertNotIn(item, command[:-1])
 
     def test_ssh_opens_nothing_without_tmux(self):
         env = {"SSH_CONNECTION": "a b c d", "TERM_PROGRAM": "Apple_Terminal",
@@ -158,13 +172,28 @@ class Quoting(pane_base.NoLaunch):
     def test_path_with_quotes_is_quoted_for_each_shell(self):
         argv = opener.pane_argv("/usr/bin/python3", Path("/data/it's $(x)"), "deadbeef")
         self.assertEqual(shlex.split(opener.manual_command(argv, windows=False)), argv)
-        folder = str(Path("/data/it's $(x)"))
-        self.assertNotIn("$(x)", opener.manual_command(argv, windows=True).replace(
-            f'"{folder}"', ""))
+        line = opener.manual_command(argv, windows=True)
+        self.assertTrue(line.startswith("& '"), line)
+        self.assertEqual(powershell_items(line), argv)
 
-    def test_windows_quotes_are_doubled(self):
-        self.assertEqual(opener.manual_command(['a "b"', "c"], windows=True),
-                         '"a ""b""" "c"')
+    def test_powershell_form(self):
+        self.assertEqual(opener.manual_command(["a's", "$(x) `y` \"z\""], windows=True),
+                         "& 'a''s' '$(x) `y` \"z\"'")
+
+    def test_powershell_curly_quotes_do_not_end_the_string(self):
+        # PowerShell takes these four as single quotes too.
+        for quote in "\u2018\u2019\u201a\u201b":
+            argv = ["py", f"C:\\a{quote}; calc; {quote}"]
+            with self.subTest(quote=hex(ord(quote))):
+                self.assertEqual(powershell_items(
+                    opener.manual_command(argv, windows=True)), argv)
+
+    def test_lines_to_print_name_their_shell_on_windows(self):
+        argv = ["py", "C:\\my data"]
+        self.assertEqual(opener.manual_lines(argv, windows=True), [
+            "PowerShell: & 'py' 'C:\\my data'",
+            'Command Prompt: "py" "C:\\my data"'])
+        self.assertEqual(opener.manual_lines(argv, windows=False), [shlex.join(argv)])
 
     def test_pane_argv(self):
         argv = opener.pane_argv("py", Path("/d"), "deadbeef")
@@ -306,6 +335,20 @@ class OpenPane(pane_base.NoLaunch):
         with mock.patch.object(opener, "write_launcher", side_effect=OSError("full")):
             self.assertEqual(self.open(Process(0)), opener.Way("none", ""))
         self.assertEqual(self.calls, [])
+
+    def test_iterm_has_its_launcher_written_without_the_resize_line(self):
+        del os.environ["TMUX"]
+        os.environ["TERM_PROGRAM"] = "iTerm.app"
+        self.assertEqual(self.open(Process(0), system="Darwin").name, "iterm")
+        path = self.dir.absolute() / f"pane-{self.pane.id}.sh"
+        self.assertEqual(self.calls[0][0][-1], str(path))
+        argv = opener.pane_argv(sys.executable, self.dir.absolute(), self.pane.id)
+        self.assertEqual(path.read_text(encoding="utf-8"),
+                         "#!/bin/sh\nexec " + shlex.join(argv) + "\n")
+        if os.name == "posix":
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o700)
+        runs.remove(self.pane.id)
+        self.assertFalse(list(self.dir.glob("pane-*")))
 
     def test_a_new_console_keeps_its_own_keyboard_and_screen(self):
         del os.environ["TMUX"]
