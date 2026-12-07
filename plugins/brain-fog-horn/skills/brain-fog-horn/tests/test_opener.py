@@ -251,7 +251,11 @@ class Launcher(pane_base.NoLaunch):
         path = opener.write_launcher(self.dir, pane.id, argv, "Darwin")
         self.assertEqual(path, self.dir / f"pane-{pane.id}.command")
         self.assertEqual(path.read_text(encoding="utf-8").splitlines(), [
-            "#!/bin/sh", "printf '\\033[8;14;48t'", "exec " + shlex.join(argv)])
+            "#!/bin/sh", "printf '\\033[8;14;48t'",
+            "exec " + shlex.join([*argv, "--tidy"])])
+        # For running by hand: the terminal it runs in is not ours to clear.
+        path = opener.write_launcher(self.dir, pane.id, argv, "Darwin", tidy=False)
+        self.assertNotIn("--tidy", path.read_text(encoding="utf-8"))
         if os.name == "posix":
             self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o700)
 

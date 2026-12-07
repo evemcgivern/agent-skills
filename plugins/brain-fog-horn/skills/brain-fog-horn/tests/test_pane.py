@@ -44,6 +44,7 @@ class FakeTerminal:
 
     def __exit__(self, *_error):
         self.exited = True
+        self.written_inside = len(self.written)
 
     def read(self, timeout):
         self.timeouts.append(timeout)
@@ -105,9 +106,9 @@ class Case(pane_base.NoLaunch):
             self.assertFalse(runs.wait_ready(made.id, wait=0))
         return made
 
-    def go(self, made, steps, **options):
+    def go(self, made, steps, tidy=False, **options):
         terminal = FakeTerminal(steps, **options)
-        pane.run(made, terminal, terminal.clock, self.notifier, self.chimer)
+        pane.run(made, terminal, terminal.clock, self.notifier, self.chimer, tidy)
         return terminal
 
     def saw(self, made, into):
@@ -222,6 +223,35 @@ class TimerRun(Case):
         for label in KEYS:
             self.assertIn(label, terminal.text)
         self.assertNotIn(games.TOO_SMALL, terminal.text)
+
+
+class Tidy(Case):
+    """The window that the tool opened itself ends on one line."""
+
+    END = "\x1b[H\x1b[2J\x1b[3JDone. You can close this window.\r\n"
+
+    def test_a_timer_window_ends_on_done(self):
+        for kind in ("focus", "check"):
+            terminal = self.go(self.make(kind), [press("e")], tidy=True)
+            # After the pane's own screen is left, so it is the window's.
+            self.assertEqual(terminal.written[terminal.written_inside:],
+                             [self.END], kind)
+
+    def test_a_command_run_by_hand_clears_nothing(self):
+        terminal = self.go(self.make(), [press("e")])
+        self.assertNotIn("\x1b[3J", terminal.text)
+        self.assertNotIn("Done.", terminal.text)
+
+    def test_only_the_flag_in_the_launcher_asks_for_it(self):
+        made = self.make()
+        for extra, tidy in (([], False), (["--tidy"], True)):
+            with mock.patch.object(pane, "run") as run:
+                pane.main(["--dir", str(self.dir), "--run", made.id, *extra])
+            self.assertEqual(run.call_args.args[-1], tidy)
+
+    def test_a_game_window_is_not_cleared(self):
+        terminal = self.go(self.make("cards"), [press("q")], tidy=True)
+        self.assertNotIn("\x1b[3J", terminal.text)
 
 
 class Closing(Case):
@@ -412,7 +442,7 @@ class Main(Case):
             run, terminal = self.run_main(made.id)
             self.assertEqual(run.call_args.args[:3],
                              (made, terminal.return_value, clock))
-            self.assertEqual(run.call_args.args[3:],
+            self.assertEqual(run.call_args.args[3:5],
                              (pane.notify.notify, pane.notify.chime))
 
     def test_a_missing_file_ends_without_touching_the_terminal(self):

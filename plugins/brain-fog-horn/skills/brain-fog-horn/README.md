@@ -667,6 +667,8 @@ This covers breaks and timers. The first row that fits is used. "Tried" means th
 
 Codex was tried only in its "Full Access" mode. A Codex sandbox may block opening. If nothing opens, the tool says so, prints the command to run by hand and gives a link to a small launcher file. It never changes a terminal's settings.
 
+When a timer closes in a Terminal window that the tool opened (macOS), it clears that window and writes `Done. You can close this window.` Terminal's own lines, such as `Saving session...` and `[Process completed]`, still appear under it. A command that you run by hand clears nothing. Not tried live.
+
 ## Cleanup walk
 
 `/fog cleanup` (Codex: `$fog cleanup`) goes through your setup, four questions at most at a time:

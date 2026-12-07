@@ -8,6 +8,7 @@ game or the timer ends, and removes the file. A file that is removed under it
 from __future__ import annotations
 
 import argparse
+import contextlib
 import ctypes
 import os
 import random
@@ -30,6 +31,8 @@ import term  # noqa: E402
 CHECK_FILE_S = 1.0
 BUSY_TEXT = "A timer is already running."
 STOP_TEXT = "Close this window to stop."
+DONE_TEXT = "Done. You can close this window."
+_CLEAR = "\x1b[H\x1b[2J\x1b[3J"  # the screen and what scrolled off it
 
 _CTRL_CLOSE_EVENT = 2
 _WIN_CLOSE_WAIT_S = 4.5  # Windows ends the process about 5 s after a close
@@ -229,8 +232,11 @@ def _release(pane_id: str) -> None:
 
 
 def run(pane, terminal, clock: Callable[[], float],
-        notifier: Callable[[str], bool], chimer: Callable[[], bool]) -> None:
-    """`clock` is the wall clock for a timer and a steady one for a game."""
+        notifier: Callable[[str], bool], chimer: Callable[[], bool],
+        tidy: bool = False) -> None:
+    """`clock` is the wall clock for a timer and a steady one for a game.
+
+    `tidy` says the window was opened for this pane, so it may be cleared."""
     import runs
 
     closing, finished = threading.Event(), threading.Event()
@@ -250,6 +256,9 @@ def run(pane, terminal, clock: Callable[[], float],
             else:
                 view = _Timer(found, notifier, chimer)
             _loop(view, terminal, clock, notifier, chimer, closing)
+        if tidy and found.kind in runs.TIMED:
+            with contextlib.suppress(OSError):  # the window may be gone
+                terminal.write(_CLEAR + DONE_TEXT + "\r\n")
     finally:
         _release(pane.id)
         finished.set()
@@ -260,6 +269,7 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="pane.py")
     parser.add_argument("--dir", required=True)
     parser.add_argument("--run", required=True)
+    parser.add_argument("--tidy", action="store_true")  # only in a launcher
     args = parser.parse_args(argv)
     os.environ["BRAIN_FOG_HORN_DIR"] = args.dir
 
@@ -270,7 +280,7 @@ def main(argv: list[str]) -> int:
         _release(args.run)  # a launcher may be left over
         return 0
     clock = time.time if pane.kind in runs.TIMED else time.monotonic
-    run(pane, term.Terminal(), clock, notify.notify, notify.chime)
+    run(pane, term.Terminal(), clock, notify.notify, notify.chime, args.tidy)
     return 0
 
 

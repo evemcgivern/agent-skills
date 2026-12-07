@@ -82,8 +82,12 @@ def manual_lines(argv: list[str], windows: bool) -> list[str]:
             "Command Prompt: " + _cmd_line(argv)]
 
 
-def write_launcher(data_dir: Path, pane_id: str, argv: list[str], system: str) -> Path:
-    """A small file that runs the pane command, and nothing else."""
+def write_launcher(data_dir: Path, pane_id: str, argv: list[str], system: str,
+                   tidy: bool = True) -> Path:
+    """A small file that runs the pane command, and nothing else.
+
+    `tidy` is for a macOS Terminal window that the file is opened in. Pass
+    False for a file left for the user to run by hand."""
     encoding = "utf-8"
     if system == "Windows":
         end = ".cmd"
@@ -94,10 +98,12 @@ def write_launcher(data_dir: Path, pane_id: str, argv: list[str], system: str) -
             encoding = "oem"  # what cmd reads
     else:
         end, newline = ".sh", "\n"
-        # exec: the shell is replaced, so Terminal adds no "Saving session...".
-        lines = ["#!/bin/sh", "exec " + manual_command(argv, windows=False)]
         if system == "Darwin":
             end = ".command"
+            argv = [*argv, "--tidy"] if tidy else argv
+        # exec: no second shell stays behind the pane.
+        lines = ["#!/bin/sh", "exec " + manual_command(argv, windows=False)]
+        if system == "Darwin":
             lines.insert(1, r"printf '\033[8;14;48t'")  # a small window
     data_dir.mkdir(parents=True, exist_ok=True)
     path = data_dir / f"pane-{pane_id}{end}"

@@ -126,6 +126,18 @@ class Commands(pane_base.NoLaunch):
         self.assertEqual(result["reason"], "not_opened")
         self.assertEqual(lines[0], "Nothing opened. No timer is running.")
 
+    def test_a_launcher_left_to_run_by_hand_clears_nothing(self):
+        def never_ready(pane_id, keep_focus):
+            argv = opener.pane_argv("python3", self.dir, pane_id)
+            opener.write_launcher(self.dir, pane_id, argv, platform.system())
+            return opener.NONE
+
+        with mock.patch.object(opener, "open_pane", never_ready):
+            result, _ = self.run_cmd(["focus", "--check"])
+        [launcher] = self.dir.glob("pane-*.[cs]*[!n]")
+        self.assertTrue(result["launcher"].endswith(launcher.name))
+        self.assertNotIn("--tidy", launcher.read_text(encoding="utf-8"))
+
     def test_no_launcher_file_means_no_link(self):
         with mock.patch.object(opener, "open_pane", lambda *a, **k: opener.NONE):
             result, lines = self.run_cmd(["focus", "--check"])

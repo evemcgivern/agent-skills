@@ -112,6 +112,7 @@ Try the first row that fits. A tmux session wins everywhere.
 - A chime is optional and off by default. "focus sound on" and "focus sound off" set it. One chime, never repeated.
 - The pane offers "switch now", "5 more minutes" and "close" (owner wording, 2026-12-07). "5 more minutes" can be taken twice. After that only "switch now" and "close" are offered. Each time up sends one notification. "close" closes the pane and nothing else happens.
 - A run starts only after the pane reports it is ready, within 6 seconds. If it does not, print the command to run by hand and say plainly that no timer is running.
+- In a macOS Terminal window that the tool opened, a timer that closes clears the window and writes "Done. You can close this window." (owner, 2026-12-07). Terminal's own "Saving session..." and "[Process completed]" lines still follow: the login shell and Terminal write them, and the pane ends neither. A command run by hand clears nothing.
 - "switch now" shows the "then" line large for a few seconds and closes. It opens and runs nothing.
 - One focus run at a time. Starting a second says how many minutes are left and asks: replace it, or keep the current one.
 - Closing the pane or window cancels the run and sends one "focus run cancelled" notification. A run left behind by a crash is removed by the next command.

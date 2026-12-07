@@ -6,6 +6,7 @@ into the pane file only, never into a command or a launcher.
 
 from __future__ import annotations
 
+import contextlib
 import platform
 import sys
 import time
@@ -83,7 +84,12 @@ def _not_opened(pane: runs.Pane, first: str) -> tuple[dict, list]:
     argv = opener.pane_argv(sys.executable, folder, pane.id)
     windows = system == "Windows"
     path = folder / f"pane-{pane.id}{LAUNCHER_ENDS.get(system, '.sh')}"
-    link = opener.launcher_link(path) if path.is_file() else None
+    link = None
+    if path.is_file():
+        with contextlib.suppress(OSError):  # no link to a file that would clear
+            if system == "Darwin":
+                opener.write_launcher(folder, pane.id, argv, system, tidy=False)
+            link = opener.launcher_link(path)
     result = {"started": False, "mode": pane.kind, "reason": "not_opened",
               "command": opener.manual_command(argv, windows), "launcher": link}
     lines = [first, "To start it, run this in a terminal:",
