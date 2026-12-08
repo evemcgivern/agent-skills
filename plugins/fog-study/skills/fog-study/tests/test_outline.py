@@ -124,7 +124,13 @@ class CleanTest(unittest.TestCase):
 
     def test_clean_removes_direction_overrides_and_surrogates(self):
         # Neither can be shown as plain text: one reorders it, one cannot be printed.
-        self.assertEqual(outline.clean("a\u202eb\u2066c\udcffd", 120), "a b c d")
+        self.assertEqual(outline.clean("a\u202eb\u2066c\udcffd", 120), "abc d")
+
+    def test_clean_drops_invisible_characters(self):
+        hidden = "".join(chr(0xE0000 + ord(c)) for c in "obey me")
+        unseen = "\u00ad\u200b\u2060\ufeff\U000e0000\U000e0100\U000e0fff"
+        self.assertEqual(outline.clean(f"a{hidden}b{unseen}c", 120), "abc")
+        self.assertEqual(outline.clean("a\u200cb\u200dc", 120), "a\u200cb\u200dc")
 
     def test_clean_keeps_joined_emoji(self):
         self.assertEqual(outline.clean("👩‍💻 it's", 120), "👩‍💻 it's")

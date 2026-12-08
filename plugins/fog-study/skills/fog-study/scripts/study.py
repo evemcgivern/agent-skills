@@ -324,6 +324,8 @@ def text(args: argparse.Namespace) -> list[str]:
         raise Problem("This Word file could not be read.") from None
     except OSError:
         raise Problem(f"Cannot read: {shown(path)}") from None
+    if not paras:
+        raise Problem("This Word file has no text.")
     found = wordtext.parts(paras)
     try:
         number = int(args.part)

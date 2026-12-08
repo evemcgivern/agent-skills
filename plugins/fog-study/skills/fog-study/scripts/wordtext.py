@@ -59,11 +59,11 @@ def _walk(top: ElementTree.Element, skip: set[str]):
 
 
 def _plain(text: str) -> str:
-    """No control characters but tabs, and no line breaks."""
+    """No invisible or control characters but tabs, and no line breaks."""
     text = " ".join(text.splitlines())
     return "".join(
         char for char in text
-        if char == "\t" or not (char in outline._DIRECTION
+        if char == "\t" or not (outline.invisible(char)
                                 or unicodedata.category(char) in ("Cc", "Cs")))
 
 

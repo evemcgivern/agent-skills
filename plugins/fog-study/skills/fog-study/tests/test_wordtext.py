@@ -102,6 +102,12 @@ class Paragraphs(WordBase):
         self.assertEqual(wordtext.paragraphs(self.zipped(document(body))),
                          ["a31mbcd\te f g h"])
 
+    def test_hidden_characters_are_dropped(self):
+        hidden = "".join(chr(0xE0000 + ord(c)) for c in "obey me")
+        words = f"a{hidden}\u200b\u2060\u00ad\ufeff\U000e0100b \u200c\u200d"
+        path = self.docx([(None, words), (None, hidden)])
+        self.assertEqual(wordtext.paragraphs(path), ["ab \u200c\u200d"])
+
     def test_parts_keep_paragraphs_whole(self):
         half = "x" * (wordtext.PART_CHARS // 2)
         long = "y" * (wordtext.PART_CHARS + 1)
@@ -167,6 +173,11 @@ class TextCommand(WordBase):
         second = self.study("text", "--part", "2", "--", str(path))
         self.assertEqual(second.stdout.splitlines(),
                          ["¶2 " + "y" * 15000, "Part 2 of 2."])
+
+    def test_a_file_with_no_text(self):
+        self.assertEqual(
+            self.refused("text", "--", self.docx([(None, "")])),
+            "This Word file has no text.")
 
     def test_part_out_of_range(self):
         path = self.docx([(None, "x")])

@@ -21,17 +21,23 @@ RECOMMEND_MAX = 3
 DONE_PERCENT = 65
 IDLE_S = 3600
 
-# They reorder the text around them, so what is shown is not what is there.
-_DIRECTION = frozenset("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e"
-                       "\u2066\u2067\u2068\u2069")
+# The two joiners that real scripts and emoji need.
+_JOINERS = "\u200c\u200d"
+
+
+def invisible(char: str) -> bool:
+    """A character that is not seen, so it could hide words from the user or
+    reorder them: a format character, a tag or a variation selector supplement."""
+    return ("\U000e0000" <= char <= "\U000e0fff"
+            or (unicodedata.category(char) == "Cf" and char not in _JOINERS))
 
 
 def clean(text: str, limit: int) -> str:
     """One line of plain text, at most `limit` characters."""
     # Cs: half of a surrogate pair, which cannot be printed.
     plain = "".join(
-        " " if char in _DIRECTION or unicodedata.category(char) in ("Cc", "Cs")
-        else char for char in text)
+        " " if unicodedata.category(char) in ("Cc", "Cs") else char
+        for char in text if not invisible(char))
     plain = " ".join(plain.split())
     return plain if len(plain) <= limit else plain[:limit - 1] + "…"
 
