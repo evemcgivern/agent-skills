@@ -319,6 +319,28 @@ class DocumentTest(CliBase):
         self.assertEqual(self.check_json("--", new)["ticked"], 1)
         self.assertIn(f"study-{'0' * 16}.json", self.doc_files())
 
+    def link_in_place_of(self, doc: Path, target: Path) -> None:
+        doc.unlink()
+        try:
+            doc.symlink_to(target)
+        except (OSError, NotImplementedError):
+            self.skipTest("links cannot be made here")
+
+    def test_a_link_to_another_file_does_not_take_the_progress(self):
+        doc = self.cut3()
+        key = self.key(doc)
+        other = self.write_doc("other.md", "something else\n")
+        self.link_in_place_of(doc, other)
+        self.assertEqual(self.check_json("--", other)["status"], "new")
+        self.assertEqual(self.doc_files(), [f"study-{key}.json"])
+
+    def test_a_link_left_by_a_move_does_not_lose_the_progress(self):
+        doc = self.cut3()
+        new = self.write_doc("renamed.md", doc.read_text())
+        self.link_in_place_of(doc, new)
+        self.assertEqual(self.check_json("--", new)["status"], "moved")
+        self.assertEqual(self.doc_files(), [f"study-{self.key(new)}.json"])
+
     def test_another_letter_case_of_the_same_file_keeps_the_ticks(self):
         if not self.write_doc("Probe", "x").with_name("probe").exists():
             self.skipTest("letter case matters here")

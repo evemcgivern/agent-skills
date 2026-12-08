@@ -115,7 +115,10 @@ def find_elsewhere(path: Path,
         if doc.kind != "file" or not doc.path:
             continue
         try:
-            if os.path.samefile(doc.path, path):  # such as another letter case
+            if os.path.samefile(doc.path, path) and (  # as in another case
+                    # A link put there since may lead to another document.
+                    not os.path.islink(doc.path)
+                    or (mark is not None and doc.fingerprint == mark)):
                 return key, doc
         except (FileNotFoundError, NotADirectoryError):
             if mark is not None and doc.fingerprint == mark:
