@@ -47,12 +47,20 @@ def _xml(path: Path) -> bytes:
     return content
 
 
+def _hidden(element: ElementTree.Element) -> bool:
+    """A run formatted as Hidden."""
+    if element.tag != _W + "r":
+        return False
+    mark = element.find(f"{_W}rPr/{_W}vanish")
+    return mark is not None and mark.get(_W + "val") not in ("0", "false", "off")
+
+
 def _walk(top: ElementTree.Element, skip: set[str]):
     """The elements under `top` in document order, leaving out whole subtrees."""
     waiting = list(reversed(top))
     while waiting:
         element = waiting.pop()
-        if element.tag in skip:
+        if element.tag in skip or _hidden(element):
             continue
         yield element
         waiting.extend(reversed(element))

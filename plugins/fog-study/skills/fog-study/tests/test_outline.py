@@ -132,6 +132,10 @@ class CleanTest(unittest.TestCase):
         self.assertEqual(outline.clean(f"a{hidden}b{unseen}c", 120), "abc")
         self.assertEqual(outline.clean("a\u200cb\u200dc", 120), "a\u200cb\u200dc")
 
+    def test_clean_keeps_visible_arabic_signs(self):
+        signs = "\u0600\u0601\u0602\u0603\u0604\u0605\u06dd"
+        self.assertEqual(outline.clean(signs, 120), signs)
+
     def test_clean_keeps_joined_emoji(self):
         self.assertEqual(outline.clean("👩‍💻 it's", 120), "👩‍💻 it's")
 

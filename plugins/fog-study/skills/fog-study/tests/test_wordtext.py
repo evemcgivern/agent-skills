@@ -108,6 +108,29 @@ class Paragraphs(WordBase):
         path = self.docx([(None, words), (None, hidden)])
         self.assertEqual(wordtext.paragraphs(path), ["ab \u200c\u200d"])
 
+    def test_runs_formatted_as_hidden_are_left_out(self):
+        def marked(text, mark):
+            return f"<w:r><w:rPr>{mark}</w:rPr><w:t>{text}</w:t></w:r>"
+
+        hidden = "".join(marked("no", mark) for mark in (
+            "<w:vanish/>", '<w:vanish w:val="1"/>', '<w:vanish w:val="true"/>',
+            '<w:vanish w:val="on"/>'))
+        shown = "".join(marked("y", f'<w:vanish w:val="{value}"/>')
+                        for value in ("0", "false", "off"))
+        box = f"<w:txbxContent>{para(None, 'boxed')}</w:txbxContent>"
+        body = (f"<w:p>{run('a')}{hidden}{shown}</w:p>"
+                f"<w:p>{marked('gone', '<w:vanish/>')}</w:p>"
+                f"<w:p><w:r><w:rPr><w:vanish/></w:rPr>{box}</w:r></w:p>"
+                "<w:p><w:pPr><w:rPr><w:vanish/></w:rPr></w:pPr>"
+                f"{run('the mark only')}</w:p>")
+        self.assertEqual(wordtext.paragraphs(self.zipped(document(body))),
+                         ["ayyy", "the mark only"])
+
+    def test_visible_arabic_signs_are_kept(self):
+        signs = "\u0600\u0601\u0602\u0603\u0604\u0605\u06dd"
+        path = self.docx([(None, signs)])
+        self.assertEqual(wordtext.paragraphs(path), [signs])
+
     def test_parts_keep_paragraphs_whole(self):
         half = "x" * (wordtext.PART_CHARS // 2)
         long = "y" * (wordtext.PART_CHARS + 1)

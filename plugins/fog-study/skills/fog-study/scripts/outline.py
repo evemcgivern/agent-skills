@@ -23,13 +23,15 @@ IDLE_S = 3600
 
 # The two joiners that real scripts and emoji need.
 _JOINERS = "\u200c\u200d"
+# Arabic signs that are seen, though they count as format characters.
+_SEEN_SIGNS = "\u0600\u0601\u0602\u0603\u0604\u0605\u06dd"
 
 
 def invisible(char: str) -> bool:
     """A character that is not seen, so it could hide words from the user or
     reorder them: a format character, a tag or a variation selector supplement."""
     return ("\U000e0000" <= char <= "\U000e0fff"
-            or (unicodedata.category(char) == "Cf" and char not in _JOINERS))
+            or (unicodedata.category(char) == "Cf" and char not in _JOINERS + _SEEN_SIGNS))
 
 
 def clean(text: str, limit: int) -> str:
