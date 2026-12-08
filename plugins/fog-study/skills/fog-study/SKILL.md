@@ -98,7 +98,7 @@ If your last reply asked for something else (such as running a command), ask "Th
   - Until `where` has shown the next piece, "finished" or "skip" also means run `where`.
 - A `fog-study hook:` note that says a "skip" closed a check-in box: do nothing and add nothing.
 - "what next" and "next:" belong to brain-fog-horn.
-- If the script says the sitting closed after 60 idle minutes, repeat its line. Then say: "study" followed by the file name starts again where you left off.
+- If the script says the sitting closed after 60 idle minutes, repeat its lines. Then say: "study" followed by the file name starts again where you left off. The `File:` line names the file.
 
 ## "simpler"
 

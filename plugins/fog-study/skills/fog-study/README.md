@@ -86,6 +86,7 @@ The hook writes nothing. It never blocks or changes a message.
 
 - "finished", "skip", "where am I?" and "stop studying" count only while a sitting is open, as the whole message.
 - These words stop counting after 60 idle minutes. Your ticks stay. Say `study FILE` to go on.
+- If the agent still runs "finished" then, it ticks the piece you were shown and closes the sitting.
 - **65%:** about 65% of the pieces planned for this sitting, rounded up (2 of 3). A skipped piece still counts as planned. It says this once.
 
 **"simpler".** With the first piece, when brain-fog-horn is installed, you see: `Too hard to get through? Say "simpler". Check the original before you act on it.` It rewrites the current piece, not the last answer. Shorter text can drop details.

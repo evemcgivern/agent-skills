@@ -236,19 +236,59 @@ class SittingTest(CliBase):
         self.assertEqual(self.sitting()["doc"], self.key(second))
         self.assertEqual(self.doc_json(self.key(first))["ticked"], [0])
 
-    def test_idle_sitting_closes_and_keeps_ticks(self):
+    def go_idle(self) -> None:
+        self.edit_sitting(last_active=time.time() - outline.IDLE_S - 1)
+
+    def test_idle_sitting_closes_and_only_finished_ticks(self):
         doc = self.cut3()
-        for command in ("finished", "skip", "where", "stop"):
+        closed = [IDLE, f"File: {doc.resolve()}"]
+        for command in ("skip", "where", "stop"):
             self.out("sit", "--plan", "2", "--", doc)
-            self.edit_sitting(last_active=time.time() - outline.IDLE_S - 1)
-            self.assertEqual(self.out(command), [IDLE], command)
+            self.go_idle()
+            self.assertEqual(self.out(command), closed, command)
+            self.assertIsNone(self.sitting())
+            self.assertEqual(self.doc_json(self.key(doc))["ticked"], [], command)
+        self.out("sit", "--plan", "2", "--", doc)
+        self.go_idle()
+        self.assertEqual(self.out("finished"), ["Ticked: A.", *closed])
+        self.assertIsNone(self.sitting())
+        self.assertEqual(self.doc_json(self.key(doc))["ticked"], [0])
+
+    def test_idle_finished_does_not_tick_a_piece_not_shown(self):
+        doc = self.held_piece()
+        self.go_idle()
+        self.assertEqual(self.out("finished"),
+                         [IDLE, f"File: {doc.resolve()}"])
+        self.assertIsNone(self.sitting())
+        self.assertEqual(self.doc_json(self.key(doc))["ticked"], [0, 1])
+
+    def test_idle_pasted_text_has_no_file_line(self):
+        self.out("cut", "--pasted", "--", "Notes", "A", "1", "B", "2")
+        self.out("sit", "--pasted", "--plan", "2", "--", "Notes")
+        self.go_idle()
+        self.assertEqual(self.out("finished"), ["Ticked: A.", IDLE])
+
+    def test_idle_file_line_is_cleaned(self):
+        doc = self.cut3()
+        self.out("sit", "--plan", "2", "--", doc)
+        data = {**self.doc_json(self.key(doc)), "path": "/a\x1b[2J\nb.md"}
+        store.write(store.doc_file(self.key(doc)), data)
+        self.go_idle()
+        self.assertEqual(self.out("where"), [IDLE, "File: /a [2J b.md"])
+
+    def test_an_idle_sitting_with_no_usable_document_still_closes(self):
+        doc = self.cut3()
+        for changes in ({"doc": "f" * 16}, {"doc": "../../etc"}):
+            self.out("sit", "--plan", "2", "--", doc)
+            self.edit_sitting(**changes)
+            self.go_idle()
+            self.assertEqual(self.out("finished"), [IDLE])
             self.assertIsNone(self.sitting())
         self.out("sit", "--plan", "2", "--", doc)
-        self.out("finished")
-        self.edit_sitting(last_active=time.time() - 3601)
-        self.assertEqual(self.out("finished"), [IDLE])
-        self.assertEqual(self.out("check", "--", doc)[0],
-                         "Saved progress: 1 of 3 ticked.")
+        self.go_idle()
+        store.doc_file(self.key(doc)).write_text("{")
+        self.assertEqual(self.out("where"), [IDLE])
+        self.assertIsNone(self.sitting())
 
     def test_every_sitting_command_refreshes_last_active(self):
         doc = self.write_doc("five.md", "x")

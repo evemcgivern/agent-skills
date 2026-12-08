@@ -155,11 +155,14 @@ def recall(key: str, title: str, path: Path | None,
     return doc, old_path
 
 
+def file_line(doc: outline.Doc) -> list[str]:
+    # A new session has only the printed lines, so name the file to read.
+    return [f"File: {shown(doc.path)}"] if doc.kind == "file" and doc.path else []
+
+
 def piece(doc: outline.Doc, current: int) -> list[str]:
-    # A new session has only these lines, so name the file to read.
-    named = [f"File: {shown(doc.path)}"] if doc.kind == "file" and doc.path else []
     return [*outline.window(doc, current), "",
-            *outline.piece_lines(doc, current), *named]
+            *outline.piece_lines(doc, current), *file_line(doc)]
 
 
 def stopped(doc: outline.Doc) -> str:
@@ -241,6 +244,35 @@ def sit(args: argparse.Namespace) -> list[str]:
     return piece(doc, planned[0])
 
 
+def sitting_doc(sitting: outline.Sitting) -> outline.Doc | None:
+    # The name goes into a file path, so it must look like one of ours.
+    if not re.fullmatch(r"[0-9a-f]{16}", sitting.doc):
+        return None
+    return saved_doc(sitting.doc)
+
+
+def close_idle(sitting: outline.Sitting, command: str, now: float) -> list[str]:
+    """Close a sitting left too long. A late "finished" still ticks the piece
+    that was shown."""
+    try:
+        doc = sitting_doc(sitting)
+    except store.NotSaved:
+        if command == "finished":
+            raise
+        doc = None
+    lines = []
+    current = sitting.current
+    if (command == "finished" and now - sitting.last_active > outline.IDLE_S
+            and doc is not None and not sitting.unshown
+            and current is not None and current < len(doc.pieces)
+            and current not in doc.ticked):
+        doc.ticked.add(current)
+        save_doc(sitting.doc, doc)
+        lines.append(f"Ticked: {doc.pieces[current].heading}.")
+    drop(sitting_file())
+    return [*lines, IDLE, *(file_line(doc) if doc else [])]
+
+
 def turn(args: argparse.Namespace) -> list[str]:
     """finished, skip, where and stop: the commands that need an open sitting."""
     sitting = load(sitting_file(), outline.Sitting)
@@ -248,11 +280,8 @@ def turn(args: argparse.Namespace) -> list[str]:
         return [NO_SITTING]
     now = time.time()
     if not outline.is_open(sitting, now):
-        drop(sitting_file())
-        return [IDLE]
-    # The name goes into a file path, so it must look like one of ours.
-    doc = (saved_doc(sitting.doc)
-           if re.fullmatch(r"[0-9a-f]{16}", sitting.doc) else None)
+        return close_idle(sitting, args.command, now)
+    doc = sitting_doc(sitting)
     if doc is None:
         drop(sitting_file())
         return [NO_SITTING]
