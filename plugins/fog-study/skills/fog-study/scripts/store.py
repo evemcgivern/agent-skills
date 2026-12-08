@@ -69,7 +69,8 @@ def resolve(raw: str) -> Path:
     return Path(raw).expanduser().resolve()
 
 
-def fingerprint(path: Path) -> str:
+def need_file(path: Path) -> None:
+    """Raise unless there is a regular file at the path."""
     # Look before opening: opening a pipe would wait for a writer for ever.
     try:
         mode = os.stat(path).st_mode
@@ -77,6 +78,10 @@ def fingerprint(path: Path) -> str:
         raise NotFound(str(path)) from None
     if not stat.S_ISREG(mode):
         raise NotAFile(str(path))
+
+
+def fingerprint(path: Path) -> str:
+    need_file(path)
     digest = hashlib.sha256()
     with open(path, "rb") as source:
         while chunk := source.read(CHUNK):

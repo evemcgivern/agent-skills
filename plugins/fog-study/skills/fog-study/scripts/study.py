@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import outline  # noqa: E402
 import store  # noqa: E402
+import wordtext  # noqa: E402
 
 PATH_SHOWN = 4096
 NO_SITTING = "No study sitting is open."
@@ -312,6 +313,29 @@ def forget(args: argparse.Namespace) -> list[str]:
     return [f"Forgot the progress for {doc.title}."]
 
 
+def text(args: argparse.Namespace) -> list[str]:
+    """A part of a Word file's text, for the agent to read. Nothing is saved."""
+    _, _, path = locate(args.source, False)
+    if path.suffix.lower() != ".docx":
+        raise Problem("Only .docx Word files can be read here.")
+    try:
+        paras = wordtext.paragraphs(path)
+    except wordtext.NotWord:
+        raise Problem("This Word file could not be read.") from None
+    except OSError:
+        raise Problem(f"Cannot read: {shown(path)}") from None
+    found = wordtext.parts(paras)
+    try:
+        number = int(args.part)
+    except ValueError:
+        number = 0
+    if not 1 <= number <= len(found):
+        raise Problem(f"No part {args.part}: this file has {len(found)}.")
+    first = 1 + sum(map(len, found[:number - 1]))
+    return [*(f"¶{n} {para}" for n, para in enumerate(found[number - 1], first)),
+            f"Part {number} of {len(found)}."]
+
+
 def parser() -> argparse.ArgumentParser:
     top = argparse.ArgumentParser(prog="study.py", description=__doc__)
     commands = top.add_subparsers(dest="command", required=True)
@@ -337,6 +361,9 @@ def parser() -> argparse.ArgumentParser:
     for name in ("finished", "skip", "where", "stop"):
         add(name, turn)
     add("forget", forget, pasted=True).add_argument("source", nargs="?")
+    sub = add("text", text)
+    sub.add_argument("--part", default="1")
+    sub.add_argument("source")
     return top
 
 
