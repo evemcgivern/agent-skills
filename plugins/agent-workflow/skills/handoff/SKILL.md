@@ -63,13 +63,19 @@ motivating problem. Not "what we're doing" but "what makes this worth doing."}
 5-10 bullets. Every bullet names a specific artifact: PR number, issue number,
 file path, commit SHA, or named decision. No "worked on" vagueness.
 
+## Failed attempts (do NOT repeat)
+- {YYYY-MM-DD} {what was tried and why it failed}
+
+Omit this section entirely if there are none.
+
 ## Locked-in decisions (do NOT re-litigate)
-- {decision with one-line rationale}
+- {YYYY-MM-DD} {decision with one-line rationale}
 
 Choices already made that the fresh session might reopen. Include the rationale,
 not just the conclusion — the logic is what stops it being re-argued.
 
 ## In-flight state
+- **Checked**: {YYYY-MM-DD, the date of the probes; re-verify if older than 7 days}
 - **Branch**: {branch-name}
 - **Uncommitted**: {file list or "clean"}
 - **Unpushed**: {commit list or "up to date"}
@@ -114,6 +120,14 @@ After the block, add exactly one line:
 
 Nothing else. No explanation, no commentary, no offer to follow up — the output
 is a thing to paste, and anything after it is noise the user has to scroll past.
+
+## Notes file (only if installed)
+
+If `command -v agent-handoff` finds the command, run `agent-handoff path`.
+Add the goal, decisions, failed attempts, done work, next step and constraints
+to those files, with a date on each entry. Then run `agent-handoff save`. Do
+this before you print the block. If the command is not installed, skip this
+section and say nothing about it.
 
 ## Arguments
 
