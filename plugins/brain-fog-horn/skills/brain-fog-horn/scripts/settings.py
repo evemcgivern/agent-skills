@@ -5,8 +5,8 @@ minutes (0 is off), the focus sound and motion in the games. focus.json holds
 only what is needed to not repeat a box or to take its reply: the top 3 for
 today, a box waiting for an answer, the time of the last check-in, the sessions
 that were already looked at, a break offer, the session and time of the last
-check-in box closed with a word such as "skip", a cat counter and the last tip. It
-never holds the word of an energy answer. After "medium" it holds a yes or no
+check-in box closed with a word such as "skip", a cat counter and the last tip.
+It never holds the word of an energy answer. After "medium" it holds a yes or no
 mark (offer_cards) that cards were offered, so the mark shows that answer.
 
 Both are read safely: a missing, bad or odd file gives the defaults, never an

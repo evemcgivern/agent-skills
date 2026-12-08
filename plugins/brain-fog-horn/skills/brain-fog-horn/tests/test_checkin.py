@@ -221,6 +221,16 @@ class Answers(Base):
                 self.assertEqual((check["sid"], check["closed"], check["closed_at"]),
                                  ("", "s1", at))
 
+    def test_a_late_dismiss_records_no_closed_box(self):
+        self.asked("s1")
+        state = self.state()
+        state["checkin"]["at"] -= 3600
+        self.write_state(**state)
+        self.assertIsNone(self.say("no", session_id="s1"))
+        check = self.state()["checkin"]
+        self.assertEqual(check["sid"], "")  # the old box is still closed
+        self.assertNotIn("closed", check)
+
     def test_energy_answer_records_no_closed_box(self):
         self.asked("s1")
         self.say("medium", session_id="s1")
