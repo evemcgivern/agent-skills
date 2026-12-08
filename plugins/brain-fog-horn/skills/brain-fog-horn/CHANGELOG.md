@@ -1,5 +1,12 @@
 # Changelog: brain-fog-horn
 
+## [0.4.0](https://github.com/evemcgivern/agent-skills/compare/brain-fog-horn-v0.3.0...brain-fog-horn-v0.4.0) (2026-12-08)
+
+
+### Features
+
+* **fog-study:** add the study companion ([#151](https://github.com/evemcgivern/agent-skills/issues/151)) ([a291461](https://github.com/evemcgivern/agent-skills/commit/a2914616e7478582b19aec8af98248c76de0095f))
+
 ## [0.3.0](https://github.com/evemcgivern/agent-skills/compare/brain-fog-horn-v0.2.0...brain-fog-horn-v0.3.0) (2026-12-07)
 
 
