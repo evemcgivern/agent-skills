@@ -16,7 +16,7 @@ Get through a big document in small pieces. Tick each one off. Stop when it is g
 | "where am I?" | Shows the list (5 pieces at most) and the current piece |
 | "simpler" or "explain like I'm 10" | Rewrites the current piece in plain words (needs brain-fog-horn) |
 | "stop studying" | Ends the sitting. Ticks stay |
-| "forget this document" | Removes that document's progress. Your app asks you first, unless your settings skip prompts |
+| "forget this document" | Removes that document's progress. In Claude Code it asks you first, unless your settings skip prompts. In Codex, your approval settings decide. |
 
 **It also does this by itself:**
 
@@ -88,11 +88,11 @@ Then say `study FILE`.
 | **Update** | `study-sitting.json` | The script, as you go. A new sitting replaces the old one |
 | **Update** | brain-fog-horn's `focus.json` | brain-fog-horn's timer pane, at 10 minutes, so its check-in waits |
 | **Update** | A moved file's progress goes to its new path (the file under the old name is removed) | The script, when it finds the same file moved |
-| **Delete** | `study-<key>.json` | "forget this document", or "Forget it" or "Cut it again" on a fully ticked document. All run `forget`, which asks first |
+| **Delete** | `study-<key>.json` | "forget this document", or "Forget it" or "Cut it again" on a fully ticked document. All run `forget`, which asks first in Claude Code |
 | **Delete** | Lock and temporary files | The script, after each save. A lock older than 30 seconds is cleared |
 | **Delete** | `study-sitting.json` | "stop studying", the last piece, cutting or forgetting that document, or your next study phrase after 60 idle minutes |
 | **Run** | `study.py` `check`, `cut`, `keep`, `text`, `sit`, `finished`, `skip`, `where`, `stop` | The agent. 27 command forms are pre-approved in Claude Code: these 9, each with `python3`, `python` and `py -3`. They run without a permission prompt. `text` can read any `.docx` you or the agent names |
-| **Run** | `study.py forget` | The agent. Not pre-approved, so it asks you first. A mode or allow rule that skips prompts skips this one too |
+| **Run** | `study.py forget` | The agent. Not pre-approved in Claude Code, so it asks you first there, unless a mode or allow rule skips prompts. In Codex, your approval settings decide. |
 | **Run** | `study_hook.py`, with `python3`, `python` or `py` | The Claude Code plugin, on every message |
 | **Run** | brain-fog-horn's `fog.py focus --check`, which opens a pane and sends the notification | The agent, once for each sitting. See [brain-fog-horn](../../../brain-fog-horn/skills/brain-fog-horn/README.md#what-it-reads-writes-changes-and-deletes) |
 

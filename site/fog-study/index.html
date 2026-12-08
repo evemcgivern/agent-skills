@@ -116,7 +116,7 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
     <tr><td>"where am I?"</td><td>Shows the list (5 pieces at most) and the current piece</td></tr>
     <tr><td>"simpler" or "explain like I'm 10"</td><td>Rewrites the current piece in plain words (needs brain-fog-horn). Shorter text can drop details, so check the original</td></tr>
     <tr><td>"stop studying"</td><td>Ends the sitting. Ticks stay</td></tr>
-    <tr><td>"forget this document"</td><td>Removes that document's progress. Your app asks you first, unless your settings skip prompts</td></tr>
+    <tr><td>"forget this document"</td><td>Removes that document's progress. In Claude Code it asks you first, unless your settings skip prompts. In Codex, your approval settings decide.</td></tr>
   </table></div>
   <ul>
     <li>A <strong>sitting</strong> is one round of study: the pieces you planned.</li>
@@ -180,7 +180,7 @@ scripts/install.sh --target codex fog-study brain-fog-horn</code></pre>
   <h3>Delete</h3>
   <div class="wide"><table>
     <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
-    <tr><td><code>study-&lt;key&gt;.json</code></td><td>"forget this document", or "Forget it" or "Cut it again" on a fully ticked document. All run <code>forget</code>, which asks first</td></tr>
+    <tr><td><code>study-&lt;key&gt;.json</code></td><td>"forget this document", or "Forget it" or "Cut it again" on a fully ticked document. All run <code>forget</code>, which asks first in Claude Code</td></tr>
     <tr><td><code>study-sitting.json</code></td><td>"stop studying", the last piece, cutting or forgetting that document, or your next study phrase after 60 idle minutes</td></tr>
     <tr><td>Lock and temporary files</td><td>The script, after each save. A lock older than 30 seconds is cleared</td></tr>
   </table></div>
@@ -188,7 +188,7 @@ scripts/install.sh --target codex fog-study brain-fog-horn</code></pre>
   <div class="wide"><table>
     <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
     <tr><td><code>check</code>, <code>cut</code>, <code>keep</code>, <code>text</code>, <code>sit</code>, <code>finished</code>, <code>skip</code>, <code>where</code>, <code>stop</code> in <code>study.py</code></td><td>The agent. 27 command forms are pre-approved in Claude Code: these 9, each with <code>python3</code>, <code>python</code> and <code>py -3</code>. <code>text</code> can read any <code>.docx</code> you or the agent names</td></tr>
-    <tr><td><code>study.py forget</code></td><td>The agent. It asks you first. A mode or allow rule that skips prompts skips this one too</td></tr>
+    <tr><td><code>study.py forget</code></td><td>The agent. Not pre-approved in Claude Code, so it asks you first there, unless a mode or allow rule skips prompts. In Codex, your approval settings decide.</td></tr>
     <tr><td><code>study_hook.py</code></td><td>The Claude Code plugin, on every message. It writes nothing, and never blocks or changes a message</td></tr>
     <tr><td>brain-fog-horn's <code>fog.py focus --check</code>, which opens a pane and sends the notification</td><td>The agent, once for each sitting</td></tr>
   </table></div>
@@ -198,14 +198,14 @@ scripts/install.sh --target codex fog-study brain-fog-horn</code></pre>
   <details>
   <summary>Claude Code CLI (terminal, not the desktop app)</summary>
   <figure>
-    <img src="architecture.svg" alt="How fog-study works in Claude Code. You say a study phrase. The plugin hook reads each message. Claude loads the skill, reads your document, which then goes to your model provider, and runs study.py, which keeps study- files on your computer, and brain-fog-horn's fog.py, which opens a 10 minute timer pane. A star marks what was not seen live: the hook and the notification.">
+    <img src="architecture.svg" alt="How fog-study works in Claude Code. You say a study phrase. The plugin hook reads each message. Claude loads the skill, reads your document, which then goes to your model provider, and runs study.py, which keeps study- files on your computer, and brain-fog-horn's fog.py, which opens a 10 minute timer pane. A star marks what was not seen live: the hook, the notification, PDF, Word and pasted text.">
     <figcaption>Your document goes to your model provider when Claude reads it. A star means not seen live. <a href="architecture.html">Open the full page</a>.</figcaption>
   </figure>
   </details>
   <details>
   <summary>Codex CLI (terminal)</summary>
   <figure>
-    <img src="architecture-codex.svg" alt="How fog-study works in Codex. You say a study phrase. A hook runs only if you add it yourself. The agent loads the skill, reads your document, which then goes to your model provider, and runs study.py, which keeps study- files on your computer, and brain-fog-horn's fog.py, which opens a 10 minute timer pane. A dashed box or a star marks what was not seen live: the hook and the notification.">
+    <img src="architecture-codex.svg" alt="How fog-study works in Codex. You say a study phrase. A hook runs only if you add it yourself. The agent loads the skill, reads your document, which then goes to your model provider, and runs study.py, which keeps study- files on your computer, and brain-fog-horn's fog.py, which opens a 10 minute timer pane. A dashed box is optional. A star marks what was not seen live: the hook, the notification, PDF, Word and pasted text.">
     <figcaption>The hook is optional in Codex. A dashed box is optional. A star means not seen live. <a href="architecture-codex.html">Open the full page</a>.</figcaption>
   </figure>
   </details>
