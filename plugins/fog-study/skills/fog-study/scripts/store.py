@@ -89,13 +89,19 @@ def read(path: Path) -> dict | None:
             raise NotSaved("not a file", path)
         found = json.loads(path.read_bytes().decode("utf-8-sig"))
     except FileNotFoundError:
+        if os.path.islink(path):
+            raise NotSaved("a link to nothing", path) from None
         return None
     except (OSError, ValueError, RecursionError) as error:
         raise NotSaved(f"cannot read it: {error}", path) from error
-    if not (isinstance(found, dict) and type(found.get("format")) is int
-            and found["format"] == FORMAT):
+    if not _ours(found):
         raise NotSaved("not a fog-study file", path)
     return found
+
+
+def _ours(data: object) -> bool:
+    return (isinstance(data, dict) and type(data.get("format")) is int
+            and data["format"] == FORMAT)
 
 
 @contextmanager
@@ -131,6 +137,8 @@ def _locked(path: Path):
 
 def write(path: Path, data: dict) -> None:
     """Replace the file in one step, unless it is not ours."""
+    if not _ours(data):
+        raise NotSaved("not fog-study data", path)
     content = json.dumps(data).encode("utf-8")
     temp = path.with_name(f".{path.name}.{secrets.token_hex(4)}.tmp")
     try:

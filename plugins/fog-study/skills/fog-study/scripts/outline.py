@@ -136,7 +136,7 @@ class Sitting:
             _need_shape(type(when) in (int, float) and abs(when) < 1e15)
             return cls(
                 _text(data["doc"]),
-                [_index(n) for n in _list(data["planned"])],
+                list(dict.fromkeys(_index(n) for n in _list(data["planned"]))),
                 {_index(n) for n in _list(data["skipped"])},
                 None if current is None else _index(current),
                 data["said_done"],
@@ -190,7 +190,7 @@ def need(planned: int) -> int:
 def done_now(doc: Doc, sitting: Sitting) -> bool:
     """True when it is time to say, once, that the sitting counts as done."""
     ticked = sum(1 for i in sitting.planned if i in doc.ticked)
-    return not sitting.said_done and ticked >= need(len(sitting.planned))
+    return bool(sitting.planned) and not sitting.said_done and ticked >= need(len(sitting.planned))
 
 
 def count_line(doc: Doc) -> str:

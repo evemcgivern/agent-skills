@@ -39,6 +39,11 @@ class DoneTest(unittest.TestCase):
         self.assertFalse(outline.done_now(doc, sitting))
 
 
+    def test_an_empty_plan_is_never_done(self):
+        sitting = outline.Sitting("k", [], set(), None, False, 0.0)
+        self.assertFalse(outline.done_now(make_doc(2), sitting))
+
+
 class PlanTest(unittest.TestCase):
     def test_plan_takes_the_first_unticked_in_order(self):
         doc = make_doc(6)
@@ -178,6 +183,10 @@ class JsonTest(unittest.TestCase):
         self.assertEqual(data, {"format": 1, "doc": "k", "planned": [0, 2], "skipped": [2],
                                 "current": None, "said_done": True, "last_active": 12.5})
         self.assertEqual(outline.Sitting.from_json(data), sitting)
+
+    def test_a_planned_number_is_kept_once_in_order(self):
+        data = outline.Sitting("k", [2, 0, 2, 0, 1], set(), 0, False, 1.0).to_json()
+        self.assertEqual(outline.Sitting.from_json(data).planned, [2, 0, 1])
 
     def test_sitting_of_a_bad_shape_is_refused(self):
         good = outline.Sitting("k", [0], set(), 0, False, 1.0).to_json()

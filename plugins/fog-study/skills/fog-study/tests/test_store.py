@@ -74,6 +74,36 @@ class Files(Base):
                             for p in self.dir.iterdir()))
         self.assertEqual([p.name for p in self.dir.iterdir()], [path.name])
 
+    @unittest.skipUnless(hasattr(os, "symlink") and os.name != "nt", "no symlinks")
+    def test_a_dangling_link_is_not_a_missing_file(self):
+        path = store.doc_file(KEY)
+        path.symlink_to(self.dir / "gone")
+        with self.assertRaises(store.NotSaved):
+            store.read(path)
+        with self.assertRaises(store.NotSaved):
+            store.write(path, {"format": 1})
+        self.assertTrue(path.is_symlink())
+
+    def test_data_without_our_format_is_not_written(self):
+        path = store.doc_file(KEY)
+        for data in ({}, {"format": 2}, {"format": True}, {"format": "1"}):
+            with self.assertRaises(store.NotSaved):
+                store.write(path, data)
+        self.assertEqual(list(self.dir.iterdir()), [])
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "no named pipes here")
+    def test_read_refuses_a_pipe_and_a_folder_without_opening_them(self):
+        pipe, folder = store.doc_file(KEY), store.doc_file("a" * 16)
+        os.mkfifo(pipe)
+        folder.mkdir()
+        opened = AssertionError("opened")
+        with mock.patch("builtins.open", side_effect=opened), \
+                mock.patch("io.open", side_effect=opened), \
+                mock.patch.object(Path, "read_bytes", side_effect=opened):
+            for path in (pipe, folder):
+                with self.assertRaises(store.NotSaved):
+                    store.read(path)
+
     def test_write_makes_the_data_folder(self):
         os.environ["BRAIN_FOG_HORN_DIR"] = str(self.dir / "new")
         path = store.doc_file(KEY)
