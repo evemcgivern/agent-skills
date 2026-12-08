@@ -135,7 +135,7 @@ Your chat still goes to your model provider, as any chat does. That covers your 
 | **Update** | `ideas.md` and `board.md`: new lines, closed lines | The script, when you save, or say done, dropped or not today. Closed lines stay in the file |
 | **Update** | A linked `ideas.md` or `board.md`, for example in an Obsidian vault | The script writes to the file the link points to. Its lock and temporary files go next to that file |
 | **Update** | `settings.json` | The script, when you change top 3, check-ins, focus sound or motion |
-| **Update** | `focus.json`, `numbers.json`, `hidden.json`, `not_today.json` | The script and hooks, as boxes, numbers and closed or hidden items change |
+| **Update** | `focus.json`, `numbers.json`, `hidden.json`, `not_today.json` | The script and hooks, as boxes, numbers and closed or hidden items change. The check timer pane writes `focus.json` at time up |
 | **Update** | A pane file | The pane writes its own state and times. The message hook marks `missed_shown`, so a missed time-up line shows once |
 | **Update** | A broken `focus.json` (it starts with `{` but is not valid JSON) | Renamed to `focus.json.damaged` (numbered if taken), and a new one starts. Not in `~/.claude` or `~/.codex` |
 | **Update** | The Terminal window the tool opened for a timer (macOS) | When the timer closes, the pane clears the window and what scrolled off it |
@@ -673,7 +673,7 @@ After each step the agent writes: `I can open it or draft it for you. Say "help"
 
 ### Check timer (for fog-study)
 
-`fog.py focus --check` opens a 10 minute pane that sends one fixed notification, `10 minutes in. Where are you?`, and offers only `e = close`. It does not start while another timer is open, and says so.
+`fog.py focus --check` opens a 10 minute pane that sends one fixed notification, `10 minutes in. Where are you?`, and offers only `e = close`. At time up the pane also says `Answer in chat: "where am I?"`, and the [check-in](#check-ins) interval starts again (saved in `focus.json`), so a check-in does not ask right after it. It does not start while another timer is open, and says so.
 
 ### Where it opens
 

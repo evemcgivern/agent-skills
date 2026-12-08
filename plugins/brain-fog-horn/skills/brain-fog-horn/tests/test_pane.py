@@ -14,6 +14,7 @@ import fogfile
 import games
 import pane
 import runs
+import settings
 import stoptime
 import term
 from term import Key, Mouse
@@ -234,6 +235,27 @@ class TimerRun(Case):
         for label in KEYS:
             self.assertIn(label, terminal.text)
         self.assertNotIn(games.TOO_SMALL, terminal.text)
+
+
+class CheckRun(Case):
+    def test_hold_checkin_restarts_the_interval(self):
+        made = self.make("check", minutes=stoptime.CHECK_MINUTES)
+        self.write_state(checkin={"last": 1.0, "sid": "s1", "at": 2.0})
+        self.go(made, [wait(600), press("e")])
+        # A box already asked keeps its answer.
+        self.assertEqual(self.state()["checkin"],
+                         {"last": START + 600, "sid": "s1", "at": 2.0})
+
+    def test_hold_checkin_failure_does_not_stop_the_pane(self):
+        made = self.make("check", minutes=stoptime.CHECK_MINUTES)
+        with mock.patch.object(settings, "update_state",
+                               side_effect=RuntimeError("held")) as update:
+            terminal = self.go(made, [wait(600), press("e")])
+        update.assert_called_once()
+        self.assertEqual(self.sent, [stoptime.CHECK_TEXT])
+        self.assertIn(stoptime.CHECK_TEXT, terminal.text)
+        self.assertTrue(terminal.exited)
+        self.assertIsNone(runs.load(made.id))
 
 
 class Front(Case):

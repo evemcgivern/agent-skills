@@ -1,8 +1,8 @@
 """The focus timer and the study check.
 
 It only turns input and a time into lines of text and a list of actions:
-"notify:<text>", "front", "chime", "save" and "close". The pane carries them
-out.
+"notify:<text>", "front", "chime", "save", "hold_checkin" and "close". The pane
+carries them out.
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ CHECK_MINUTES = 10
 BAR_CELLS = 10
 
 CHECK_TEXT = "10 minutes in. Where are you?"
+CHAT_LINE = 'Answer in chat: "where am I?"'
 CANCEL_TEXT = "Focus run cancelled."
 
 _GO, _MORE, _END = "g = switch now", "m = 5 more minutes", "e = close"
@@ -133,9 +134,11 @@ class Timer:
         self.pane.timeup_at = now
         self.pane.missed_shown = False
         self._keys = None
-        text = CHECK_TEXT if self.pane.kind == "check" else time_up_text(self._then)
+        check = self.pane.kind == "check"
+        text = CHECK_TEXT if check else time_up_text(self._then)
         chime = ["chime"] if self.pane.sound else []
-        return [f"notify:{text}", "front", *chime, "save"]
+        hold = ["hold_checkin"] if check else []  # one question at a time
+        return [f"notify:{text}", "front", *chime, "save", *hold]
 
     def frame(self, cols: int, rows: int, now: float) -> list[str]:
         self.bold, self._keys = set(), None
@@ -186,7 +189,7 @@ class Timer:
             if check:
                 return [left, "Study check"], "", []
             return [left], f"Then: {self._then}", []
-        head = [CHECK_TEXT] if check else ["Time is up."]
+        head = [CHECK_TEXT, CHAT_LINE] if check else ["Time is up."]
         sent = []
         if self._sent is not None:
             sent = ["Notification sent." if self._sent
