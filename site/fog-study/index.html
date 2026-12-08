@@ -101,10 +101,10 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
     <li><strong>Counts about 65% as done.</strong> You stop or go on</li>
     <li><strong>Keeps your place</strong> between sessions</li>
   </ul>
-  <p class="callout"><strong>This is not medical advice.</strong> It is not clinically tested. It has had one live try, and <a href="#tried">much was not seen</a>.</p>
+  <p class="callout"><strong>This is not medical advice.</strong> It is not clinically tested. It has had one live try, and much was not seen.</p>
 
   <nav aria-label="On this page">
-    <p><strong>Jump to:</strong> <a href="#say">What you can say</a> · <a href="#install">Install</a> · <a href="#files">What it touches</a> · <a href="#how">How it works</a> · <a href="#tried">What was tried</a> · <a href="#limits">Limits</a></p>
+    <p><strong>Jump to:</strong> <a href="#say">What you can say</a> · <a href="#install">Install</a> · <a href="#files">What it touches</a> · <a href="#how">How it works</a> · <a href="#limits">Limits</a></p>
   </nav>
 
   <h2 id="say">What you can say</h2>
@@ -209,25 +209,6 @@ scripts/install.sh --target codex fog-study brain-fog-horn</code></pre>
     <figcaption>The hook is optional in Codex. A dashed box is optional. A star means not seen live. <a href="architecture-codex.html">Open the full page</a>.</figcaption>
   </figure>
   </details>
-
-  <h2 id="tried">What was tried</h2>
-  <p><strong>One live try,</strong> on 2026-12-07, on one Mac, in macOS Terminal. The rest has only automated tests.</p>
-  <p><strong>Seen in Claude Code</strong> (both plugins loaded with <code>--plugin-dir</code> from the fog-study branch, auto mode, one Markdown file):</p>
-  <ul>
-    <li>It asked how many pieces, and showed a list with ticks.</li>
-    <li>"simpler" rewrote the current piece.</li>
-    <li>"finished" ticked.</li>
-    <li>The "counts as done" question came at 2 of 3. "Go on" showed the next piece without ticking it.</li>
-    <li>A new session remembered 2 of 9.</li>
-    <li>The 10-minute check opened a timer window.</li>
-  </ul>
-  <p><strong>Seen in Codex</strong> (skill folder copied to <code>~/.agents/skills</code>, no fog-study hook, brain-fog-horn plugin installed):</p>
-  <ul>
-    <li>It remembered the 2 of 9 saved from Claude Code.</li>
-    <li>It showed a piece, a timer window and the "simpler" line.</li>
-    <li>"finished" ticked 3 of 9 and showed piece 4.</li>
-  </ul>
-  <p><strong>Not seen:</strong> the 10-minute notification, forgetting a document and its permission prompt, Word, PDF or pasted text, whether any hook fired, and the default permission mode.</p>
 
   <h2 id="limits">Limits</h2>
   <ul>

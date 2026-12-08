@@ -37,7 +37,7 @@ Get through a big document in small pieces. Tick each one off. Stop when it is g
 
 **How it works:** see the [Claude Code diagram](docs/architecture.svg) and the [Codex diagram](docs/architecture-codex.svg). Both also come as a page you can download: [Claude Code](docs/architecture.html), [Codex](docs/architecture-codex.html).
 
-fog-study has had one live try, and much was not seen: see [Known limits](#known-limits). Not medical advice. Not clinically tested.
+fog-study has had one live try, and much was not seen. Not medical advice. Not clinically tested.
 
 **Needs brain-fog-horn** for the 10-minute check and for "simpler". Without it the rest still works. To add it: `claude plugin install brain-fog-horn@evemcgivern-skills`. Use its newest version: see [Known limits](#known-limits).
 
@@ -216,19 +216,6 @@ Ideas come from these two projects, both MIT License. No code was copied.
 
 ## Known limits
 
-- **One live try,** on 2026-12-07, on one Mac, in macOS Terminal. The rest has only automated tests.
-- **Seen in Claude Code** (both plugins loaded with `--plugin-dir` from the fog-study branch, auto mode, one Markdown file):
-  - It asked how many pieces, and showed a list with ticks.
-  - "simpler" rewrote the current piece.
-  - "finished" ticked.
-  - The "counts as done" question came at 2 of 3. "Go on" showed the next piece without ticking it.
-  - A new session remembered 2 of 9.
-  - The 10-minute check opened a timer window.
-- **Seen in Codex** (skill folder copied to `~/.agents/skills`, no fog-study hook, brain-fog-horn plugin installed):
-  - It remembered the 2 of 9 saved from Claude Code.
-  - It showed a piece, a timer window and the "simpler" line.
-  - "finished" ticked 3 of 9 and showed piece 4.
-- **Not seen:** the 10-minute notification, forgetting a document and its permission prompt, Word, PDF or pasted text, whether any hook fired, and the default permission mode.
 - **Other agents** are not tried.
 - **Windows, WSL and Linux** are not tried.
 - **Word files:** only `.docx`. Not read: images, footnotes, headers and footers, comments, list numbers, and text marked Hidden. Text hidden another way, such as by a style, is still read.

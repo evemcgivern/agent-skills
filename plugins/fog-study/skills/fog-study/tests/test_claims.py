@@ -9,6 +9,8 @@ import unittest
 import study_base
 
 README = (study_base.SKILL / "README.md").read_text(encoding="utf-8")
+PAGE = (study_base.SKILL.parents[3] / "site" / "fog-study" /
+        "index.html").read_text(encoding="utf-8")
 
 
 def section(text, heading):
@@ -27,23 +29,13 @@ class Claims(unittest.TestCase):
                       "Not tried in Codex", "Not yet tested in Codex"):
             self.assertNotIn(stale, README)
 
-    def test_live_try_says_what_was_seen_and_what_was_not(self):
-        limits = section(README, "## Known limits")
-        for needle in ("**One live try,** on 2026-12-07, on one Mac, in macOS Terminal.",
-                       "`--plugin-dir`", "auto mode, one Markdown file",
-                       "asked how many pieces", "a list with ticks",
-                       '"simpler" rewrote the current piece', '"finished" ticked.',
-                       'came at 2 of 3. "Go on" showed the next piece without ticking it',
-                       "A new session remembered 2 of 9",
-                       "The 10-minute check opened a timer window",
-                       "copied to `~/.agents/skills`, no fog-study hook",
-                       "remembered the 2 of 9 saved from Claude Code",
-                       'a piece, a timer window and the "simpler" line',
-                       '"finished" ticked 3 of 9 and showed piece 4'):
-            self.assertIn(needle, limits)
-        self.assertIn("**Not seen:** the 10-minute notification, forgetting a document "
-                      "and its permission prompt, Word, PDF or pasted text, whether any "
-                      "hook fired, and the default permission mode.", limits)
+    def test_there_is_no_what_was_tried_section(self):
+        for text in (README, PAGE):
+            for gone in ("What was tried", 'href="#tried"', "Seen in Claude Code",
+                         "Seen in Codex", "Not seen:"):
+                self.assertNotIn(gone, text)
+            for stale in ("fog-study is untested", "Nobody has tried"):
+                self.assertNotIn(stale, text)
 
     def test_credits_and_no_code_copied(self):
         for url in ("https://github.com/itsAalaa7/adhd-study-coach",
@@ -68,15 +60,14 @@ class Claims(unittest.TestCase):
         for kind in ("Create", "Read", "Update", "Delete", "Run"):
             self.assertIn(f"| **{kind}** |", files)
 
-    def test_page_says_what_was_tried_and_what_it_touches(self):
-        page = (study_base.SKILL.parents[3] / "site" / "fog-study" /
-                "index.html").read_text(encoding="utf-8")
-        for needle in ("2026-12-07", "Not seen", "the 10-minute notification",
-                       "default permission mode", "not medical advice", "model provider",
+    def test_page_says_what_it_touches(self):
+        for needle in ("one live try, and much was not seen",
+                       "Windows, WSL, Linux and other agents are not tried",
+                       "not medical advice", "model provider",
                        "<h3>Create</h3>", "<h3>Read</h3>", "<h3>Update</h3>",
                        "<h3>Delete</h3>", "<h3>Run</h3>", "asks you first", "File:",
                        "27 command forms"):
-            self.assertIn(needle.lower(), page.lower())
+            self.assertIn(needle.lower(), PAGE.lower())
 
     def test_pre_approved_count_matches_the_skill(self):
         skill = (study_base.SKILL / "SKILL.md").read_text(encoding="utf-8")
@@ -99,7 +90,7 @@ class Claims(unittest.TestCase):
 
     def test_known_limits(self):
         limits = section(README, "## Known limits")
-        for needle in ("One live try", "footnotes", "headers", "comments",
+        for needle in ("footnotes", "headers", "comments",
                        "list numbers", "Hidden", "same title", "lose one tick",
                        "Windows, WSL and Linux"):
             self.assertIn(needle, limits)
