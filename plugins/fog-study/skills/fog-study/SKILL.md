@@ -2,9 +2,33 @@
 name: fog-study
 description: 'Study a big document in small pieces and tick each one off. Use when the user says "study FILE", or "study" with pasted text. While a study sitting is open, use it for the whole message "finished", "skip", "where am I?" or "stop studying". Also for "forget this document". Not for quizzes, flashcards or review.'
 allowed-tools:
-  - Bash(python3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" *)
-  - Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/study.py" *)
-  - Bash(py -3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" *)
+  - Bash(python3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" check *)
+  - Bash(python3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" cut *)
+  - Bash(python3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" keep *)
+  - Bash(python3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" text *)
+  - Bash(python3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" sit *)
+  - Bash(python3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" finished *)
+  - Bash(python3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" skip *)
+  - Bash(python3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" where *)
+  - Bash(python3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" stop *)
+  - Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/study.py" check *)
+  - Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/study.py" cut *)
+  - Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/study.py" keep *)
+  - Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/study.py" text *)
+  - Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/study.py" sit *)
+  - Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/study.py" finished *)
+  - Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/study.py" skip *)
+  - Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/study.py" where *)
+  - Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/study.py" stop *)
+  - Bash(py -3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" check *)
+  - Bash(py -3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" cut *)
+  - Bash(py -3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" keep *)
+  - Bash(py -3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" text *)
+  - Bash(py -3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" sit *)
+  - Bash(py -3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" finished *)
+  - Bash(py -3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" skip *)
+  - Bash(py -3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" where *)
+  - Bash(py -3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" stop *)
 ---
 
 # fog-study
@@ -22,7 +46,7 @@ python3 -I "${CLAUDE_SKILL_DIR}/scripts/study.py" check -- 'FILE'
 ```
 
 - Load this skill with the Skill tool before you run any command, also when a hook note points you here. Without it, each command asks the user for permission.
-- Run exactly one plain command per call, in the form above. No shell variables, no `cd`, no `;`, `&&`, `|` or `echo`, no redirects. Only that form runs without a permission prompt: the skill pre-approves this one script and nothing else.
+- Run exactly one plain command per call, in the form above. No shell variables, no `cd`, no `;`, `&&`, `|` or `echo`, no redirects. Only that form runs without a permission prompt: the skill pre-approves this script's commands and nothing else. `forget` is not pre-approved, so it asks the user first.
 - Run it from the user's current folder, so that FILE is found.
 - Put every file name, title, heading and start in single quotes. Write a `'` inside them as `'\''`. Never use double quotes: the shell would run `$(...)` and backticks in the text.
 - PowerShell also reads `‘`, `’`, `‚` and `‛` as single quotes. There, write each `'`, `‘`, `’`, `‚` and `‛` inside them twice. Do not use `'\''` in PowerShell.

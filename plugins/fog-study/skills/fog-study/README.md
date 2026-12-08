@@ -64,7 +64,8 @@ Then say `study FILE`.
 | **Update** | A moved file's progress goes to its new path (the file under the old name is removed) | The script, when it finds the same file moved |
 | **Delete** | `study-<key>.json` | "forget this document" |
 | **Delete** | `study-sitting.json` | "stop studying", the last piece, cutting or forgetting that document, or your next study phrase after 60 idle minutes |
-| **Run** | `study.py` | The agent. No permission prompt in Claude Code: the skill pre-approves this one script |
+| **Run** | `study.py` `check`, `cut`, `keep`, `text`, `sit`, `finished`, `skip`, `where`, `stop` | The agent. These run without a permission prompt in Claude Code. `text` can read any `.docx` you or the agent names |
+| **Run** | `study.py forget` | The agent. Forgetting a document asks you first |
 | **Run** | `study_hook.py`, with `python3`, `python` or `py` | The Claude Code plugin, on every message |
 | **Run** | brain-fog-horn's `fog.py focus --check`, which opens a pane and sends the notification | The agent, once for each sitting. See [brain-fog-horn](../../../brain-fog-horn/skills/brain-fog-horn/README.md#what-it-reads-writes-changes-and-deletes) |
 

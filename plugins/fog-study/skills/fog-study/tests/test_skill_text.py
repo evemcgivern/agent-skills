@@ -60,9 +60,15 @@ class SkillText(unittest.TestCase):
         for phrase in ("study FILE", "finished", "skip", "where am I?",
                        "stop studying", "forget this document", "pasted"):
             self.assertIn(phrase, FIELDS["description"])
-        self.assertEqual(
-            ALLOWED, [f'Bash({p} -I "${{CLAUDE_SKILL_DIR}}/scripts/study.py" *)'
-                      for p in ("python3", "python", "py -3")])
+
+    def test_each_command_but_forget_is_pre_approved(self):
+        # A trailing " *" also matches the bare command, so one rule each.
+        self.assertEqual(ALLOWED, [
+            f'Bash({p} -I "${{CLAUDE_SKILL_DIR}}/scripts/study.py" {name} *)'
+            for p in ("python3", "python", "py -3")
+            for name in ("check", "cut", "keep", "text", "sit", "finished",
+                         "skip", "where", "stop")])
+        self.assertIn("`forget` is not pre-approved", section("Run the script"))
 
     def test_every_study_command_in_the_skill_parses(self):
         found = commands()
