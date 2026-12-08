@@ -153,6 +153,12 @@
       "version-file": "VERSION",
       "changelog-path": "CHANGELOG.md"
     },
+    "plugins/fog-study/skills/fog-study": {
+      "release-type": "simple",
+      "package-name": "fog-study",
+      "version-file": "VERSION",
+      "changelog-path": "CHANGELOG.md"
+    },
     "plugins/engineering-practices/skills/audit-background-processes": {
       "release-type": "simple",
       "package-name": "audit-background-processes",

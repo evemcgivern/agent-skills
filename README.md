@@ -1,6 +1,6 @@
 # Eve McGivern's Agent Skills
 
-[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Skills](https://img.shields.io/badge/skills-42-blue.svg)](#skills)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Skills](https://img.shields.io/badge/skills-43-blue.svg)](#skills)
 
 Skills for Claude Code, Codex and other agents that read `SKILL.md` folders (Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot and more), packaged as a Claude Code plugin marketplace. Each skill is a folder with a `SKILL.md`. [Compatibility](#compatibility) shows where each skill works; under [Install](#install), pick your tool and one click opens the steps.
 
@@ -23,7 +23,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 `.agents/skills` is read by Codex, Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot, OpenCode and Windsurf; Claude Code reads `.claude/skills` instead, and Cline reads `.cline/skills` or `.claude/skills`. Antigravity CLI replaced Gemini CLI for unpaid and Google One users on 2026-06-18.
 
 <details>
-<summary><b>All 42 skills</b> (✔ full, ◐ partial, ✖ no)</summary>
+<summary><b>All 43 skills</b> (✔ full, ◐ partial, ✖ no)</summary>
 
 | Skill | Plugin | Claude Code | Claude app | Codex | ChatGPT | Other agents |
 |---|---|:-:|:-:|:-:|:-:|:-:|
@@ -52,6 +52,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 | [`rationalization`](plugins/app-governance-kit/skills/rationalization/README.md) | app-governance-kit | ✔ | ✔ | ✔ | ✔ | ✔ |
 | [`software-lifecycle`](plugins/app-governance-kit/skills/software-lifecycle/README.md) | app-governance-kit | ✔ | ✖ | ✔ | ✖ | ✔ |
 | [`brain-fog-horn`](plugins/brain-fog-horn/skills/brain-fog-horn/README.md) | brain-fog-horn | ✔ | ✖ | ◐ | ✖ | ◐ |
+| [`fog-study`](plugins/fog-study/skills/fog-study/README.md) | fog-study | ✔ | ✖ | ◐ | ✖ | ◐ |
 | [`audit-background-processes`](plugins/engineering-practices/skills/audit-background-processes/README.md) | engineering-practices | ✔ | ✖ | ✔ | ✖ | ✔ |
 | [`background-jobs`](plugins/engineering-practices/skills/background-jobs/README.md) | engineering-practices | ✔ | ✔ | ✔ | ✔ | ✔ |
 | [`launch-chrome-debug`](plugins/engineering-practices/skills/launch-chrome-debug/README.md) | engineering-practices | ✔ | ✖ | ✔ | ✖ | ✔ |
@@ -86,6 +87,7 @@ claude plugin install role-ready-application@evemcgivern-skills
 claude plugin install app-governance-kit@evemcgivern-skills
 claude plugin install engineering-practices@evemcgivern-skills
 claude plugin install brain-fog-horn@evemcgivern-skills
+claude plugin install fog-study@evemcgivern-skills
 ```
 
 Inside a session, the same thing is `/plugin marketplace add evemcgivern/agent-skills`, then `/plugin install <plugin>@evemcgivern-skills`. Skills then appear as `/<plugin>:<skill>`, for example `/writing:clearly`.
@@ -124,7 +126,7 @@ These agents load `SKILL.md` folders directly. Copy the whole skill folder to th
 - Windsurf: `<repo>/.agents/skills/<skill>/`.
 - Cline: `<repo>/.cline/skills/<skill>/`, `<repo>/.claude/skills/<skill>/` or `~/.cline/skills/<skill>/`.
 
-Six skills have limits in these agents (agent-doctor, brain-fog-horn, efficient-frontier-routing, fable-chief-agent, orchestrator, stay-within-limits); see [Compatibility](#compatibility).
+Seven skills have limits in these agents (agent-doctor, brain-fog-horn, efficient-frontier-routing, fable-chief-agent, fog-study, orchestrator, stay-within-limits); see [Compatibility](#compatibility).
 </details>
 
 <details>
@@ -230,6 +232,12 @@ Everyday engineering skills: service debugging, background jobs, transactional e
 Save ideas the moment you have them, and see what is waiting on you and on other people across Claude Code and Codex sessions. It also has break games, a focus timer, tiny steps and a cleanup walk. New: "simpler" gives the last answer again in plain words. The break tools and the focus timer have had one live try on one Mac. Not medical advice. Not clinically tested.
 
 - [`brain-fog-horn`](plugins/brain-fog-horn/skills/brain-fog-horn/README.md) v0.2.0 — Save ideas by saying so, ask "where was I?", and see what is waiting on you and on someone else, in plain local Markdown files.
+
+### `fog-study`
+
+Work through a big document in small pieces with ticks, a 10-minute check and permission to stop at good enough. Companion to brain-fog-horn. Not medical advice. Untested.
+
+- [`fog-study`](plugins/fog-study/skills/fog-study/README.md) v0.1.0 — Study a big document in small pieces and tick each one off.
 
 ## Keeping versions current
 

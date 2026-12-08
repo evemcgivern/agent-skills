@@ -8,6 +8,7 @@ Most skills here are owner-authored and were copied from the owner's private sou
 - The `role-ready-application` skill's page-check wording, overflow cutting rule, keyword coverage report, posting scan and fresh-context reviewer ideas were informed by [ai-job-search](https://github.com/ai-job-search-dev/ai-job-search) (MIT, Mads Lorentzen). Behavior was rebuilt from its documentation and no code was copied. See [THIRD-PARTY.md](THIRD-PARTY.md).
 - `software-lifecycle` was authored by the owner as a thin companion for the owner's [software-lifecycle](https://github.com/evemcgivern/software-lifecycle) tool. It holds instructions only; the tool's code and data stay in that repository. See [THIRD-PARTY.md](THIRD-PARTY.md).
 - `brain-fog-horn` was written for this repository from the owner's design. It uses only the Python standard library.
+- `fog-study` was written for this repository from the owner's design. Ideas are credited to adhd-study-coach (MIT) and llm-driven-interactive-mind-map (MIT); no code was copied. See [THIRD-PARTY.md](THIRD-PARTY.md).
 - Skills that overlap the separate stylusnexus marketplace are not duplicated here.
 
 References to programming languages, frameworks, vendors, and open standards identify tools and formats; they do not imply endorsement or ownership.

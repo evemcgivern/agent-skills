@@ -1,0 +1,218 @@
+# fog-study
+
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](../../../../LICENSE) [![Version](https://img.shields.io/badge/version-0.1.0-informational.svg)](CHANGELOG.md)
+
+[![Claude: Code full, app no](https://img.shields.io/badge/Claude-Code%20%E2%9C%94%20%C2%B7%20app%20%E2%9C%96-brightgreen)](../../../../README.md#compatibility) [![Codex / ChatGPT: Codex partial, ChatGPT no](https://img.shields.io/badge/Codex%20%2F%20ChatGPT-Codex%20%E2%97%90%20%C2%B7%20ChatGPT%20%E2%9C%96-yellow)](../../../../README.md#compatibility) [![Other agents: partial](https://img.shields.io/badge/Other%20agents-%E2%97%90-yellow)](../../../../README.md#compatibility)
+
+Get through a big document in small pieces. Tick each one off. Stop when it is good enough.
+
+**What it does**
+
+- **Cuts a document into pieces.** PDF, Word (`.docx`), Markdown or pasted text. It follows the headings, or cuts about every 5 minutes of reading.
+- **Gives you one piece**, says "Tell me when you finish" and waits.
+- **Checks in 10 minutes in**, with one notification (needs brain-fog-horn).
+- **Counts about 65% as done.** You can stop there or go on.
+- **Keeps your place** between sessions.
+
+fog-study is untested. Nobody has tried it live yet. Not medical advice. Not clinically tested.
+
+**Needs brain-fog-horn** for the 10-minute check and for "simpler". Without it the rest still works. To add it: `claude plugin install brain-fog-horn@evemcgivern-skills`. Use its newest version: see [Known limits](#known-limits).
+
+## Quick install
+
+You need Python 3.
+
+**Claude Code** (terminal): install both, then start a new session.
+
+```bash
+claude plugin marketplace add evemcgivern/agent-skills
+claude plugin install fog-study@evemcgivern-skills
+claude plugin install brain-fog-horn@evemcgivern-skills
+```
+
+**Codex** (not tried): copy both from a clone of the repo, then start a new session.
+
+```bash
+git clone https://github.com/evemcgivern/agent-skills.git && cd agent-skills
+scripts/install.sh --target codex fog-study brain-fog-horn
+```
+
+Then say `study FILE`.
+
+## What it reads, writes, changes and deletes
+
+- The scripts have no network code. They send nothing.
+- **The document itself goes to your model provider** when the agent reads it. So do the headings and titles the script prints.
+- Files are kept in `~/brain-fog-horn`, or the folder `BRAIN_FOG_HORN_DIR` names. brain-fog-horn uses the same folder.
+- The progress files never hold the text of a document. They do hold its path or title and its piece headings, as plain text.
+
+| Kind | What | Who, and when |
+|---|---|---|
+| **Create** | The data folder | The script, if it is missing |
+| **Create** | `study-<key>.json`, one for each document: its path or title, a fingerprint of the file, each piece's heading and where it starts, and the ticks | The script, when the document is cut |
+| **Create** | `study-sitting.json`: the open sitting (which document, which pieces, skips, the time of your last step) | The script, when a sitting starts |
+| **Create** | Lock files (`.lock`) and temporary files (`.study-*.tmp`) | The script, at each save. Gone a moment later |
+| **Create** | Python's cache folder, `__pycache__`, beside the scripts | Python, when the agent runs the script |
+| **Read** | The document you name | The agent, with its own file tools |
+| **Read** | The file's bytes, only to make its fingerprint (this shows if it changed) | The script |
+| **Read** | The text of a `.docx` file. It prints it for the agent and keeps none of it | The script |
+| **Read** | Its other `study-*.json` files, and whether their old paths still exist | The script, to find a file you moved |
+| **Read** | Every message you send, to spot four whole phrases. Messages are not stored | The hook (Claude Code plugin) |
+| **Read** | `study-sitting.json` when you say one of the four. For "skip", also brain-fog-horn's `focus.json` | The hook |
+| **Update** | `study-<key>.json`: ticks, new pieces, a new fingerprint | The script |
+| **Update** | `study-sitting.json` | The script, as you go |
+| **Update** | A moved file's progress goes to its new path (the file under the old name is removed) | The script, when it finds the same file moved |
+| **Delete** | `study-<key>.json` | "forget this document" |
+| **Delete** | `study-sitting.json` | "stop studying", the last piece, cutting or forgetting that document, or your next study phrase after 60 idle minutes |
+| **Run** | `study.py` | The agent. No permission prompt in Claude Code: the skill pre-approves this one script |
+| **Run** | `study_hook.py`, with `python3`, `python` or `py` | The Claude Code plugin, on every message |
+| **Run** | brain-fog-horn's `fog.py focus --check`, which opens a pane and sends the notification | The agent, once for each sitting. See [brain-fog-horn](../../../brain-fog-horn/skills/brain-fog-horn/README.md#what-it-reads-writes-changes-and-deletes) |
+
+The hook writes nothing. It never blocks or changes a message.
+
+**To remove everything:** uninstall the plugin. Then delete the `study-*` and `.study-*` files in the data folder. Leave the rest if you use brain-fog-horn.
+
+## What you can say
+
+| Say | What happens |
+|---|---|
+| `study FILE`, or `study` with pasted text | Cuts it into pieces, asks how many for this sitting, and gives the first |
+| "finished" | Ticks the piece and gives the next |
+| "skip" | Moves on without a tick |
+| "where am I?" | Shows the list (5 pieces at most) and the current piece |
+| "stop studying" | Ends the sitting. Ticks stay |
+| "forget this document" | Removes that document's progress |
+| "simpler" | Rewrites the current piece in plain words (needs brain-fog-horn) |
+
+- "finished", "skip", "where am I?" and "stop studying" count only while a sitting is open, as the whole message.
+- These words stop counting after 60 idle minutes. Your ticks stay. Say `study FILE` to go on.
+- **65%:** about 65% of the pieces planned for this sitting, rounded up (2 of 3). A skipped piece still counts as planned. It says this once.
+
+**"simpler".** With the first piece, when brain-fog-horn is installed, you see: `Too hard to get through? Say "simpler". Check the original before you act on it.` It rewrites the current piece, not the last answer. Shorter text can drop details.
+
+## Check-ins during a sitting
+
+brain-fog-horn's check-ins can also appear during a sitting. A "skip" right after one closes the box and leaves the piece. When the 10-minute notification is sent, brain-fog-horn's check-in waits a full interval, and the pane says: Answer in chat: "where am I?".
+
+If another timer is already open, no 10-minute check starts, and the agent says so.
+
+## Install
+
+<!-- install:begin -->
+Pick your platform. Steps expand below. The [Install section of the collection README](../../../../README.md#install) has the full guide.
+
+<details>
+<summary><b>Claude Code (terminal CLI)</b> — recommended</summary>
+
+```bash
+claude plugin marketplace add evemcgivern/agent-skills
+claude plugin install fog-study@evemcgivern-skills
+```
+
+The `fog-study` plugin holds this skill and its hooks and commands. Run it as `/fog-study:fog-study`. Inside a session, the same thing is `/plugin marketplace add evemcgivern/agent-skills`, then `/plugin install fog-study@evemcgivern-skills`.
+
+Update later with `claude plugin marketplace update evemcgivern-skills`, then `claude plugin update fog-study@evemcgivern-skills`.
+
+To install only this skill, copy it from a clone of the repo:
+
+```bash
+git clone https://github.com/evemcgivern/agent-skills.git && cd agent-skills
+scripts/install.sh fog-study   # into ~/.claude/skills/fog-study
+```
+
+Add `--project <repo-path>` for one repository only, or `--force` to replace a copy you already have.
+
+</details>
+
+<details>
+<summary><b>Claude Code desktop app: not supported</b></summary>
+
+Version 1 is for the command line (CLI) only.
+
+Use the terminal CLI instead.
+
+</details>
+
+<details>
+<summary><b>Codex CLI</b> — works with a limit</summary>
+
+```bash
+git clone https://github.com/evemcgivern/agent-skills.git && cd agent-skills
+scripts/install.sh --target codex fog-study   # into ~/.agents/skills/fog-study
+```
+
+Add `--project <repo-path>` to install into that repository's `.agents/skills/fog-study/` instead. Or copy this folder by hand to `~/.agents/skills/fog-study/`, or `.agents/skills/fog-study/` in a repository; keep every file in it together. Start a new session and invoke the skill by name. See the [Codex skills docs](https://developers.openai.com/codex/skills-and-plugins).
+
+**Limit:** Not yet tested in Codex. A copied skill folder turns on no hooks, so the study phrases work through the skill only.
+
+The name is `$fog-study`. Install brain-fog-horn too for the 10-minute check. Not tried in Codex yet.
+
+</details>
+
+<details>
+<summary><b>Other agents, command line only: Gemini CLI, Antigravity CLI, OpenCode, Cline</b> — works with a limit</summary>
+
+Copy this whole folder to the place your command-line agent reads. Editor extensions and desktop apps are not supported.
+
+- Gemini CLI, Antigravity CLI, OpenCode: `~/.agents/skills/fog-study/` for personal use, or `<repo>/.agents/skills/fog-study/` for one repository.
+- Cline CLI: `<repo>/.cline/skills/fog-study/` or `~/.cline/skills/fog-study/`.
+
+**Limit:** Not yet tested in these agents. A copied skill folder turns on no hooks.
+
+</details>
+
+<details>
+<summary><b>Claude app: not supported</b></summary>
+
+The Claude app has no access to your local files.
+
+Use Claude Code or Codex on your computer instead.
+
+</details>
+
+<details>
+<summary><b>ChatGPT: not supported</b></summary>
+
+ChatGPT has no access to your local files.
+
+Use Claude Code or Codex on your computer instead.
+
+</details>
+
+<!-- install:end -->
+
+## Optional: the study hook in Codex
+
+This is not tested. Codex on Windows is not supported. Install the skill first. Without the hook, the phrases still work through the skill.
+
+Add this to `~/.codex/hooks.json` (or `hooks.json` under `CODEX_HOME`). If the file already has `UserPromptSubmit`, add the inner entry to that list. Replace the path with the full path of your installed skill folder.
+
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python3 -I \"/full/path/to/fog-study/scripts/study_hook.py\"; exit 0", "timeout": 5}]}]
+  }
+}
+```
+
+Run `/hooks` and approve it. To remove it, delete that entry.
+
+## Credits
+
+Ideas come from these two projects, both MIT License. No code was copied.
+
+- [adhd-study-coach](https://github.com/itsAalaa7/adhd-study-coach)
+- [llm-driven-interactive-mind-map](https://github.com/PhysiologicAILab/llm-driven-interactive-mind-map)
+
+## Known limits
+
+- **Not tried live**, in Claude Code, Codex or any other agent. Only automated tests.
+- **Windows, WSL and Linux** are not tried.
+- **Word files:** only `.docx`. Not read: images, footnotes, headers and footers, comments, list numbers, and text marked Hidden. Text hidden another way, such as by a style, is still read.
+- **Pasted text** is kept under its title and not checked. Different text under the same title resumes the old pieces.
+- **Moved and edited:** a file that was both moved and changed starts fresh. So does a copy.
+- **One sitting at a time,** shared by all sessions. "finished" typed in another session sends the agent a note, which it may ignore.
+- **Two sessions** ticking the same document at once can lose one tick.
+- **brain-fog-horn 0.3.0:** the 10-minute check starts, but check-ins do not wait at 10 minutes, and a "skip" that closes a check-in box can also skip a piece.
+- **PowerShell** commands are not pre-approved and ask first.
+- The agent follows the skill's instructions, so a step can be missed.

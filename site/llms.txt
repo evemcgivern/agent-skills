@@ -32,8 +32,30 @@ Install in the Claude Code CLI (Python 3 required):
 
 It reads Claude Code and Codex session logs. With the plugin, it reads every message to spot its phrases. Its scripts send nothing over the network, but whatever the agent sees goes to your model provider. The Codex path is not tried live.
 
+## fog-study
+
+What it does:
+
+- Cuts a document into small pieces when you say `study FILE`, and ticks them off
+- Gives one piece at a time and waits until you say "finished"
+- Checks once, 10 minutes in, with brain-fog-horn's timer pane
+- Says that about 65% of the pieces planned counts as done
+- Keeps your place between sessions
+
+fog-study is untested. Nobody has tried it live yet. Not medical advice. Not clinically tested.
+
+Install in the Claude Code CLI (Python 3 required):
+
+1. `claude plugin marketplace add evemcgivern/agent-skills`
+2. `claude plugin install fog-study@evemcgivern-skills`
+3. `claude plugin install brain-fog-horn@evemcgivern-skills`
+4. Start a new session.
+
+Its scripts send nothing over the network, but the document goes to your model provider when the agent reads it. With the plugin, it reads every message to spot four phrases. The Codex path is not tried.
+
 ## Source
 
 - [GitHub repository](https://github.com/evemcgivern/agent-skills): source, install steps and license
 - [brain-fog-horn README](https://github.com/evemcgivern/agent-skills/blob/main/plugins/brain-fog-horn/skills/brain-fog-horn/README.md): full phrase list, files it touches, known limits
+- [fog-study README](https://github.com/evemcgivern/agent-skills/blob/main/plugins/fog-study/skills/fog-study/README.md): what you can say, files it touches, known limits
 - [brain-fog-horn sources](https://github.com/evemcgivern/agent-skills/blob/main/plugins/brain-fog-horn/skills/brain-fog-horn/SOURCES.md): research behind the tips and how strong it is

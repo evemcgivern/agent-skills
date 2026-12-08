@@ -61,6 +61,11 @@ EXTRAS = {
             "The delegation needs subagents on a chosen model: Claude Code, Codex, Gemini CLI and Antigravity CLI have them; other agents are not verified.",
         ],
     },
+    "fog-study": {
+        "codex": [
+            "The name is `$fog-study`. Install brain-fog-horn too for the 10-minute check. Not tried in Codex yet.",
+        ],
+    },
     "handoff": {
         "other": [
             "The git and GitHub checks work in any local agent, and the project name comes from `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`, whichever exists.",
