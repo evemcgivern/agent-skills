@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -37,6 +38,8 @@ def locate(value: str, pasted: bool) -> tuple[str, str, Path | None]:
     """A document's key, title and, unless it was pasted, path."""
     if pasted:
         title = outline.clean(value, outline.TITLE_MAX)
+        if not title:
+            raise Problem("The title is empty.")
         return store.doc_key(title=title), title, None
     try:
         path = store.resolve(value)
@@ -104,16 +107,43 @@ def save_sitting(sitting: outline.Sitting) -> None:
     store.write(sitting_file(), sitting.to_json())
 
 
-def find_moved(mark: str) -> tuple[str, outline.Doc] | None:
-    """Saved progress for a file with these bytes."""
+def find_moved(path: Path, mark: str) -> tuple[str, outline.Doc] | None:
+    """Saved progress for this file under another name. A file with the same
+    bytes whose old path is still another file is a copy, not a move."""
+    gone = None
     for key, data in store.all_docs():
         try:
             doc = outline.Doc.from_json(data)
         except ValueError:
             continue
-        if doc.kind == "file" and doc.fingerprint == mark:
-            return key, doc
-    return None
+        if doc.kind != "file" or doc.fingerprint != mark or not doc.path:
+            continue
+        try:
+            if os.path.samefile(doc.path, path):  # such as another letter case
+                return key, doc
+        except (FileNotFoundError, NotADirectoryError):
+            gone = gone or (key, doc)
+        except (OSError, ValueError):
+            pass  # cannot tell, so leave it where it is
+    return gone
+
+
+def adopt(key: str, title: str, path: Path,
+          mark: str) -> tuple[outline.Doc, str] | None:
+    """Bring a moved file's progress under its new key. Return it and the old
+    path."""
+    found = find_moved(path, mark)
+    if found is None:
+        return None
+    old_key, doc = found
+    old_path = doc.path
+    doc.path, doc.title = str(path), title
+    save_doc(key, doc)
+    drop(store.doc_file(old_key))
+    if sitting := sitting_on(old_key):
+        sitting.doc = key
+        save_sitting(sitting)
+    return doc, old_path
 
 
 def piece(doc: outline.Doc, current: int) -> list[str]:
@@ -134,15 +164,8 @@ def check(args: argparse.Namespace) -> list[str]:
         if doc is not None:
             if doc.fingerprint != mark:
                 status = "changed"
-        elif found := find_moved(mark):
-            old_key, doc = found
-            status, moved_from = "moved", shown(doc.path or "")
-            doc.path, doc.title = str(path), title
-            save_doc(key, doc)
-            drop(store.doc_file(old_key))
-            if sitting := sitting_on(old_key):
-                sitting.doc = key
-                save_sitting(sitting)
+        elif found := adopt(key, title, path, mark):
+            doc, status, moved_from = found[0], "moved", shown(found[1])
     if doc is None:
         status = "new"
     ticked, total, best = (
@@ -169,10 +192,14 @@ def cut(args: argparse.Namespace) -> list[str]:
                       outline.clean(start, outline.START_MAX))
         for heading, start in zip(words[::2], words[1::2])]
     mark = None if path is None else fingerprint(path)
+    old = saved_doc(key)
+    if old is None and path is not None:
+        found = adopt(key, title, path, mark)
+        old = found[0] if found else None
     doc = outline.Doc(
         "pasted" if path is None else "file", title,
         None if path is None else str(path), mark, pieces,
-        outline.carry_ticks(saved_doc(key), pieces))
+        outline.carry_ticks(old, pieces))
     save_doc(key, doc)
     if sitting_on(key):
         drop(sitting_file())  # its piece numbers belong to the old pieces
@@ -189,8 +216,15 @@ def keep(args: argparse.Namespace) -> list[str]:
 
 
 def sit(args: argparse.Namespace) -> list[str]:
-    key, _, _ = locate(args.source, args.pasted)
-    doc = need_doc(key)
+    key, title, path = locate(args.source, args.pasted)
+    doc = saved_doc(key)
+    if doc is None and path is not None:
+        found = adopt(key, title, path, fingerprint(path))
+        doc = found[0] if found else None
+    if doc is None:
+        raise Problem(NOT_CUT)
+    if not outline.unticked(doc):
+        return [f"All {len(doc.pieces)} pieces are ticked."]
     try:
         planned = outline.plan(doc, int(args.plan))
     except ValueError:
@@ -226,30 +260,37 @@ def turn(args: argparse.Namespace) -> list[str]:
     sitting.last_active = now
     current = sitting.current
     lines = []
+    saved_tick = None
     if current is None or current >= count or current in doc.ticked:
         # The user was not shown a piece, so there is none to tick or skip.
         sitting.current = outline.next_piece(doc, sitting, None)
     elif args.command == "finished":
         doc.ticked.add(current)
         save_doc(sitting.doc, doc)
-        lines.append(f"Ticked: {doc.pieces[current].heading}.")
+        saved_tick = f"Ticked: {doc.pieces[current].heading}."
+        lines.append(saved_tick)
         sitting.current = outline.next_piece(doc, sitting, current)
     elif args.command == "skip":
         sitting.skipped.add(current)
         lines.append(f"Skipped: {doc.pieces[current].heading}. It stays unticked.")
         sitting.current = outline.next_piece(doc, sitting, current)
 
-    if sitting.current is None:
-        drop(sitting_file())
-        lines.append(stopped(doc) if outline.unticked(doc)
-                     else f"All {count} pieces are ticked.")
-        return lines
-    if args.command != "where" and outline.done_now(doc, sitting):
-        sitting.said_done = True
-        lines += [DONE, *outline.window(doc, sitting.current)]
-    else:
-        lines += piece(doc, sitting.current)
-    save_sitting(sitting)
+    try:
+        if sitting.current is None:
+            drop(sitting_file())
+            lines.append(stopped(doc) if outline.unticked(doc)
+                         else f"All {count} pieces are ticked.")
+            return lines
+        if args.command != "where" and outline.done_now(doc, sitting):
+            sitting.said_done = True
+            lines += [DONE, *outline.window(doc, sitting.current)]
+        else:
+            lines += piece(doc, sitting.current)
+        save_sitting(sitting)
+    except store.NotSaved:
+        if saved_tick:  # the tick is on disk, so say so before the error
+            print(saved_tick, flush=True)
+        raise
     return lines
 
 

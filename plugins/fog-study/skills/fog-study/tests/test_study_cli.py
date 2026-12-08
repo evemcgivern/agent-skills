@@ -147,6 +147,24 @@ class SittingTest(CliBase):
         self.assertEqual(self.out("check", "--", doc), [
             "Saved progress: 1 of 3 ticked.", "Recommended for this sitting: 2."])
 
+    def test_a_fully_ticked_document_is_not_planned(self):
+        doc = self.cut3()
+        self.out("sit", "--plan", "3", "--", doc)
+        for _ in range(3):
+            self.out("finished")
+        self.assertEqual(self.out("sit", "--plan", "1", "--", doc),
+                         ["All 3 pieces are ticked."])
+        self.assertIsNone(self.sitting())
+
+    def test_a_saved_tick_is_said_when_the_sitting_cannot_be_saved(self):
+        doc = self.cut3()
+        self.out("sit", "--plan", "2", "--", doc)
+        (self.dir / (store.SITTING + ".lock")).write_text("")
+        done = self.study("finished")
+        self.assertEqual((done.returncode, done.stdout), (1, "Ticked: A.\n"))
+        self.assertRegex(done.stderr, r"^Not saved \(.+\): study-sitting\.json\n$")
+        self.assertEqual(self.doc_json(self.key(doc))["ticked"], [0])
+
     def test_plan_out_of_range_is_refused(self):
         doc = self.cut3()
         for plan in ("0", "4", "-1", "two", "1.5"):
@@ -275,6 +293,67 @@ class DocumentTest(CliBase):
         self.assertEqual(self.check_json("--", doc), {
             "status": "moved", "ticked": 1, "total": 3, "recommended": 2,
             "moved_from": str(new.resolve())})
+
+    def test_a_copy_starts_fresh_and_the_original_keeps_its_progress(self):
+        doc = self.cut3()
+        self.out("sit", "--plan", "2", "--", doc)
+        self.out("finished")
+        copy = self.write_doc("copy.md", doc.read_text())
+        self.assertEqual(self.check_json("--", copy)["status"], "new")
+        self.assertEqual(self.refused("sit", "--plan", "1", "--", copy), NOT_CUT)
+        self.out("cut", "--", copy, "A", "line 1", "B", "line 3", "C", "line 4")
+        self.assertEqual(self.doc_json(self.key(copy))["ticked"], [])
+        self.assertEqual(self.doc_json(self.key(doc))["ticked"], [0])
+
+    def test_every_match_is_looked_at_for_the_moved_one(self):
+        doc = self.cut3()
+        self.out("sit", "--plan", "2", "--", doc)
+        self.out("finished")
+        saved = self.doc_json(self.key(doc))
+        # Sorts before the real one, and its file is still there.
+        still_there = self.write_doc("still.md", doc.read_text())
+        store.write(store.doc_file("0" * 16),
+                    {**saved, "path": str(still_there), "ticked": []})
+        new = self.dir / "renamed.md"
+        doc.rename(new)
+        self.assertEqual(self.check_json("--", new)["ticked"], 1)
+        self.assertIn(f"study-{'0' * 16}.json", self.doc_files())
+
+    def test_another_letter_case_of_the_same_file_keeps_the_ticks(self):
+        if not self.write_doc("Probe", "x").with_name("probe").exists():
+            self.skipTest("letter case matters here")
+        doc = self.cut3("Notes.md")
+        self.out("sit", "--plan", "2", "--", doc)
+        self.out("finished")
+        lower = doc.with_name("notes.md")
+        self.assertEqual(self.out("sit", "--plan", "1", "--", lower)[0],
+                         "Ticked: 1 of 3")
+        self.assertEqual(self.check_json("--", doc)["ticked"], 1)
+        self.assertEqual(len(self.doc_files()), 1)
+
+    def test_a_recut_of_a_renamed_file_carries_the_ticks(self):
+        doc = self.cut3()
+        self.out("sit", "--plan", "2", "--", doc)
+        self.out("finished")
+        new = self.dir / "renamed.md"
+        doc.rename(new)
+        self.out("cut", "--", new, "A", "line 1", "Z", "line 3")
+        self.assertEqual(self.doc_json(self.key(new))["ticked"], [0])
+        self.assertEqual(self.doc_files(), [f"study-{self.key(new)}.json"])
+
+    def test_an_empty_pasted_title_is_refused(self):
+        for title in ("", "  \n\x1b "):
+            self.assertEqual(
+                self.refused("cut", "--pasted", "--", title, "A", "1"),
+                "The title is empty.")
+        self.assertEqual(self.doc_files(), [])
+
+    def test_a_data_folder_for_an_unknown_user_is_one_plain_line(self):
+        doc = self.write_doc("d.md", "x")
+        os.environ["BRAIN_FOG_HORN_DIR"] = "~no-such-user-fog/x"
+        for args in (("check", "--", doc), ("cut", "--", doc, "A", "1"),
+                     ("where",), ("forget",)):
+            self.assertRegex(self.refused(*args), r"^Not saved \(.+\): x$")
 
     def test_pasted_text_is_kept_under_a_title_and_never_checked(self):
         self.assertEqual(

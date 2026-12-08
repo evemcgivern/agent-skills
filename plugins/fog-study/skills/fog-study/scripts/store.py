@@ -44,7 +44,10 @@ class NotSaved(Exception):
 def data_dir(create: bool = True) -> Path:
     """The same folder as brain-fog-horn's."""
     chosen = os.environ.get("BRAIN_FOG_HORN_DIR")
-    path = Path(chosen).expanduser() if chosen else Path.home() / "brain-fog-horn"
+    try:
+        path = Path(chosen).expanduser() if chosen else Path.home() / "brain-fog-horn"
+    except RuntimeError as error:  # "~someone" who is not a user here
+        raise NotSaved(error, Path(chosen or "brain-fog-horn")) from error
     if create:
         path.mkdir(parents=True, exist_ok=True)
     return path
