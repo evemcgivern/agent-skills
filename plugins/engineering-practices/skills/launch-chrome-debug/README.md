@@ -1,8 +1,8 @@
 # Launch Chrome Debug
 
-[MIT License](../../../../LICENSE) · [Version 0.1.0](CHANGELOG.md)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](../../../../LICENSE) [![Version](https://img.shields.io/badge/version-0.1.0-informational.svg)](CHANGELOG.md)
 
-[Claude: Code full, app no](../../../../README.md#compatibility) · [Codex / ChatGPT: Codex full, ChatGPT no](../../../../README.md#compatibility) · [Other agents: full](../../../../README.md#compatibility)
+[![Claude: Code full, app no](https://img.shields.io/badge/Claude-Code%20%E2%9C%94%20%C2%B7%20app%20%E2%9C%96-brightgreen)](../../../../README.md#compatibility) [![Codex / ChatGPT: Codex full, ChatGPT no](https://img.shields.io/badge/Codex%20%2F%20ChatGPT-Codex%20%E2%9C%94%20%C2%B7%20ChatGPT%20%E2%9C%96-brightgreen)](../../../../README.md#compatibility) [![Other agents: full](https://img.shields.io/badge/Other%20agents-%E2%9C%94-brightgreen)](../../../../README.md#compatibility)
 > The Claude app and ChatGPT cannot run it: they cannot start Chrome on your computer or run a local MCP server.
 
 Starts Google Chrome with remote debugging on port 9222 and a separate profile on macOS, Linux or Windows, so the Chrome DevTools MCP server can connect to it through `--browser-url`. Use when Chrome DevTools MCP tools fail because no debug target is available.

@@ -1,12 +1,12 @@
 # Eve McGivern's Agent Skills
 
-[MIT License](LICENSE) · [43 skills](#compatibility) · [Skills.sh directory](https://skills.sh/evemcgivern/agent-skills)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Skills](https://img.shields.io/badge/skills-43-blue.svg)](#compatibility) [![Skills.sh directory](https://img.shields.io/badge/Skills.sh-listed-black.svg)](https://skills.sh/evemcgivern/agent-skills)
 
 Skills for Claude Code, Codex and other agents that read `SKILL.md` folders (Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot and more), packaged as a Claude Code plugin marketplace. Each skill is a folder with a `SKILL.md`. [Compatibility](#compatibility) shows where each skill works; under [Install](#install), pick your tool and one click opens the steps.
 
 ## Compatibility
 
-Every skill README lists compatibility for local agents and chat apps.
+Every skill README shows three badges, one per group of hosts. The first two split into the agent that runs on your computer and the chat app:
 
 | Host | What it is |
 |---|---|
@@ -18,7 +18,7 @@ Every skill README lists compatibility for local agents and chat apps.
 
 **app** means a chat app: the Claude app and ChatGPT run skills in a remote sandbox with no access to your local files, repo or local shell (ChatGPT network access depends on the workspace settings and is not guaranteed). A skill that needs a local shell, repo, git or the GitHub CLI, session logs, local processes or a local MCP server does not work there.
 
-**✔ full** works as written. **◐ partial** works with a limit, stated in one line under the compatibility links. **✖ no** does not work on that host.
+**✔ full** works as written. **◐ partial** works with a limit, stated in one line under the badges. **✖ no** does not work on that host. A badge's colour follows the local agent (Claude Code or Codex): green for full, yellow for partial, grey for no.
 
 `.agents/skills` is read by Codex, Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot, OpenCode and Windsurf; Claude Code reads `.claude/skills` instead, and Cline reads `.cline/skills` or `.claude/skills`. Antigravity CLI replaced Gemini CLI for unpaid and Google One users on 2026-06-18.
 
@@ -261,7 +261,7 @@ Each skill has its own `VERSION` and `CHANGELOG.md`. [release-please](https://gi
 2. release-please opens one release PR that bumps `VERSION` and `CHANGELOG.md` for each skill that changed (`fix:` is a patch, `feat:` a minor, `feat!:` or a `BREAKING CHANGE:` footer a major).
 3. Merging that PR tags each skill (`clearly-v0.2.1`) and creates its GitHub release.
 
-Every pull request runs `python3 -I tests/validate.py` (frontmatter, versions, changelogs, scripts, personal-data scan, marketplace and release config, compatibility links against `compatibility.json`), `bash tests/install_test.sh`, and `bash tests/run_skill_tests.sh` (every skill's bundled unit tests).
+Every pull request runs `python3 -I tests/validate.py` (frontmatter, versions, changelogs, scripts, personal-data scan, marketplace and release config, compatibility badges against `compatibility.json`), `bash tests/install_test.sh`, and `bash tests/run_skill_tests.sh` (every skill's bundled unit tests).
 
 ## Provenance
 

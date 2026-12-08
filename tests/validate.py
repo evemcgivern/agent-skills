@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate every skill under plugins/*/skills/: frontmatter, versions, scripts, leaks,
 plus marketplace and release-please config consistency, the compatibility
-status links in each skill README against compatibility.json, and each README's
+badges in each skill README against compatibility.json, and each README's
 generated Install section (scripts/gen-skill-install.py).
 
 Run from anywhere:  python3 -I tests/validate.py
@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -178,13 +179,19 @@ def check_release_config():
 
 
 COMPAT_LEVELS = {"full": "✔", "partial": "◐", "no": "✖"}
+COMPAT_COLORS = {"full": "brightgreen", "partial": "yellow", "no": "lightgrey"}
 COMPAT_HOSTS = {"claude_code", "claude_app", "codex", "chatgpt", "other"}
-# JSON column, link label, and sub-level labels.
-COMPAT_GROUPS = [
+# JSON column, badge label, [(sub-level key, word in alt text and message)]; the first part sets the colour.
+COMPAT_BADGES = [
     ("claude", "Claude", [("code", "Code"), ("app", "app")]),
     ("codex_chatgpt", "Codex / ChatGPT", [("codex", "Codex"), ("chatgpt", "ChatGPT")]),
     ("other", "Other agents", [(None, None)]),
 ]
+
+
+def shields(text):
+    """Encode text the way a shields.io static badge path expects it."""
+    return quote(text.replace("-", "--").replace("_", "__"), safe="-_")
 
 
 def compat_cell(skill, where, cell):
@@ -201,12 +208,16 @@ def compat_cell(skill, where, cell):
     return level
 
 
-def expected_status_link(label, parts, levels, rel):
+def expected_badge(label, parts, levels, rel):
+    """The exact badge Markdown for one column, given its sub-levels in order."""
     if parts[0][0] is None:
-        status = levels[0]
+        alt = f"{label}: {levels[0]}"
+        message = COMPAT_LEVELS[levels[0]]
     else:
-        status = ", ".join(f"{word} {level}" for (_, word), level in zip(parts, levels))
-    return f"[{label}: {status}]({rel}README.md#compatibility)"
+        alt = f"{label}: " + ", ".join(f"{word} {lv}" for (_, word), lv in zip(parts, levels))
+        message = " · ".join(f"{word} {COMPAT_LEVELS[lv]}" for (_, word), lv in zip(parts, levels))
+    url = f"https://img.shields.io/badge/{shields(label)}-{shields(message)}-{COMPAT_COLORS[levels[0]]}"
+    return f"[![{alt}]({url})]({rel}README.md#compatibility)"
 
 
 def check_compatibility(path=None, root=None):
@@ -235,8 +246,7 @@ def check_compatibility(path=None, root=None):
         readme_path = d / "README.md"
         readme = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
         rel = "../" * (len(readme_path.relative_to(root).parts) - 1)
-        readme_links = {link for line in readme.splitlines() for link in line.split(" · ")}
-        for key, label, parts in COMPAT_GROUPS:
+        for key, label, parts in COMPAT_BADGES:
             column = entry.get(key)
             if parts[0][0] is None:
                 levels = [compat_cell(name, key, column)]
@@ -247,9 +257,14 @@ def check_compatibility(path=None, root=None):
                 levels = [compat_cell(name, f"{key}.{k}", column.get(k)) for k, _ in parts]
             if None in levels:
                 continue
-            want = expected_status_link(label, parts, levels, rel)
-            if want not in readme_links:
-                fail(name, f"README.md must show {want} in its compatibility line")
+            want = expected_badge(label, parts, levels, rel)
+            if want in readme:
+                continue
+            found = re.findall(rf"\[!\[{re.escape(label)}:[^\]]*\]\([^)]*\)\]\([^)]*\)", readme)
+            if found:
+                fail(name, f"README.md '{label}' badge is {found[0]}; compatibility.json expects {want}")
+            else:
+                fail(name, f"README.md has no '{label}' compatibility badge; expected {want}")
 
 
 INSTALL_BEGIN, INSTALL_END = "<!-- install:begin -->", "<!-- install:end -->"
