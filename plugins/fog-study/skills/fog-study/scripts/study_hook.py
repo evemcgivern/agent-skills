@@ -19,6 +19,7 @@ from pathlib import Path
 
 # "python3 -I" leaves the script folder off the import path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True  # not even a __pycache__ folder
 import outline  # noqa: E402
 import store  # noqa: E402
 
@@ -97,8 +98,11 @@ def route(prompt: str, sid: str, now: float) -> str | None:
     folder = store.data_dir(create=False)
     if not _sitting_open(folder, now):
         return None
-    if command == "skip" and box_just_closed(_focus(folder), sid, now):
-        return BOX_NOTE
+    if command == "skip":
+        state = _focus(folder)
+        # Timed after the read: brain-fog-horn may stamp the box meanwhile.
+        if box_just_closed(state, sid, time.time()):
+            return BOX_NOTE
     return ROUTE_NOTE.format(command=command)
 
 

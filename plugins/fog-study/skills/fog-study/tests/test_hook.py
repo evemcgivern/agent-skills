@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from study_base import HOOK, SKILL, Base
 
@@ -111,6 +115,18 @@ class TestBox(HookBase):
         self.assertEqual(self.note("skip"), ORDINARY)
         self.assertEqual(self.note("skip", sid="s2"), ORDINARY)
 
+    def test_a_box_closed_while_the_hook_runs_is_not_in_the_future(self):
+        self.open_sitting()
+        started = time.time() - 1
+
+        def closed_now(folder):
+            return {"checkin": {"closed": "s1", "closed_at": time.time()}}
+
+        with mock.patch.object(study_hook, "_focus", closed_now), \
+                mock.patch.object(study_hook, "_sitting_open", lambda *_: True):
+            self.assertEqual(study_hook.route("skip", "s1", started),
+                             study_hook.BOX_NOTE)
+
     def test_only_skip_is_about_the_box(self):
         self.open_sitting()
         self.put_box()
@@ -198,6 +214,19 @@ class TestSafety(HookBase):
         for prompt in PHRASES:
             self.assertIsNotNone(self.hook(prompt))
         self.assertEqual(self.listing(), before)
+
+    def test_no_bytecode_is_written_beside_the_scripts(self):
+        self.open_sitting()
+        with tempfile.TemporaryDirectory() as tmp:
+            scripts = Path(tmp) / "scripts"
+            shutil.copytree(HOOK.parent, scripts,
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            done = subprocess.run(
+                [sys.executable, "-I", str(scripts / HOOK.name)],
+                input='{"prompt": "finished", "session_id": "s1"}',
+                capture_output=True, encoding="utf-8", timeout=30)
+            self.assertIn("fog-study hook:", done.stdout)
+            self.assertEqual(list(scripts.rglob("__pycache__")), [])
 
     def test_a_missing_data_folder_is_not_made(self):
         missing = self.dir / "none"
