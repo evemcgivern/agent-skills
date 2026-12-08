@@ -36,6 +36,11 @@ class HookBase(Base):
         text = state if isinstance(state, str) else json.dumps(state)
         (self.dir / "focus.json").write_text(text, encoding="utf-8")
 
+    def put_box(self, age: float = 60.0, **more) -> None:
+        """A check-in box that session s1 was asked `age` seconds ago."""
+        at = time.time() - age
+        self.put_focus({"checkin": {"last": at, "sid": "s1", "at": at}, **more})
+
     def note(self, prompt: str, sid: str = "s1") -> str:
         return self.hook(prompt, sid)["hookSpecificOutput"]["additionalContext"]
 
@@ -95,7 +100,7 @@ class TestBox(HookBase):
     def test_skip_closes_the_box_whichever_hook_runs_first(self):
         self.open_sitting()
         # brain-fog-horn has not run yet
-        self.put_focus({"checkin": {"last": 1.0, "sid": "s1", "at": 1.0}})
+        self.put_box()
         self.assertEqual(self.note("skip"), study_hook.BOX_NOTE)
         # brain-fog-horn ran first
         self.put_focus({"checkin": {"last": 1.0, "sid": "", "at": 0.0,
@@ -108,9 +113,29 @@ class TestBox(HookBase):
 
     def test_only_skip_is_about_the_box(self):
         self.open_sitting()
-        self.put_focus({"checkin": {"sid": "s1", "at": 1.0}})
+        self.put_box()
         self.assertEqual(self.note("finished"),
                          study_hook.ROUTE_NOTE.format(command="finished"))
+
+    def test_a_box_is_answerable_from_2_seconds_to_10_minutes(self):
+        def asked(at):
+            return study_hook.box_just_closed(
+                {"checkin": {"sid": "s1", "at": at}}, "s1", 1000.0)
+
+        for at in (998.0, 700, 400.0):
+            self.assertTrue(asked(at), at)
+        # 998.1 and on: the box came up on this same message
+        for at in (998.1, 1000.0, 1001.0, 399.9, 0.0, None, "998", True,
+                   float("nan"), 10 ** 400):
+            self.assertFalse(asked(at), at)
+        self.assertFalse(study_hook.box_just_closed(
+            {"checkin": {"sid": "s1"}}, "s1", 1000.0))
+
+    def test_an_old_or_brand_new_box_leaves_skip_to_the_piece(self):
+        self.open_sitting()
+        for age in (700.0, -30.0):
+            self.put_box(age)
+            self.assertEqual(self.note("skip"), ORDINARY, age)
 
     def test_no_session_id_matches_no_box(self):
         self.open_sitting()
@@ -142,8 +167,7 @@ class TestBox(HookBase):
 
     def test_a_huge_focus_json_is_not_read(self):
         self.open_sitting()
-        state = {"checkin": {"sid": "s1"}, "pad": "x" * study_hook.MAX_BYTES}
-        self.put_focus(state)
+        self.put_box(pad="x" * study_hook.MAX_BYTES)
         self.assertEqual(self.note("skip"), ORDINARY)
 
     @unittest.skipUnless(hasattr(os, "mkfifo"), "no pipes here")
@@ -169,7 +193,7 @@ class TestSafety(HookBase):
 
     def test_writes_nothing_when_it_speaks(self):
         self.open_sitting()
-        self.put_focus({"checkin": {"sid": "s1"}})
+        self.put_box()
         before = self.listing()
         for prompt in PHRASES:
             self.assertIsNotNone(self.hook(prompt))

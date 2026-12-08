@@ -25,6 +25,8 @@ import store  # noqa: E402
 PHRASES = {"finished": "finished", "skip": "skip", "where am i": "where",
            "stop studying": "stop"}
 CLOSED_S = 10.0
+ASKED_MIN_S = 2.0  # a newer box came up on this same message
+ANSWER_S = 600.0  # brain-fog-horn takes no answer to an older one
 MAX_BYTES = 1 << 20  # far above either file read here
 ROUTE_NOTE = (
     "fog-study hook: a study sitting is open. If the user means the study piece, "
@@ -40,18 +42,23 @@ def words(prompt: str) -> str:
     return text.rstrip(".?! ")
 
 
+def _ago(when: object, now: float, least: float, most: float) -> bool:
+    """True if `when` is a time from `least` to `most` seconds before now."""
+    # Compared and not subtracted: a huge number cannot be subtracted from.
+    return type(when) in (int, float) and now - most <= when <= now - least
+
+
 def box_just_closed(state: dict, sid: str, now: float) -> bool:
     """True if this session's check-in box is waiting for this message, or
     brain-fog-horn has just closed it with this message."""
     check = state.get("checkin")
     if not sid or not isinstance(check, dict):
         return False
-    if check.get("sid") == sid:
+    if check.get("sid") == sid and _ago(check.get("at"), now, ASKED_MIN_S,
+                                        ANSWER_S):
         return True
-    at = check.get("closed_at")
-    # now - CLOSED_S <= at, so that a huge number is compared and not subtracted
-    return (check.get("closed") == sid and type(at) in (int, float)
-            and now - CLOSED_S <= at <= now)
+    return (check.get("closed") == sid
+            and _ago(check.get("closed_at"), now, 0.0, CLOSED_S))
 
 
 def _small_file(path: Path) -> bool:
