@@ -1,0 +1,327 @@
+"""The fog-study commands: cut a document into pieces and tick them off.
+
+Every word from the user or the document comes after `--`, and is data.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import outline  # noqa: E402
+import store  # noqa: E402
+
+PATH_SHOWN = 4096
+NO_SITTING = "No study sitting is open."
+IDLE = "The study sitting closed after 60 idle minutes. Your ticks are saved."
+NOT_CUT = "No pieces are saved for this document. Cut it first."
+DONE = ("That is about 65% of the pieces planned for this sitting. "
+        "That counts as done. Stop here, or go on?")
+
+
+class Problem(Exception):
+    """One line for the user. Nothing more was done."""
+
+
+def shown(path: object) -> str:
+    return outline.clean(str(path), PATH_SHOWN)
+
+
+def locate(value: str, pasted: bool) -> tuple[str, str, Path | None]:
+    """A document's key, title and, unless it was pasted, path."""
+    if pasted:
+        title = outline.clean(value, outline.TITLE_MAX)
+        return store.doc_key(title=title), title, None
+    try:
+        path = store.resolve(value)
+    except (OSError, RuntimeError):
+        raise Problem(f"Cannot read: {shown(value)}") from None
+    return (store.doc_key(path=path),
+            outline.clean(path.name, outline.TITLE_MAX), path)
+
+
+def fingerprint(path: Path) -> str:
+    try:
+        return store.fingerprint(path)
+    except OSError:
+        raise Problem(f"Cannot read: {shown(path)}") from None
+
+
+def load(path: Path, kind):
+    """A Doc or Sitting from its file, None if there is no file."""
+    data = store.read(path)
+    if data is None:
+        return None
+    try:
+        return kind.from_json(data)
+    except ValueError:
+        raise store.NotSaved("not a fog-study file", path) from None
+
+
+def drop(path: Path) -> None:
+    store.read(path)  # remove() takes whatever is there
+    try:
+        store.remove(path)
+    except OSError as error:
+        raise store.NotSaved(error.strerror, path) from error
+
+
+def sitting_file() -> Path:
+    return store.data_dir(create=False) / store.SITTING
+
+
+def sitting_on(key: str) -> outline.Sitting | None:
+    """The sitting, if the one on file is for this document."""
+    try:
+        sitting = load(sitting_file(), outline.Sitting)
+    except store.NotSaved:
+        return None
+    return sitting if sitting is not None and sitting.doc == key else None
+
+
+def saved_doc(key: str) -> outline.Doc | None:
+    return load(store.doc_file(key), outline.Doc)
+
+
+def need_doc(key: str) -> outline.Doc:
+    doc = saved_doc(key)
+    if doc is None:
+        raise Problem(NOT_CUT)
+    return doc
+
+
+def save_doc(key: str, doc: outline.Doc) -> None:
+    store.write(store.doc_file(key), doc.to_json())
+
+
+def save_sitting(sitting: outline.Sitting) -> None:
+    store.write(sitting_file(), sitting.to_json())
+
+
+def find_moved(mark: str) -> tuple[str, outline.Doc] | None:
+    """Saved progress for a file with these bytes."""
+    for key, data in store.all_docs():
+        try:
+            doc = outline.Doc.from_json(data)
+        except ValueError:
+            continue
+        if doc.kind == "file" and doc.fingerprint == mark:
+            return key, doc
+    return None
+
+
+def piece(doc: outline.Doc, current: int) -> list[str]:
+    return [*outline.window(doc, current), "", *outline.piece_lines(doc, current)]
+
+
+def stopped(doc: outline.Doc) -> str:
+    return (f"Stopped. Ticked: {len(doc.ticked)} of {len(doc.pieces)}."
+            " Your place is saved.")
+
+
+def check(args: argparse.Namespace) -> list[str]:
+    key, title, path = locate(args.source, args.pasted)
+    doc = saved_doc(key)
+    status, moved_from = "same", None
+    if path is not None:
+        mark = fingerprint(path)
+        if doc is not None:
+            if doc.fingerprint != mark:
+                status = "changed"
+        elif found := find_moved(mark):
+            old_key, doc = found
+            status, moved_from = "moved", shown(doc.path or "")
+            doc.path, doc.title = str(path), title
+            save_doc(key, doc)
+            drop(store.doc_file(old_key))
+            if sitting := sitting_on(old_key):
+                sitting.doc = key
+                save_sitting(sitting)
+    if doc is None:
+        status = "new"
+    ticked, total, best = (
+        (0, 0, 0) if doc is None
+        else (len(doc.ticked), len(doc.pieces), outline.recommended(doc)))
+    if args.json:
+        return [json.dumps({
+            "status": status, "ticked": ticked, "total": total,
+            "recommended": best, "moved_from": moved_from})]
+    if status == "new":
+        return ["No saved progress for this document."]
+    if status == "changed":
+        return ["This file has changed since it was cut into pieces."]
+    found_line = [f"Found your progress from {moved_from}."] if moved_from else []
+    return [*found_line, f"Saved progress: {ticked} of {total} ticked.",
+            f"Recommended for this sitting: {best}."]
+
+
+def cut(args: argparse.Namespace) -> list[str]:
+    source, *words = args.values
+    key, title, path = locate(source, args.pasted)
+    pieces = [
+        outline.Piece(outline.clean(heading, outline.HEADING_MAX),
+                      outline.clean(start, outline.START_MAX))
+        for heading, start in zip(words[::2], words[1::2])]
+    mark = None if path is None else fingerprint(path)
+    doc = outline.Doc(
+        "pasted" if path is None else "file", title,
+        None if path is None else str(path), mark, pieces,
+        outline.carry_ticks(saved_doc(key), pieces))
+    save_doc(key, doc)
+    if sitting_on(key):
+        drop(sitting_file())  # its piece numbers belong to the old pieces
+    return [f"Saved {len(pieces)} pieces.",
+            f"Recommended for this sitting: {outline.recommended(doc)}."]
+
+
+def keep(args: argparse.Namespace) -> list[str]:
+    key, _, path = locate(args.source, False)
+    doc = need_doc(key)
+    doc.fingerprint = fingerprint(path)
+    save_doc(key, doc)
+    return ["Kept the old pieces."]
+
+
+def sit(args: argparse.Namespace) -> list[str]:
+    key, _, _ = locate(args.source, args.pasted)
+    doc = need_doc(key)
+    try:
+        planned = outline.plan(doc, int(args.plan))
+    except ValueError:
+        raise Problem("Plan must be a whole number from 1 to"
+                      f" {len(outline.unticked(doc))}.") from None
+    save_sitting(outline.Sitting(
+        key, planned, set(), planned[0], False, time.time()))
+    return piece(doc, planned[0])
+
+
+def turn(args: argparse.Namespace) -> list[str]:
+    """finished, skip, where and stop: the commands that need an open sitting."""
+    sitting = load(sitting_file(), outline.Sitting)
+    if sitting is None:
+        return [NO_SITTING]
+    now = time.time()
+    if not outline.is_open(sitting, now):
+        drop(sitting_file())
+        return [IDLE]
+    # The name goes into a file path, so it must look like one of ours.
+    doc = (saved_doc(sitting.doc)
+           if re.fullmatch(r"[0-9a-f]{16}", sitting.doc) else None)
+    if doc is None:
+        drop(sitting_file())
+        return [NO_SITTING]
+    if args.command == "stop":
+        drop(sitting_file())
+        return [stopped(doc)]
+
+    # The file may have been edited by hand: keep to the pieces there are.
+    count = len(doc.pieces)
+    sitting.planned = [i for i in sitting.planned if i < count]
+    sitting.last_active = now
+    current = sitting.current
+    lines = []
+    if current is None or current >= count or current in doc.ticked:
+        # The user was not shown a piece, so there is none to tick or skip.
+        sitting.current = outline.next_piece(doc, sitting, None)
+    elif args.command == "finished":
+        doc.ticked.add(current)
+        save_doc(sitting.doc, doc)
+        lines.append(f"Ticked: {doc.pieces[current].heading}.")
+        sitting.current = outline.next_piece(doc, sitting, current)
+    elif args.command == "skip":
+        sitting.skipped.add(current)
+        lines.append(f"Skipped: {doc.pieces[current].heading}. It stays unticked.")
+        sitting.current = outline.next_piece(doc, sitting, current)
+
+    if sitting.current is None:
+        drop(sitting_file())
+        lines.append(stopped(doc) if outline.unticked(doc)
+                     else f"All {count} pieces are ticked.")
+        return lines
+    if args.command != "where" and outline.done_now(doc, sitting):
+        sitting.said_done = True
+        lines += [DONE, *outline.window(doc, sitting.current)]
+    else:
+        lines += piece(doc, sitting.current)
+    save_sitting(sitting)
+    return lines
+
+
+def forget(args: argparse.Namespace) -> list[str]:
+    if args.source is None:
+        sitting = load(sitting_file(), outline.Sitting)
+        if sitting is None or not outline.is_open(sitting, time.time()):
+            return [NO_SITTING]
+        if not re.fullmatch(r"[0-9a-f]{16}", sitting.doc):
+            return [NO_SITTING]
+        key = sitting.doc
+    else:
+        key, _, _ = locate(args.source, args.pasted)
+    doc = need_doc(key)
+    drop(store.doc_file(key))
+    if sitting_on(key):
+        drop(sitting_file())
+    return [f"Forgot the progress for {doc.title}."]
+
+
+def parser() -> argparse.ArgumentParser:
+    top = argparse.ArgumentParser(prog="study.py", description=__doc__)
+    commands = top.add_subparsers(dest="command", required=True)
+
+    def add(name, run, pasted=False):
+        sub = commands.add_parser(name)
+        sub.set_defaults(run=run)
+        if pasted:
+            sub.add_argument("--pasted", action="store_true",
+                             help="the first value is a title, not a path")
+        return sub
+
+    sub = add("check", check, pasted=True)
+    sub.add_argument("--json", action="store_true")
+    sub.add_argument("source")
+    # One list: a second positional would eat a heading that is "--".
+    add("cut", cut, pasted=True).add_argument(
+        "values", nargs="+", metavar="SOURCE HEADING START")
+    add("keep", keep).add_argument("source")
+    sub = add("sit", sit, pasted=True)
+    sub.add_argument("--plan", required=True)
+    sub.add_argument("source")
+    for name in ("finished", "skip", "where", "stop"):
+        add(name, turn)
+    add("forget", forget, pasted=True).add_argument("source", nargs="?")
+    return top
+
+
+def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+    top = parser()
+    args = top.parse_args(argv)
+    if args.command == "cut":
+        words = len(args.values) - 1
+        if not words or words % 2 or words > 2 * outline.PIECES_MAX:
+            top.error(f"cut takes 1 to {outline.PIECES_MAX}"
+                      " pairs of HEADING and START")
+    try:
+        lines = args.run(args)
+    except (Problem, store.NotSaved) as error:
+        problem = str(error)
+    except store.NotFound as error:
+        problem = f"Not found: {error}"
+    except store.NotAFile as error:
+        problem = f"Not a regular file: {error}"
+    else:
+        print("\n".join(lines))
+        return 0
+    print(outline.clean(problem, PATH_SHOWN), file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
