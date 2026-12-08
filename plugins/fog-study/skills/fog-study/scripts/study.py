@@ -156,7 +156,10 @@ def recall(key: str, title: str, path: Path | None,
 
 
 def piece(doc: outline.Doc, current: int) -> list[str]:
-    return [*outline.window(doc, current), "", *outline.piece_lines(doc, current)]
+    # A new session has only these lines, so name the file to read.
+    named = [f"File: {shown(doc.path)}"] if doc.kind == "file" and doc.path else []
+    return [*outline.window(doc, current), "",
+            *outline.piece_lines(doc, current), *named]
 
 
 def stopped(doc: outline.Doc) -> str:

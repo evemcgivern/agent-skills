@@ -92,6 +92,33 @@ class SkillText(unittest.TestCase):
                       "Not saved", "Never say more was saved"):
             self.assertIn(words, TEXT)
 
+    def test_words_count_only_after_a_piece_or_a_list(self):
+        phrases = section("Phrases")
+        for words in ("when your last reply gave a piece, the list or the 65% question",
+                      '"The study piece, or the other thing?"',
+                      "ask which one"):
+            self.assertIn(words, phrases)
+        self.assertIn('"study" followed by the file name starts again where you left off.',
+                      phrases)
+
+    def test_a_piece_is_never_guessed(self):
+        giving = section("Giving a piece")
+        for words in ("`File:`", "leave this line out", "Never guess what a piece covers"):
+            self.assertIn(words, giving)
+
+    def test_start(self):
+        start = section("Start")
+        self.assertLess(start.index("`.doc` file is refused"), start.index("Run `check"))
+        for words in ("first heading or first line", "Do not ask about it",
+                      '"Leave it as it is" (run nothing)'):
+            self.assertIn(words, start)
+        cut = start.split("### Cut")[1].split("### Sit")[0]
+        self.assertIn('Then go to "Sit".', cut)
+
+    def test_explain_like_im_10_is_simpler(self):
+        self.assertIn('the whole message is "simpler" or "explain like I\'m 10"',
+                      section('"simpler"'))
+
     def test_simpler_line_comes_with_the_first_piece(self):
         giving = section("Giving a piece")
         line = next(l for l in giving.splitlines() if SIMPLER_LINE in l)

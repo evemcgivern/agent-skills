@@ -42,7 +42,7 @@ Then say `study FILE`.
 ## What it reads, writes, changes and deletes
 
 - The scripts have no network code. They send nothing.
-- **The document itself goes to your model provider** when the agent reads it. So do the headings and titles the script prints.
+- **The document itself goes to your model provider** when the agent reads it. So do the headings, titles and file path the script prints.
 - Files are kept in `~/brain-fog-horn`, or the folder `BRAIN_FOG_HORN_DIR` names. brain-fog-horn uses the same folder.
 - The progress files never hold the text of a document. They do hold its path or title and its piece headings, as plain text.
 
@@ -82,7 +82,7 @@ The hook writes nothing. It never blocks or changes a message.
 | "where am I?" | Shows the list (5 pieces at most) and the current piece |
 | "stop studying" | Ends the sitting. Ticks stay |
 | "forget this document" | Removes that document's progress |
-| "simpler" | Rewrites the current piece in plain words (needs brain-fog-horn) |
+| "simpler" or "explain like I'm 10" | Rewrites the current piece in plain words (needs brain-fog-horn) |
 
 - "finished", "skip", "where am I?" and "stop studying" count only while a sitting is open, as the whole message.
 - These words stop counting after 60 idle minutes. Your ticks stay. Say `study FILE` to go on.

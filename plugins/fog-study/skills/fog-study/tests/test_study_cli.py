@@ -74,13 +74,26 @@ class SittingTest(CliBase):
             p.read_text() for p in self.dir.glob("study-*.json")))
         lines = self.out("sit", "--plan", "2", "--", doc)
         self.assertEqual(lines[0], "Ticked: 0 of 3")
-        self.assertEqual(lines[-4:], [
+        self.assertEqual(lines[-5:], [
             "", "Piece 1 of 3: A", "Starts: line 1",
-            "Ends: where piece 2 starts (line 3)"])
+            "Ends: where piece 2 starts (line 3)", f"File: {doc.resolve()}"])
         self.assertEqual(self.out("where"), lines)
         lines = self.out("finished")
         self.assertEqual(lines[:2], ["Ticked: A.", "Ticked: 1 of 3"])
-        self.assertEqual(lines[-3], "Piece 2 of 3: B")
+        self.assertEqual(lines[-4], "Piece 2 of 3: B")
+
+    def test_a_file_document_names_its_file_with_each_piece(self):
+        doc = self.write_doc("notes.md", "x")
+        self.out("cut", "--", doc, "A", "1", "B", "2", "C", "3", "D", "4", "E", "5")
+        line = f"File: {doc.resolve()}"
+        for words in (("sit", "--plan", "5", "--", doc), ("where",),
+                      ("finished",), ("skip",)):
+            self.assertEqual(self.out(*words)[-1], line, words)
+
+    def test_pasted_text_has_no_file_line(self):
+        self.out("cut", "--pasted", "--", "Notes", "A", "1", "B", "2")
+        lines = self.out("sit", "--pasted", "--plan", "2", "--", "Notes")
+        self.assertEqual(lines[-1], "Ends: where piece 2 starts (2)")
 
     def test_65_percent_is_said_once_and_holds_the_next_piece(self):
         doc = self.write_doc("four.md", "x")
