@@ -21,8 +21,29 @@ def section(text, heading):
 
 
 class Claims(unittest.TestCase):
-    def test_untested_notice(self):
-        self.assertIn("fog-study is untested.", README)
+    def test_one_live_try_notice(self):
+        self.assertIn("fog-study has had one live try, and much was not seen", README)
+        for stale in ("untested.", "Nobody has tried", "Not tried live",
+                      "Not tried in Codex", "Not yet tested in Codex"):
+            self.assertNotIn(stale, README)
+
+    def test_live_try_says_what_was_seen_and_what_was_not(self):
+        limits = section(README, "## Known limits")
+        for needle in ("**One live try,** on 2026-12-07, on one Mac, in macOS Terminal.",
+                       "`--plugin-dir`", "auto mode, one Markdown file",
+                       "asked how many pieces", "a list with ticks",
+                       '"simpler" rewrote the current piece', '"finished" ticked.',
+                       'came at 2 of 3. "Go on" showed the next piece without ticking it',
+                       "A new session remembered 2 of 9",
+                       "The 10-minute check opened a timer window",
+                       "copied to `~/.agents/skills`, no fog-study hook",
+                       "remembered the 2 of 9 saved from Claude Code",
+                       'a piece, a timer window and the "simpler" line',
+                       '"finished" ticked 3 of 9 and showed piece 4'):
+            self.assertIn(needle, limits)
+        self.assertIn("**Not seen:** the 10-minute notification, forgetting a document "
+                      "and its permission prompt, Word, PDF or pasted text, whether any "
+                      "hook fired, and the default permission mode.", limits)
 
     def test_credits_and_no_code_copied(self):
         for url in ("https://github.com/itsAalaa7/adhd-study-coach",
@@ -63,7 +84,7 @@ class Claims(unittest.TestCase):
 
     def test_known_limits(self):
         limits = section(README, "## Known limits")
-        for needle in ("Not tried live", "footnotes", "headers", "comments",
+        for needle in ("One live try", "footnotes", "headers", "comments",
                        "list numbers", "Hidden", "same title", "lose one tick",
                        "Windows, WSL and Linux"):
             self.assertIn(needle, limits)

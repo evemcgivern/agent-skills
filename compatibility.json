@@ -269,8 +269,8 @@
     "fog-study": {
       "plugin": "fog-study",
       "cli_only": true,
-      "claude": {"code": {"level": "full", "note": "Reads the document with the agent's own tools and keeps only the outline and ticks in local files. The 10-minute check needs brain-fog-horn. Not tried live yet."}, "app": {"level": "no", "note": "The Claude app has no access to your local files."}},
-      "codex_chatgpt": {"codex": {"level": "partial", "note": "Not yet tested in Codex. A copied skill folder turns on no hooks, so the study phrases work through the skill only."}, "chatgpt": {"level": "no", "note": "ChatGPT has no access to your local files."}},
+      "claude": {"code": {"level": "full", "note": "Reads the document with the agent's own tools and keeps only the outline and ticks in local files. The 10-minute check needs brain-fog-horn. Tried live once, on one Mac, in auto mode, with one Markdown file. The 10-minute notification was not seen."}, "app": {"level": "no", "note": "The Claude app has no access to your local files."}},
+      "codex_chatgpt": {"codex": {"level": "partial", "note": "Tried once in Codex, on one Mac, from a copied skill folder. A copied skill folder turns on no hooks, so the study phrases work through the skill only."}, "chatgpt": {"level": "no", "note": "ChatGPT has no access to your local files."}},
       "other": {"level": "partial", "note": "Not yet tested in these agents. A copied skill folder turns on no hooks."}
     }
   }

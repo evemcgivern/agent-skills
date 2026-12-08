@@ -235,7 +235,7 @@ Save ideas the moment you have them, and see what is waiting on you and on other
 
 ### `fog-study`
 
-Work through a big document in small pieces with ticks, a 10-minute check and permission to stop at good enough. Companion to brain-fog-horn. Not medical advice. Untested.
+Work through a big document in small pieces with ticks, a 10-minute check and permission to stop at good enough. Companion to brain-fog-horn. Not medical advice. Tried live once, on one Mac.
 
 - [`fog-study`](plugins/fog-study/skills/fog-study/README.md) v0.1.0 — Study a big document in small pieces and tick each one off.
 

@@ -42,7 +42,7 @@ What it does:
 - Says that about 65% of the pieces planned counts as done
 - Keeps your place between sessions
 
-fog-study is untested. Nobody has tried it live yet. Not medical advice. Not clinically tested.
+fog-study has had one live try (2026-12-07, one Mac, macOS Terminal), in Claude Code in auto mode and in Codex, with one Markdown file. Not seen: the 10-minute notification, forgetting a document and its permission prompt, Word, PDF or pasted text, whether any hook fired, the default permission mode, Windows, WSL and Linux. Not medical advice. Not clinically tested.
 
 Install in the Claude Code CLI (Python 3 required):
 
@@ -51,7 +51,7 @@ Install in the Claude Code CLI (Python 3 required):
 3. `claude plugin install brain-fog-horn@evemcgivern-skills`
 4. Start a new session.
 
-Its scripts send nothing over the network, but the document goes to your model provider when the agent reads it. With the plugin, it reads every message to spot four phrases. The Codex path is not tried.
+Its scripts send nothing over the network, but the document goes to your model provider when the agent reads it. With the plugin, it reads every message to spot four phrases. The Codex try used a copied skill folder and the brain-fog-horn plugin.
 
 ## Source
 

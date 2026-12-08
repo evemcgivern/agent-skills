@@ -63,7 +63,7 @@ EXTRAS = {
     },
     "fog-study": {
         "codex": [
-            "The name is `$fog-study`. Install brain-fog-horn too for the 10-minute check. Not tried in Codex yet.",
+            "The name is `$fog-study`. Install brain-fog-horn too for the 10-minute check. Its notification has not been seen.",
         ],
     },
     "handoff": {
