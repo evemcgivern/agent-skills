@@ -162,6 +162,8 @@ class _Timer(_View):
                     runs.update(self._timer.pane)
                 except fogfile.SaveError:
                     pass  # the timer goes on
+            elif action == "hold_checkin":
+                self._hold_checkin()
             elif action == "close":
                 self.drawn()  # no later frame: send what waits, then end
                 self.done = True
@@ -169,6 +171,17 @@ class _Timer(_View):
                 if action == "front":
                     self._timer.raised(True)  # no key counts until it is done
                 self._slow.append(action)
+
+    def _hold_checkin(self) -> None:
+        """The check-in waits a full interval from this time up."""
+        try:
+            import focus
+            import settings
+
+            now = self._timer.pane.timeup_at
+            settings.update_state(lambda state: focus.hold_checkin(state, now))
+        except Exception:
+            pass  # the timer goes on
 
 
 class _Waiting(_View):

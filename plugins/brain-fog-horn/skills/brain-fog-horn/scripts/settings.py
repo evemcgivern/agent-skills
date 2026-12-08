@@ -4,8 +4,9 @@ settings.json holds what the user chose: top 3 on or off, the check-in
 minutes (0 is off), the focus sound and motion in the games. focus.json holds
 only what is needed to not repeat a box or to take its reply: the top 3 for
 today, a box waiting for an answer, the time of the last check-in, the sessions
-that were already looked at, a break offer, a cat counter and the last tip. It
-never holds the word of an energy answer. After "medium" it holds a yes or no
+that were already looked at, a break offer, the session and time of the last
+check-in box closed with a word such as "skip", a cat counter and the last tip.
+It never holds the word of an energy answer. After "medium" it holds a yes or no
 mark (offer_cards) that cards were offered, so the mark shows that answer.
 
 Both are read safely: a missing, bad or odd file gives the defaults, never an
@@ -148,6 +149,9 @@ def clean_state(found: dict) -> dict:
             state["checkin"]["offer_at"] = _time(check.get("offer_at"))
             if type(check.get("offer_cards")) is bool:
                 state["checkin"]["offer_cards"] = check["offer_cards"]
+        if _text(check.get("closed")):  # this session closed its box
+            state["checkin"]["closed"] = check["closed"]
+            state["checkin"]["closed_at"] = _time(check.get("closed_at"))
     cats = found.get("cats")
     if type(cats) is int and 0 <= cats <= CATS_MAX:
         state["cats"] = cats

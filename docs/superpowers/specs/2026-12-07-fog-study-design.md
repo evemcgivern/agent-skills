@@ -39,6 +39,7 @@ The owner chose a companion that is installed alongside brain-fog-horn and reuse
 - It asks one question: how many pieces for this sitting, with a recommended number.
 - It shows the list with ticks, five rows at most around the current piece, and a count: "3 of 8".
 - It gives one piece (where it starts and ends, and one line on what it covers), says "Tell me when you finish", and waits.
+- With the first piece of a sitting, and only when brain-fog-horn is installed, it adds one line: Too hard to get through? Say "simpler". Check the original before you act on it. "simpler" during a sitting rewrites the current piece of the document, not the agent's last message.
 - "finished" ticks it and gives the next. "skip" moves on without a tick.
 - **10 minutes in:** brain-fog-horn's pane runs a 10-minute timer and sends one notification: "10 minutes in. Where are you?" If a stop time is already running, no second timer starts, and the agent says so. The agent loads the brain-fog-horn skill and runs its check-mode timer, so no extra permission prompt is needed. brain-fog-horn's own check-ins are not changed, and the README says they can also appear during a sitting.
 - **65%:** when about 65% of the pieces planned for this sitting are ticked (rounded up; a skipped piece still counts as planned), it says that counts as done and offers to stop or go on. It says this once.

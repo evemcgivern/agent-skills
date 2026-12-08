@@ -629,6 +629,9 @@ def decide(state: dict, cfg: dict, sid: str, reply: str, now: float) -> dict:
             plan["cards"] = True
     if check["sid"] == sid:
         # "no", "skip" and "ignore" only close the box: nothing is shown or told.
+        # Which session closed it and when is noted, for another plugin's hook.
+        if reply in DISMISS and now - check["at"] <= ANSWER_S:
+            check["closed"], check["closed_at"] = sid, now
         if now - check["at"] <= ANSWER_S and (reply in ENERGY or reply in BREAK):
             plan["energy"] = "break" if reply in BREAK else reply
             check["last"] = now

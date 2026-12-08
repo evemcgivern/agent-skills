@@ -106,6 +106,7 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
     <li><strong>Walks you through a cleanup:</strong> <code>/fog cleanup</code></li>
     <li><strong>Keeps its own answers short:</strong> topic first, 5 bullets at most</li>
     <li><strong>Shows each step as you go, if you ask:</strong> "show the plan as you go"</li>
+    <li><strong>Has a study companion:</strong> <a href="../fog-study/">fog-study</a> gives you a big document in small pieces, with ticks</li>
   </ul>
   <p>Version 1 is for the command line (CLI) only.</p>
   <div class="callout">
@@ -235,6 +236,7 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
     <tr><td>The last 8 messages of one session you name</td><td>Only <code>/bfh summarize</code>. Nothing is saved</td></tr>
     <tr><td><code>.git</code> files in your project folder</td><td>The script and hooks, to name your project</td></tr>
     <tr><td>Its own files in the data folder</td><td>The script and hooks</td></tr>
+    <tr><td><code>focus.json</code></td><td>Also fog-study's hook, if installed, when you say "skip" in a study sitting</td></tr>
     <tr><td>Claude Code and Codex config files: <code>settings.json</code>, <code>CLAUDE.md</code>, <code>hooks.json</code>, <code>config.toml</code>, <code>AGENTS.md</code>, <code>AGENTS.override.md</code></td><td>Only <code>/fog cleanup</code>, to say what is on. It changes none of them</td></tr>
     <tr><td>Each item in "decide on": a file, or a GitHub issue with <code>gh issue view</code></td><td>The agent, read only. <code>gh</code> uses the network</td></tr>
   </table></div>
@@ -245,6 +247,8 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
     <tr><td>A linked <code>ideas.md</code> or <code>board.md</code>, for example in an Obsidian vault</td><td>The script writes to the file the link points to. Its lock and temporary files go next to that file</td></tr>
     <tr><td><code>settings.json</code></td><td>The script, when you change top 3, check-ins, focus sound or motion</td></tr>
     <tr><td><code>focus.json</code>, <code>numbers.json</code>, <code>hidden.json</code>, <code>not_today.json</code></td><td>The script and hooks, as boxes, numbers and closed or hidden items change</td></tr>
+    <tr><td><code>focus.json</code>: the time of the last check-in</td><td>The check timer pane (fog-study uses it), at time up, so a check-in waits</td></tr>
+    <tr><td><code>focus.json</code>: which session closed a check-in box, and when</td><td>The message hook, only for "no", "skip", "ignore" or "ignore it" within 10 minutes of the box. A later one still closes the box, and nothing is noted</td></tr>
     <tr><td>A pane file</td><td>The pane writes its own state and times. The message hook marks <code>missed_shown</code>, so a missed time-up line shows once</td></tr>
     <tr><td>A broken <code>focus.json</code> (it starts with <code>{</code> but is not valid JSON)</td><td>Renamed to <code>focus.json.damaged</code> (numbered if taken), and a new one starts. Not in <code>~/.claude</code> or <code>~/.codex</code></td></tr>
     <tr><td>The Terminal window the tool opened for a timer (macOS)</td><td>When the timer closes, the pane clears the window and what scrolled off it</td></tr>
@@ -317,7 +321,7 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
   <p>Search the phrases by a word or a feeling. <a href="phrases.html">Open the phrase search</a>.</p>
 
   <h2 id="breaks">Breaks, focus and cleanup</h2>
-  <p class="callout"><strong>Tried once, on one Mac, in Terminal.</strong> Seen in Claude Code: the dot, the maze, cards, tiny steps, the cleanup walk and the focus timer. Seen in Codex (Full Access): the dot window opening, cards, a focus time up and the closing line. <a href="https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/trials/2026-12-07-macos-pane-trial.md#build-try">Not everything was seen</a>: not "5 more minutes", the 3 quiet seconds, "help", "still" or the check timer. Windows, WSL and Linux are not tried. No study was found that a moving on-screen visual reduces daytime sleepiness, and no ADHD study was found for stop-time alarms or tiny steps.</p>
+  <p class="callout"><strong>Tried once, on one Mac, in Terminal.</strong> Seen in Claude Code: the dot, the maze, cards, tiny steps, the cleanup walk and the focus timer. Seen in Codex (Full Access): the dot window opening, cards, a focus time up and the closing line. <a href="https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/trials/2026-12-07-macos-pane-trial.md#build-try">Not everything was seen</a>: not "5 more minutes", the 3 quiet seconds, "help", "still" or the check timer's time up and notification. Its window opened later, in a fog-study try. Windows, WSL and Linux are not tried. No study was found that a moving on-screen visual reduces daytime sleepiness, and no ADHD study was found for stop-time alarms or tiny steps.</p>
   <p>In Codex, type <code>$fog</code> in place of <code>/fog</code>.</p>
   <ul>
     <li><code>/fog wakeup</code>: a moving dot (30 seconds) or a small maze (to the exit, 2 minutes at most), in turn. <code>wakeup dot</code> or <code>wakeup maze</code> picks one.</li>
@@ -331,7 +335,7 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
     <li>"give me a tip" has three new tips: Short nap, Bright light and Caffeine, each with its source and how strong it is. Not medical advice.</li>
   </ul>
   <p><strong>How it works:</strong> the script opens a split pane or a small window, so this can happen with no permission prompt. "Opened" is said only after the pane reports it is ready. If nothing opens, the tool prints the command to run by hand. A break ends by itself, and Escape or <code>q</code> closes it. If a time up is not answered while the pane stays open, your next chat message also shows once: "Time was up at 3:25. Next: ..." (with the plugin, or the optional hook in Codex).</p>
-  <p>A study companion can use <code>fog.py focus --check</code>: a 10 minute pane that sends "10 minutes in. Where are you?".</p>
+  <p><strong>Study companion:</strong> <a href="../fog-study/">fog-study</a> runs <code>fog.py focus --check</code> once in each study sitting. It is a 10 minute pane that sends "10 minutes in. Where are you?". The pane then says <code>Answer in chat: "where am I?"</code>, and a check-in waits a full interval.</p>
   <p>More: <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#breaks">Breaks</a>, <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#focus">Focus</a> and <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/brain-fog-horn/skills/brain-fog-horn#where-it-opens">Where it opens</a>.</p>
 
   <h2 id="looks">What it looks like (example output)</h2>

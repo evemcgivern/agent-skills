@@ -154,6 +154,35 @@ class ExamplePicturesTest(unittest.TestCase):
         self.assertIn("docs/screens/*.svg site/brain-fog-horn/screens/", workflow)
 
 
+class FogStudyPageTest(unittest.TestCase):
+    DOCS = REPO / "plugins" / "fog-study" / "skills" / "fog-study" / "docs"
+
+    def test_links_resolve_and_the_workflow_copies_the_diagrams(self):
+        site = REPO / "site" / "fog-study"
+        page = (site / "index.html").read_text(encoding="utf-8")
+        ids = set(re.findall(r'id="([^"]+)"', page))
+        for target in re.findall(r'(?:href|src)="([^"]+)"', page):
+            if target.startswith("#"):
+                self.assertIn(target[1:], ids)
+            elif target.startswith("architecture"):
+                self.assertTrue((self.DOCS / target).is_file(), target)
+            elif target.startswith("../"):
+                self.assertTrue((site / target).is_dir(), target)
+            else:
+                self.assertTrue(target.startswith("https://"), target)
+        for name in ("architecture", "architecture-codex"):
+            ElementTree.parse(self.DOCS / f"{name}.svg")
+            self.assertIn(f'src="{name}.svg"', page)
+            self.assertIn(f'href="{name}.html"', page)
+        self.assertIn('href="../fog-study/"',
+                      (REPO / "site" / "brain-fog-horn" / "index.html").read_text(encoding="utf-8"))
+        workflow = (REPO / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+        self.assertIn("fog-study/docs/architecture*.* site/fog-study/", workflow)
+        with tempfile.TemporaryDirectory() as tmp:
+            target, _ = build_site.build(REPO, Path(tmp))
+            self.assertIn('<a href="fog-study/">diagrams</a>', target.read_text(encoding="utf-8"))
+
+
 class SearchMetadataTest(unittest.TestCase):
     SITE = "https://evemcgivern.github.io/agent-skills/"
 
@@ -162,6 +191,7 @@ class SearchMetadataTest(unittest.TestCase):
             target, _ = build_site.build(REPO, Path(tmp))
             pages = {"": target.read_text(encoding="utf-8")}
         pages["brain-fog-horn/"] = (REPO / "site" / "brain-fog-horn" / "index.html").read_text(encoding="utf-8")
+        pages["fog-study/"] = (REPO / "site" / "fog-study" / "index.html").read_text(encoding="utf-8")
         pages["brain-fog-horn/phrases.html"] = (REPO / "scripts" / "phrases_template.html").read_text(encoding="utf-8")
         sitemap = ElementTree.parse(REPO / "site" / "sitemap.xml")
         listed = {e.text for e in sitemap.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}

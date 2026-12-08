@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fog-study: study a big document in small pieces</title>
+  <meta name="description" content="Study a big document in small pieces and tick each one off. Claude Code and, in part, Codex. Command line only. Not medical advice.">
+  <link rel="canonical" href="https://evemcgivern.github.io/agent-skills/fog-study/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills">
+  <meta property="og:url" content="https://evemcgivern.github.io/agent-skills/fog-study/">
+  <meta property="og:title" content="fog-study: study a big document in small pieces">
+  <meta property="og:description" content="Study a big document in small pieces and tick each one off. Claude Code and, in part, Codex. Command line only. Not medical advice.">
+  <meta property="og:image" content="https://evemcgivern.github.io/agent-skills/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Agent Skills: brain-fog-horn. A memory aid for people who lose their place while AI sessions run. Command line only. Not medical advice.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="fog-study: study a big document in small pieces">
+  <meta name="twitter:description" content="Study a big document in small pieces and tick each one off. Claude Code and, in part, Codex. Command line only. Not medical advice.">
+  <meta name="twitter:image" content="https://evemcgivern.github.io/agent-skills/og-image.png">
+  <meta name="twitter:image:alt" content="Agent Skills: brain-fog-horn. A memory aid for people who lose their place while AI sessions run. Command line only. Not medical advice.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "fog-study",
+    "description": "Study a big document in small pieces and tick each one off. Claude Code and, in part, Codex. Command line only. Not medical advice.",
+    "url": "https://evemcgivern.github.io/agent-skills/fog-study/",
+    "image": "https://evemcgivern.github.io/agent-skills/og-image.png",
+    "codeRepository": "https://github.com/evemcgivern/agent-skills/tree/main/plugins/fog-study",
+    "license": "https://github.com/evemcgivern/agent-skills/blob/main/LICENSE",
+    "author": {
+      "@type": "Person",
+      "@id": "https://evemcgivern.github.io/#person",
+      "name": "Eve McGivern",
+      "url": "https://evemcgivern.github.io/"
+    }
+  }
+  </script>
+  <style>
+/* ===== BLOCK A: index.html. Replace the contents of the style element. ===== */
+:root { color-scheme: light dark;
+  --bg:#f5f5f5; --text:#2d3142; --surface:#ffffff; --shade:#eceef3; --line:#767a8a;
+  --rule:#d9d9d9; --accent:#1f5a99; --caution:#8a5300; --caution-bg:#fdf3df; }
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#16171d; --text:#e8e8ee; --surface:#20222b; --shade:#2a2d38; --line:#868b9e;
+  --rule:#3a3d4a; --accent:#8cc0ff; --caution:#f0b95a; --caution-bg:#33291a; } }
+body { font-family: system-ui, sans-serif; max-width: 64rem; margin: 2rem auto; padding: 0 1rem; color: var(--text); background: var(--bg); line-height: 1.5; }
+h1, h2, h3 { line-height: 1.2; }
+h2 { margin: 2.5rem 0 1rem; padding-top: 1.25rem; border-top: 2px solid var(--rule); }
+p, li { max-width: 70ch; }
+li { margin: 0.35rem 0; }
+a { color: var(--text); text-underline-offset: 0.15em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+code { background: var(--shade); padding: 0.1em 0.3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { overflow-x: auto; background: var(--shade); padding: 0.75rem 1rem; border-radius: 6px; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+figure { margin: 1.5rem 0; overflow-x: auto; }
+img { max-width: 100%; height: auto; border: 1px solid #d9d9d9; background: #f5f5f5; }
+figcaption { margin-top: 0.5rem; font-size: 0.95rem; }
+.wide { overflow-x: auto; }
+table { border-collapse: collapse; background: var(--surface); }
+th, td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+
+/* Roll-ups: the native triangle stays, so open and closed differ by shape */
+details { margin: 0.75rem 0; padding: 0 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+summary { cursor: pointer; padding: 0.75rem 0; font-weight: 600; font-size: 1.1rem; }
+details[open] > summary { border-bottom: 1px solid var(--line); }
+
+/* Not medical advice: full border plus thick left bar */
+.callout { max-width: none; padding: 0.75rem 1rem; background: var(--caution-bg); border: 2px solid var(--caution); border-left-width: 8px; border-radius: 6px; }
+
+/* Install: one framed area with a thick top bar */
+.install { margin: 2.5rem 0; padding: 0 1rem 0.5rem; background: var(--surface); border: 1px solid var(--line); border-top: 8px solid var(--accent); border-radius: 8px; }
+.install h2 { margin-top: 1rem; padding-top: 0; border-top: 0; }
+.install details { background: var(--bg); }
+.install code, .install pre { background: var(--shade); }
+.install li::marker { font-weight: 700; color: var(--accent); }
+.before { padding-left: 0.75rem; border-left: 4px solid var(--accent); }
+
+/* Reads / Writes / ... groups */
+.card { margin: 0.75rem 0; padding: 0.1rem 1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.card h3 { margin: 0.75rem 0 0.5rem; }
+.card ul { margin-top: 0; padding-left: 1.25rem; }
+/* Never: double border, a different shape from every other box */
+.card-never { border: 6px double var(--text); }
+
+</style>
+</head>
+<body>
+  <nav aria-label="Site"><p><a href="https://evemcgivern.github.io/">Eve McGivern</a> · <a href="../">All Agent Skills</a></p></nav>
+  <h1>fog-study</h1>
+  <p>Get through a big document in small pieces. Tick each one off. Stop when it is good enough.</p>
+  <p>It is the study companion to <a href="../brain-fog-horn/">brain-fog-horn</a>. It works in Claude Code and, in part, in Codex. Version 1 is for the command line (CLI) only.</p>
+  <p><strong>What it does</strong></p>
+  <ul>
+    <li><strong>Cuts a document into pieces:</strong> PDF, Word (<code>.docx</code>), Markdown or pasted text</li>
+    <li><strong>Gives one piece,</strong> then waits for you</li>
+    <li><strong>Checks in 10 minutes in,</strong> with one notification (needs brain-fog-horn)</li>
+    <li><strong>Counts about 65% as done.</strong> You stop or go on</li>
+    <li><strong>Keeps your place</strong> between sessions</li>
+  </ul>
+  <p class="callout"><strong>This is not medical advice.</strong> It is not clinically tested. It has had one live try, and much was not seen.</p>
+
+  <nav aria-label="On this page">
+    <p><strong>Jump to:</strong> <a href="#why">What it is for</a> · <a href="#say">What you can say</a> · <a href="#install">Install</a> · <a href="#files">What it touches</a> · <a href="#how">How it works</a> · <a href="#limits">Limits</a></p>
+  </nav>
+
+  <h2 id="why">What it is for</h2>
+  <div class="wide"><table>
+    <tr><th scope="col">Part</th><th scope="col">What you get</th><th scope="col">Proof it works</th></tr>
+    <tr><th scope="row">Small pieces</th><td>One piece of a big document at a time</td><td><a href="https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started">Expert opinion</a>, no test. Nearby: <a href="https://doi.org/10.1007/s10648-018-9456-4">lessons in parts</a></td></tr>
+    <tr><th scope="row">Ticks you can see</th><td>A list that shows which pieces are done</td><td>Not studied. Nearby: <a href="https://eprints.whiterose.ac.uk/87431/1/bul%20Harkin%20raw%20FINAL.pdf">tracking progress</a></td></tr>
+    <tr><th scope="row">"That counts as done"</th><td>A point to stop at, about 65% of your planned pieces</td><td>Not studied. Against: <a href="https://pubmed.ncbi.nlm.nih.gov/18286417/">dropping flashcards</a></td></tr>
+    <tr><th scope="row">10-minute check</th><td>One notification, 10 minutes in</td><td>Not studied. Nearby: <a href="https://doi.org/10.1111/jcal.12650">prompts</a>. Against: <a href="https://pubmed.ncbi.nlm.nih.gov/26121498/">phone alerts</a></td></tr>
+    <tr><th scope="row">Saved place</th><td>Start again where you stopped, in a later session</td><td>Not studied. Nearby: <a href="https://doi.org/10.1287/orsc.2017.1184">a plan to return</a>, <a href="https://www.interruptions.net/literature/Altmann-CogSci04.pdf">clues</a>, <a href="https://doi.org/10.1037/a0032371">memory</a></td></tr>
+    <tr><th scope="row">Simpler</th><td>The current piece in plain words, when you are mentally tired and a long piece is too much. For overload: meant to give you less to read at once</td><td>Not studied. Mixed for AI plain text: <a href="https://arxiv.org/abs/2505.01980">for</a>, <a href="https://www.medrxiv.org/content/10.64898/2026.08.05.26359773v1.full">against</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12042776/">against</a></td></tr>
+  </table></div>
+  <p><strong>Research on nearby ideas.</strong> None of these studies tested fog-study or this tool. None tested tiredness from ADHD. Each one is about its own people and tasks.</p>
+  <ul>
+    <li><strong>Small pieces:</strong>
+      <ul>
+        <li><a href="https://doi.org/10.1007/s10648-018-9456-4">A review of 56 studies</a> looked at lessons with words and pictures, cut into parts. It found small to medium gains in what people remembered and could use, and less mental load. People also took more time. Summary only.</li>
+        <li><a href="https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started">Expert advice</a>: if a task is too much, break it into chunks. No test.</li>
+      </ul></li>
+    <li><strong>Ticks you can see:</strong>
+      <ul>
+        <li>In <a href="https://eprints.whiterose.ac.uk/87431/1/bul%20Harkin%20raw%20FINAL.pdf">138 studies taken together</a>, people nudged to track their progress did better at reaching goals. It worked better when progress was written down or shared. Almost all were health goals, not studying. Summary and parts read.</li>
+        <li><a href="https://www.simplypsychology.org/adhd-motivation.html">An advice page</a> says ticking off done tasks can feel rewarding. No test.</li>
+      </ul></li>
+    <li><strong>"That counts as done":</strong>
+      <ul>
+        <li>No study found on stopping at 65%.</li>
+        <li>The 65% mark came from <a href="https://github.com/itsAalaa7/adhd-study-coach">adhd-study-coach</a>, which gives no study for it.</li>
+        <li>Against: in <a href="https://pubmed.ncbi.nlm.nih.gov/18286417/">four flashcard tests</a>, people allowed to set aside cards they thought they knew learned a bit less. Summary only.</li>
+        <li>Nearby: <a href="https://research-repository.griffith.edu.au/server/api/core/bitstreams/313feccf-ca06-4f7b-9a15-af84ec282f79/content">a review of 108 papers</a> found that people who chase the best choice often feel worse, though not always. It is about choosing, not stopping work, and does not show cause. Summary and parts read.</li>
+      </ul></li>
+    <li><strong>10-minute check:</strong>
+      <ul>
+        <li>No study found on one check at 10 minutes.</li>
+        <li>Nearby: in <a href="https://doi.org/10.1111/jcal.12650">a review</a> of computer lessons, students who got prompts to plan and check their own work did better than those who did not. Summary only.</li>
+        <li>Against: in <a href="https://pubmed.ncbi.nlm.nih.gov/26121498/">one study</a>, just getting a phone alert, without touching the phone, made people do worse on a task that needed close focus. Summary only.</li>
+      </ul></li>
+    <li><strong>Saved place:</strong>
+      <ul>
+        <li>In <a href="https://doi.org/10.1287/orsc.2017.1184">one paper with four studies</a>, a quick plan for coming back to a stopped task helped people give their mind to the next task. It is about that next task, not about coming back. Summary only.</li>
+        <li>In <a href="https://www.interruptions.net/literature/Altmann-CogSci04.pdf">a lab study</a>, people were slow to restart after being interrupted. Clues seen just before the interruption helped. These were short interruptions, not days. Summary and parts read.</li>
+        <li>Why it may matter: reviews found weaker working memory (holding things in mind for a short time) in <a href="https://pubmed.ncbi.nlm.nih.gov/22917740/">children</a> and <a href="https://doi.org/10.1037/a0032371">adults</a> with ADHD than in others. The gap was large in children and medium in adults. They did not test a saved place, so they do not show that one helps. Summary only. Found through <a href="https://github.com/itsAalaa7/adhd-study-coach/blob/main/RESEARCH.md">adhd-study-coach's research page</a>.</li>
+      </ul></li>
+    <li><strong>Simpler:</strong>
+      <ul>
+        <li>For: <a href="https://arxiv.org/abs/2505.01980">4,563 adults</a> got a few more answers right with AI-simpler text (44.3% to 48.2%). The rewrites aimed to keep the facts, so this is not about shorter text. Not peer reviewed.</li>
+        <li>Against: <a href="https://www.medrxiv.org/content/10.64898/2026.08.05.26359773v1.full">2,727 adults</a> read brain scan reports, half with an AI plain summary added. More felt they understood. Tested understanding did not change. Not peer reviewed.</li>
+        <li>Against: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12042776/">AI summaries of medical papers</a> claimed more than the papers showed, far more often than expert summaries did.</li>
+      </ul></li>
+  </ul>
+  <p>Not medical advice.</p>
+
+  <h2 id="say">What you can say</h2>
+  <div class="wide"><table>
+    <tr><th scope="col">You say</th><th scope="col">What happens</th></tr>
+    <tr><td><code>study FILE</code>, or <code>study</code> with pasted text</td><td>Cuts it into pieces, asks how many for now, and gives the first</td></tr>
+    <tr><td>"finished"</td><td>Ticks the piece and gives the next</td></tr>
+    <tr><td>"skip"</td><td>Moves on without a tick</td></tr>
+    <tr><td>"where am I?"</td><td>Shows the list (5 pieces at most) and the current piece</td></tr>
+    <tr><td>"simpler" or "explain like I'm 10"</td><td>Rewrites the current piece in plain words (needs brain-fog-horn). Shorter text can drop details, so check the original</td></tr>
+    <tr><td>"stop studying"</td><td>Ends the sitting. Ticks stay</td></tr>
+    <tr><td>"forget this document"</td><td>Removes that document's progress. In Claude Code it asks you first, unless your settings skip prompts. In Codex, your approval settings decide.</td></tr>
+  </table></div>
+  <ul>
+    <li>A <strong>sitting</strong> is one round of study: the pieces you planned.</li>
+    <li>"finished", "skip", "where am I?" and "stop studying" count only while a sitting is open, as the whole message.</li>
+    <li>After 60 idle minutes they stop counting. Your ticks stay.</li>
+  </ul>
+
+  <section class="install">
+  <h2 id="install">Quick install</h2>
+  <p>Pick your tool. You need Python 3.</p>
+  <details>
+  <summary>Claude Code CLI (terminal, not the desktop app)</summary>
+  <ol>
+    <li>Add the marketplace: <code>claude plugin marketplace add evemcgivern/agent-skills</code></li>
+    <li>Install fog-study: <code>claude plugin install fog-study@evemcgivern-skills</code></li>
+    <li>Install its companion: <code>claude plugin install brain-fog-horn@evemcgivern-skills</code></li>
+    <li>Start a new session, then say <code>study FILE</code>.</li>
+  </ol>
+  </details>
+  <details>
+  <summary>Codex CLI (terminal)</summary>
+  <pre><code>git clone https://github.com/evemcgivern/agent-skills.git &amp;&amp; cd agent-skills
+scripts/install.sh --target codex fog-study brain-fog-horn</code></pre>
+  <p>Start a new session, then say <code>study FILE</code>. The name is <code>$fog-study</code>. A copied skill folder turns on no hooks.</p>
+  <p>The study hook is optional. See <a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/fog-study/skills/fog-study#optional-the-study-hook-in-codex">the steps</a>. Not tested.</p>
+  </details>
+  </section>
+
+  <h2 id="files">What it reads, writes, changes and deletes</h2>
+  <p><strong>The scripts send nothing over the network.</strong> They have no network code.</p>
+  <p><strong>The document itself goes to your model provider</strong> when the agent reads it. So do the headings, titles and file path the script prints, such as its <code>File:</code> line.</p>
+  <p>Files are kept in <code>~/brain-fog-horn</code>, or the folder <code>BRAIN_FOG_HORN_DIR</code> names. The progress files never hold the text of a document. They hold its path or title and its piece headings, as plain text.</p>
+  <h3>Create</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td>The data folder</td><td>The script, if it is missing</td></tr>
+    <tr><td><code>study-&lt;key&gt;.json</code>, one for each document: path or title, a fingerprint of the file, piece headings and starts, ticks</td><td>The script, when the document is cut</td></tr>
+    <tr><td><code>study-sitting.json</code>: which document, which pieces, skips, the time of your last step</td><td>The script, when a sitting starts</td></tr>
+    <tr><td>Lock files (<code>.lock</code>) and temporary files (<code>.study-*.tmp</code>)</td><td>The script, at each save. Gone a moment later</td></tr>
+    <tr><td>Python's cache folder, <code>__pycache__</code>, beside the scripts</td><td>Python, when the agent runs the script</td></tr>
+  </table></div>
+  <h3>Read</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td>The document you name</td><td>The agent, with its own file tools</td></tr>
+    <tr><td>The file in the <code>File:</code> line, printed under each piece</td><td>The agent, to say what the piece covers</td></tr>
+    <tr><td>The file's bytes, only to make its fingerprint</td><td>The script</td></tr>
+    <tr><td>The text of a <code>.docx</code> file. It prints it and keeps none of it</td><td>The script</td></tr>
+    <tr><td>Its own progress files, and whether old paths still exist</td><td>The script, as you go and to find a moved file</td></tr>
+    <tr><td>Every message you send, to spot four whole phrases. Messages are not stored</td><td>The hook (Claude Code plugin)</td></tr>
+    <tr><td><code>study-sitting.json</code>, and for "skip" also brain-fog-horn's <code>focus.json</code></td><td>The hook, when you say one of the four</td></tr>
+  </table></div>
+  <h3>Update</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td><code>study-&lt;key&gt;.json</code>: ticks, new pieces, a new fingerprint</td><td>The script</td></tr>
+    <tr><td><code>study-sitting.json</code></td><td>The script, as you go. A new sitting replaces the old one</td></tr>
+    <tr><td>A moved file's progress goes to its new path (the old progress file is removed)</td><td>The script, when it finds the same file moved</td></tr>
+    <tr><td>brain-fog-horn's <code>focus.json</code></td><td>brain-fog-horn's timer pane, at 10 minutes, so its check-in waits</td></tr>
+  </table></div>
+  <h3>Delete</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td><code>study-&lt;key&gt;.json</code></td><td>"forget this document", or "Forget it" or "Cut it again" on a fully ticked document. All run <code>forget</code>, which asks first in Claude Code</td></tr>
+    <tr><td><code>study-sitting.json</code></td><td>"stop studying", the last piece, cutting or forgetting that document, or your next study phrase after 60 idle minutes</td></tr>
+    <tr><td>Lock and temporary files</td><td>The script, after each save. A lock older than 30 seconds is cleared</td></tr>
+  </table></div>
+  <h3>Run</h3>
+  <div class="wide"><table>
+    <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td><code>check</code>, <code>cut</code>, <code>keep</code>, <code>text</code>, <code>sit</code>, <code>finished</code>, <code>skip</code>, <code>where</code>, <code>stop</code> in <code>study.py</code></td><td>The agent. 27 command forms are pre-approved in Claude Code: these 9, each with <code>python3</code>, <code>python</code> and <code>py -3</code>. <code>text</code> can read any <code>.docx</code> you or the agent names</td></tr>
+    <tr><td><code>study.py forget</code></td><td>The agent. Not pre-approved in Claude Code, so it asks you first there, unless a mode or allow rule skips prompts. In Codex, your approval settings decide.</td></tr>
+    <tr><td><code>study_hook.py</code></td><td>The Claude Code plugin, on every message. It writes nothing, and never blocks or changes a message</td></tr>
+    <tr><td>brain-fog-horn's <code>fog.py focus --check</code>, which opens a pane and sends the notification</td><td>The agent, once for each sitting</td></tr>
+  </table></div>
+  <p><strong>To remove everything:</strong> uninstall the plugin. Then delete the <code>study-*</code> and <code>.study-*</code> files in the data folder. Leave the rest if you use brain-fog-horn.</p>
+
+  <h2 id="how">How it works</h2>
+  <details>
+  <summary>Claude Code CLI (terminal, not the desktop app)</summary>
+  <figure>
+    <img src="architecture.svg" alt="How fog-study works in Claude Code. You say a study phrase. The plugin hook reads each message. Claude loads the skill, reads your document, which then goes to your model provider, and runs study.py, which keeps study- files on your computer, and brain-fog-horn's fog.py, which opens a 10 minute timer pane. A star marks what was not seen live: the hook, the notification, PDF, Word and pasted text.">
+    <figcaption>Your document goes to your model provider when Claude reads it. A star means not seen live. <a href="architecture.html">Open the full page</a>.</figcaption>
+  </figure>
+  </details>
+  <details>
+  <summary>Codex CLI (terminal)</summary>
+  <figure>
+    <img src="architecture-codex.svg" alt="How fog-study works in Codex. You say a study phrase. A hook runs only if you add it yourself. The agent loads the skill, reads your document, which then goes to your model provider, and runs study.py, which keeps study- files on your computer, and brain-fog-horn's fog.py, which opens a 10 minute timer pane. A dashed box is optional. A star marks what was not seen live: the hook, the notification, PDF, Word and pasted text.">
+    <figcaption>The hook is optional in Codex. A dashed box is optional. A star means not seen live. <a href="architecture-codex.html">Open the full page</a>.</figcaption>
+  </figure>
+  </details>
+
+  <h2 id="limits">Limits</h2>
+  <ul>
+    <li>Windows, WSL, Linux and other agents are not tried.</li>
+    <li>Word files: only <code>.docx</code>. Not read: images, footnotes, headers and footers, comments, list numbers, and text marked Hidden. Text hidden another way is still read.</li>
+    <li>Pasted text is kept under its title. Different text under the same title resumes the old pieces.</li>
+    <li>A file that was both moved and changed starts fresh. So does a copy.</li>
+    <li>One sitting at a time, shared by all sessions. "finished" typed in another session sends the agent a note, which it may ignore.</li>
+    <li>Two sessions ticking the same document at once can lose one tick.</li>
+    <li>PowerShell commands are not pre-approved and ask first.</li>
+    <li>The agent follows the skill's instructions, so a step can be missed.</li>
+  </ul>
+  <p class="callout"><strong>This is not medical advice.</strong> It is not clinically tested.</p>
+  <p><a href="https://github.com/evemcgivern/agent-skills/tree/main/plugins/fog-study/skills/fog-study">Read the README on GitHub</a>.</p>
+</body>
+</html>

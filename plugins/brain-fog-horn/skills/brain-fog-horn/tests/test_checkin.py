@@ -209,6 +209,41 @@ class Answers(Base):
         self.asked()
         self.assertIsNone(self.say("ignore", session_id="a"))
 
+    def test_dismiss_records_the_closed_box(self):
+        import focus
+        for word in focus.DISMISS:
+            with self.subTest(word=word):
+                self.asked("s1")
+                at = time.time()
+                out = focus.on_prompt({"session_id": "s1", "prompt": word}, now=at)
+                self.assertIsNone(out)  # no box and no note
+                check = self.state()["checkin"]
+                self.assertEqual((check["sid"], check["closed"], check["closed_at"]),
+                                 ("", "s1", at))
+
+    def test_a_late_dismiss_records_no_closed_box(self):
+        self.asked("s1")
+        state = self.state()
+        state["checkin"]["at"] -= 3600
+        self.write_state(**state)
+        self.assertIsNone(self.say("no", session_id="s1"))
+        check = self.state()["checkin"]
+        self.assertEqual(check["sid"], "")  # the old box is still closed
+        self.assertNotIn("closed", check)
+
+    def test_energy_answer_records_no_closed_box(self):
+        self.asked("s1")
+        self.say("medium", session_id="s1")
+        self.assertNotIn("closed", self.state()["checkin"])
+
+    def test_clean_state_keeps_closed_only_as_text_and_time(self):
+        state = settings.clean_state({"checkin": {"last": 1.0, "sid": "", "at": 0.0,
+                                                  "closed": "s1", "closed_at": 5.0}})
+        self.assertEqual(state["checkin"]["closed"], "s1")
+        self.assertEqual(state["checkin"]["closed_at"], 5.0)
+        state = settings.clean_state({"checkin": {"closed": 3, "closed_at": "x"}})
+        self.assertNotIn("closed", state["checkin"])
+
     def test_low_is_ordinary_talk_unless_a_box_was_just_shown(self):
         settings.save(checkin_minutes=45, top3=False)
         self.write_state(checkin={"last": time.time(), "sid": "", "at": 0})

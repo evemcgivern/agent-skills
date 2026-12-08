@@ -214,13 +214,26 @@ class TimerTest(pane_base.NoLaunch):
     def test_check_mode_offers_only_end_and_its_fixed_text(self):
         timer = check_timer()
         timer.start(0.0)
-        self.assertEqual(timer.tick(600.0),
-                         ["notify:10 minutes in. Where are you?", "front", "save"])
+        timer.tick(600.0)
         self.assertEqual(timer.feed([Key("m")], 601.0), [])
         self.assertEqual(timer.feed([Key("g")], 601.0), [])
-        self.assertEqual(timer.frame(48, 12, 601.0),
-                         [stoptime.CHECK_TEXT, "", "e = close"])
         self.assertEqual(timer.feed([Key("e")], 602.0), ["close"])
+
+    def test_check_time_up_holds_the_check_in_and_points_to_chat(self):
+        timer = check_timer()
+        timer.start(0.0)
+        self.assertEqual(timer.tick(600.0),
+                         ["notify:10 minutes in. Where are you?", "front", "save",
+                          "hold_checkin"])
+        self.assertEqual(timer.tick(601.0), [])
+        self.assertEqual(timer.frame(48, 12, 601.0),
+                         [stoptime.CHECK_TEXT, 'Answer in chat: "where am I?"', "",
+                          "e = close"])
+
+    def test_focus_time_up_does_not_hold_the_check_in(self):
+        timer = focus_timer(minutes=1)
+        timer.start(0.0)
+        self.assertNotIn("hold_checkin", timer.tick(60.0))
 
     def test_time_up_after_a_long_gap_notifies_once(self):
         timer = focus_timer(minutes=1)

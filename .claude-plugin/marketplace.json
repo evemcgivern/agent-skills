@@ -43,6 +43,12 @@
       "source": "./plugins/brain-fog-horn",
       "description": "Save ideas the moment you have them, and see what is waiting on you and on other people across Claude Code and Codex sessions.",
       "license": "MIT"
+    },
+    {
+      "name": "fog-study",
+      "source": "./plugins/fog-study",
+      "description": "Work through a big document in small pieces with ticks, a 10-minute check and permission to stop at good enough. Companion to brain-fog-horn.",
+      "license": "MIT"
     }
   ]
 }

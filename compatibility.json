@@ -265,6 +265,13 @@
       "claude": {"code": {"level": "full", "note": "Ideas and board in local files; the board reads local session logs, and /bfh summarize reads the last messages of one session you name. Windows is not tested."}, "app": {"level": "no", "note": "The Claude app has no access to your local files."}},
       "codex_chatgpt": {"codex": {"level": "partial", "note": "In Codex only `$fog wakeup`, `$fog cards` and a focus timer were tried, once, from a copied skill in Full Access. A copied skill folder turns on no hooks. Optional hooks for permission notes, top 3 and check-ins are not tested."}, "chatgpt": {"level": "no", "note": "ChatGPT has no access to your local files."}},
       "other": {"level": "partial", "note": "Not yet tested in these agents. A copied skill folder turns on no hooks."}
+    },
+    "fog-study": {
+      "plugin": "fog-study",
+      "cli_only": true,
+      "claude": {"code": {"level": "full", "note": "Reads the document with the agent's own tools and keeps only the outline and ticks in local files. The 10-minute check needs brain-fog-horn. Tried live once, on one Mac, in auto mode, with one Markdown file. The 10-minute notification was not seen."}, "app": {"level": "no", "note": "The Claude app has no access to your local files."}},
+      "codex_chatgpt": {"codex": {"level": "partial", "note": "Tried once in Codex, on one Mac, from a copied skill folder. A copied skill folder turns on no hooks, so the study phrases work through the skill only."}, "chatgpt": {"level": "no", "note": "ChatGPT has no access to your local files."}},
+      "other": {"level": "partial", "note": "Not yet tested in these agents. A copied skill folder turns on no hooks."}
     }
   }
 }
