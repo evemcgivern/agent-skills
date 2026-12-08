@@ -22,12 +22,34 @@ def section(text, heading):
     return found.group(1)
 
 
+def section_of_page(anchor):
+    return PAGE.split(f'<h2 id="{anchor}">')[1].split("<h2 ")[0]
+
+
 class Claims(unittest.TestCase):
     def test_one_live_try_notice(self):
         self.assertIn("fog-study has had one live try, and much was not seen", README)
         for stale in ("untested.", "Nobody has tried", "Not tried live",
                       "Not tried in Codex", "Not yet tested in Codex"):
             self.assertNotIn(stale, README)
+
+    def test_what_it_is_for_table_claims_no_proof(self):
+        part = section(README, "## What it is for")
+        self.assertIn("| Part | What you get | The idea | Proof it works |", part)
+        rows = [line.strip("| ").split(" | ") for line in part.splitlines()
+                if line.startswith("| ")][1:]
+        self.assertEqual([row[0] for row in rows],
+                         ["Small pieces", "Ticks you can see", '"That counts as done"',
+                          "10-minute check", "Saved place", "Simpler"])
+        self.assertRegex(rows[0][3], r"^\[Expert opinion\]\(https://www\.psychologytoday\.com/.*\), no test$")
+        for row in rows[1:5]:
+            self.assertEqual(row[3], "Not studied")
+        self.assertTrue(rows[5][3].startswith("Not studied. [Mixed results"))
+        self.assertEqual(rows[5][2], "For overload: meant to give you less to read at once")
+        page = section_of_page("why")
+        self.assertEqual(page.count('<th scope="row">'), 6)
+        self.assertEqual(page.count("Not studied"), 5)
+        self.assertIn("For overload: meant to give you less to read at once", page)
 
     def test_there_is_no_what_was_tried_section(self):
         for text in (README, PAGE):

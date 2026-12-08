@@ -6,6 +6,19 @@
 
 Get through a big document in small pieces. Tick each one off. Stop when it is good enough.
 
+## What it is for
+
+| Part | What you get | The idea | Proof it works |
+|---|---|---|---|
+| Small pieces | One piece of a big document at a time | Small may be easier to start | [Expert opinion](https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started), no test |
+| Ticks you can see | A list that shows which pieces are done | See where you are | Not studied |
+| "That counts as done" | A point to stop at, about 65% of your planned pieces | Permission to stop at good enough | Not studied |
+| 10-minute check | One notification, 10 minutes in | Stop and notice where you are | Not studied |
+| Saved place | Start again where you stopped, in a later session | You do not have to hold your place in your head | Not studied |
+| Simpler | The current piece in plain words, when you are mentally tired and a long piece is too much | For overload: meant to give you less to read at once | Not studied. [Mixed results for AI plain text](../../../brain-fog-horn/skills/brain-fog-horn/README.md#simpler) |
+
+Not medical advice.
+
 ## What you can say
 
 | You say | What happens |
