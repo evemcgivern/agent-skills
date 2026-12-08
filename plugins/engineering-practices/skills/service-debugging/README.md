@@ -1,8 +1,8 @@
 # Service Debugging
 
-[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](../../../../LICENSE) [![Version](https://img.shields.io/badge/version-0.1.0-informational.svg)](CHANGELOG.md)
+[MIT License](../../../../LICENSE) · [Version 0.1.0](CHANGELOG.md)
 
-[![Claude: Code full, app partial](https://img.shields.io/badge/Claude-Code%20%E2%9C%94%20%C2%B7%20app%20%E2%97%90-brightgreen)](../../../../README.md#compatibility) [![Codex / ChatGPT: Codex full, ChatGPT partial](https://img.shields.io/badge/Codex%20%2F%20ChatGPT-Codex%20%E2%9C%94%20%C2%B7%20ChatGPT%20%E2%97%90-brightgreen)](../../../../README.md#compatibility) [![Other agents: full](https://img.shields.io/badge/Other%20agents-%E2%9C%94-brightgreen)](../../../../README.md#compatibility)
+[Claude: Code full, app partial](../../../../README.md#compatibility) · [Codex / ChatGPT: Codex full, ChatGPT partial](../../../../README.md#compatibility) · [Other agents: full](../../../../README.md#compatibility)
 > In the Claude app and ChatGPT it ranks causes only from evidence you paste in.
 
 Turns a live production symptom into a ranked, falsifiable cause. It starts from the system's catalog of known failures and the most recent change, pulls evidence for the leading hypothesis only, and ends with a symptom statement, one to three ranked causes each with the check that would rule it out, links a person can open, and a confirmed or unconfirmed verdict. Use when a deployed service returns 500s, times out, shows a blank page, silently does nothing, or keeps failing the same way, or when asked to "debug prod" or "find the root cause".

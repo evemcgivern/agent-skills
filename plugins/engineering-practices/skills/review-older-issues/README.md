@@ -1,8 +1,8 @@
 # Review Older Issues
 
-[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](../../../../LICENSE) [![Version](https://img.shields.io/badge/version-0.1.0-informational.svg)](CHANGELOG.md)
+[MIT License](../../../../LICENSE) · [Version 0.1.0](CHANGELOG.md)
 
-[![Claude: Code full, app no](https://img.shields.io/badge/Claude-Code%20%E2%9C%94%20%C2%B7%20app%20%E2%9C%96-brightgreen)](../../../../README.md#compatibility) [![Codex / ChatGPT: Codex full, ChatGPT no](https://img.shields.io/badge/Codex%20%2F%20ChatGPT-Codex%20%E2%9C%94%20%C2%B7%20ChatGPT%20%E2%9C%96-brightgreen)](../../../../README.md#compatibility) [![Other agents: full](https://img.shields.io/badge/Other%20agents-%E2%9C%94-brightgreen)](../../../../README.md#compatibility)
+[Claude: Code full, app no](../../../../README.md#compatibility) · [Codex / ChatGPT: Codex full, ChatGPT no](../../../../README.md#compatibility) · [Other agents: full](../../../../README.md#compatibility)
 > The Claude app and ChatGPT cannot run it: they have no access to your repo, git or GitHub CLI.
 
 Revalidates a bounded batch of open GitHub issues against current code, pull requests and related closed issues. Each issue gets one verdict: still valid, shipped, superseded or duplicate, needs rescoping, unwarranted, or unverified. The skill closes or rewrites issues only when the evidence supports it. It detects the repository's own labels, issue templates and branch conventions instead of assuming them, and needs the GitHub CLI (`gh`). Use on `/review-older-issues` or when asked to "review issues 1-100" or "clean up stale issues".

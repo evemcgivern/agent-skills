@@ -1,8 +1,8 @@
 # Ambition
 
-[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](../../../../LICENSE) [![Version](https://img.shields.io/badge/version-0.1.0-informational.svg)](CHANGELOG.md)
+[MIT License](../../../../LICENSE) · [Version 0.1.0](CHANGELOG.md)
 
-[![Claude: Code full, app full](https://img.shields.io/badge/Claude-Code%20%E2%9C%94%20%C2%B7%20app%20%E2%9C%94-brightgreen)](../../../../README.md#compatibility) [![Codex / ChatGPT: Codex full, ChatGPT full](https://img.shields.io/badge/Codex%20%2F%20ChatGPT-Codex%20%E2%9C%94%20%C2%B7%20ChatGPT%20%E2%9C%94-brightgreen)](../../../../README.md#compatibility) [![Other agents: full](https://img.shields.io/badge/Other%20agents-%E2%9C%94-brightgreen)](../../../../README.md#compatibility)
+[Claude: Code full, app full](../../../../README.md#compatibility) · [Codex / ChatGPT: Codex full, ChatGPT full](../../../../README.md#compatibility) · [Other agents: full](../../../../README.md#compatibility)
 
 Reconsiders a project or shelved idea against what tools and models can do now. It proposes three different, grounded outcomes, separates observed facts from assumptions, recommends one, and designs the smallest experiment that would settle its hardest uncertainty. It is advisory: it never starts work, spends money, or expands an assignment on its own. It can hand a chosen outcome to the mission skill, if installed.
 

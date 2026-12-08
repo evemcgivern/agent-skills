@@ -1,6 +1,6 @@
 # App Governance Kit
 
-![Version](https://img.shields.io/badge/version-0.1.0-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+Version 0.1.0 · MIT License
 
 Ten portable application-governance skills for application portfolios, AI, access, software lifecycle, hardware, and certification preparation.
 
