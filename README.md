@@ -1,6 +1,11 @@
 # Eve McGivern's Agent Skills
 
-[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Skills](https://img.shields.io/badge/skills-43-blue.svg)](#skills)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Skills](https://img.shields.io/badge/skills-43-blue.svg)](#compatibility)
+[![Skills.sh directory](https://img.shields.io/badge/Skills.sh-listed-black.svg)](https://skills.sh/evemcgivern/agent-skills)
+[![CI](https://github.com/evemcgivern/agent-skills/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/evemcgivern/agent-skills/actions/workflows/validate.yml)
+[![Latest skill release](https://img.shields.io/github/v/release/evemcgivern/agent-skills?label=latest%20skill%20release)](https://github.com/evemcgivern/agent-skills/releases)
+[![Skills catalog](https://img.shields.io/badge/Skills-catalog-6f42c1.svg)](https://evemcgivern.github.io/agent-skills/)
 
 Skills for Claude Code, Codex and other agents that read `SKILL.md` folders (Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot and more), packaged as a Claude Code plugin marketplace. Each skill is a folder with a `SKILL.md`. [Compatibility](#compatibility) shows where each skill works; under [Install](#install), pick your tool and one click opens the steps.
 
@@ -18,7 +23,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 
 **app** means a chat app: the Claude app and ChatGPT run skills in a remote sandbox with no access to your local files, repo or local shell (ChatGPT network access depends on the workspace settings and is not guaranteed). A skill that needs a local shell, repo, git or the GitHub CLI, session logs, local processes or a local MCP server does not work there.
 
-**✔ full** works as written. **◐ partial** works with a limit, stated in one line under the badges. **✖ no** does not work on that host. A badge's colour follows the local agent (Claude Code or Codex): green for full, yellow for partial, grey for no.
+**✔ full** works as written. **◐ partial** works with a limit, stated in one line under the badges. **✖ no** does not work on that host. A badge's color follows the local agent (Claude Code or Codex): green for full, yellow for partial, gray for no.
 
 `.agents/skills` is read by Codex, Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot, OpenCode and Windsurf; Claude Code reads `.claude/skills` instead, and Cline reads `.cline/skills` or `.claude/skills`. Antigravity CLI replaced Gemini CLI for unpaid and Google One users on 2026-06-18.
 
