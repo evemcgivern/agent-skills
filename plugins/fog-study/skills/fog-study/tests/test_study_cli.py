@@ -331,6 +331,24 @@ class DocumentTest(CliBase):
         self.assertEqual(self.check_json("--", doc)["ticked"], 1)
         self.assertEqual(len(self.doc_files()), 1)
 
+    def test_a_recased_and_edited_file_is_changed_not_new(self):
+        if not self.write_doc("Probe", "x").with_name("probe").exists():
+            self.skipTest("letter case matters here")
+        doc = self.cut3("Notes.md")
+        self.out("sit", "--plan", "2", "--", doc)
+        self.out("finished")
+        doc.write_text("edited")
+        lower, upper = doc.with_name("notes.md"), doc.with_name("NOTES.md")
+        self.assertEqual(self.out("check", "--", lower),
+                         ["This file has changed since it was cut into pieces."])
+        # keep and forget find it under yet another spelling.
+        self.assertEqual(self.out("keep", "--", upper), ["Kept the old pieces."])
+        self.assertEqual(self.check_json("--", upper)["ticked"], 1)
+        doc.write_text("edited again")
+        self.assertEqual(self.out("forget", "--", lower),
+                         ["Forgot the progress for notes.md."])
+        self.assertEqual(self.doc_files(), [])
+
     def test_a_recut_of_a_renamed_file_carries_the_ticks(self):
         doc = self.cut3()
         self.out("sit", "--plan", "2", "--", doc)

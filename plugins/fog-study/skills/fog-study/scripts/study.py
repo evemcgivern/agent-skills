@@ -92,13 +92,6 @@ def saved_doc(key: str) -> outline.Doc | None:
     return load(store.doc_file(key), outline.Doc)
 
 
-def need_doc(key: str) -> outline.Doc:
-    doc = saved_doc(key)
-    if doc is None:
-        raise Problem(NOT_CUT)
-    return doc
-
-
 def save_doc(key: str, doc: outline.Doc) -> None:
     store.write(store.doc_file(key), doc.to_json())
 
@@ -107,34 +100,45 @@ def save_sitting(sitting: outline.Sitting) -> None:
     store.write(sitting_file(), sitting.to_json())
 
 
-def find_moved(path: Path, mark: str) -> tuple[str, outline.Doc] | None:
-    """Saved progress for this file under another name. A file with the same
-    bytes whose old path is still another file is a copy, not a move."""
+def find_elsewhere(path: Path,
+                   mark: str | None) -> tuple[str, outline.Doc] | None:
+    """Saved progress for this file under another name: the same file whatever
+    its bytes, or else one with these bytes whose old path is gone. Where the
+    old path is still another file, this one is a copy."""
     gone = None
     for key, data in store.all_docs():
         try:
             doc = outline.Doc.from_json(data)
         except ValueError:
             continue
-        if doc.kind != "file" or doc.fingerprint != mark or not doc.path:
+        if doc.kind != "file" or not doc.path:
             continue
         try:
             if os.path.samefile(doc.path, path):  # such as another letter case
                 return key, doc
         except (FileNotFoundError, NotADirectoryError):
-            gone = gone or (key, doc)
+            if mark is not None and doc.fingerprint == mark:
+                gone = gone or (key, doc)
         except (OSError, ValueError):
             pass  # cannot tell, so leave it where it is
     return gone
 
 
-def adopt(key: str, title: str, path: Path,
-          mark: str) -> tuple[outline.Doc, str] | None:
-    """Bring a moved file's progress under its new key. Return it and the old
-    path."""
-    found = find_moved(path, mark)
+def recall(key: str, title: str, path: Path | None,
+           mark: str | None = None) -> tuple[outline.Doc | None, str | None]:
+    """The saved document, or None. If it was under another name, bring it under
+    this key and return the old path too."""
+    doc = saved_doc(key)
+    if doc is not None or path is None:
+        return doc, None
+    if mark is None:
+        try:
+            mark = store.fingerprint(path)
+        except (OSError, store.NotFound, store.NotAFile):
+            pass  # without the bytes, only the same file can be found
+    found = find_elsewhere(path, mark)
     if found is None:
-        return None
+        return None, None
     old_key, doc = found
     old_path = doc.path
     doc.path, doc.title = str(path), title
@@ -157,17 +161,15 @@ def stopped(doc: outline.Doc) -> str:
 
 def check(args: argparse.Namespace) -> list[str]:
     key, title, path = locate(args.source, args.pasted)
-    doc = saved_doc(key)
+    mark = None if path is None else fingerprint(path)
+    doc, old_path = recall(key, title, path, mark)
     status, moved_from = "same", None
-    if path is not None:
-        mark = fingerprint(path)
-        if doc is not None:
-            if doc.fingerprint != mark:
-                status = "changed"
-        elif found := adopt(key, title, path, mark):
-            doc, status, moved_from = found[0], "moved", shown(found[1])
     if doc is None:
         status = "new"
+    elif path is not None and doc.fingerprint != mark:
+        status = "changed"
+    elif old_path is not None:
+        status, moved_from = "moved", shown(old_path)
     ticked, total, best = (
         (0, 0, 0) if doc is None
         else (len(doc.ticked), len(doc.pieces), outline.recommended(doc)))
@@ -192,10 +194,7 @@ def cut(args: argparse.Namespace) -> list[str]:
                       outline.clean(start, outline.START_MAX))
         for heading, start in zip(words[::2], words[1::2])]
     mark = None if path is None else fingerprint(path)
-    old = saved_doc(key)
-    if old is None and path is not None:
-        found = adopt(key, title, path, mark)
-        old = found[0] if found else None
+    old, _ = recall(key, title, path, mark)
     doc = outline.Doc(
         "pasted" if path is None else "file", title,
         None if path is None else str(path), mark, pieces,
@@ -208,8 +207,10 @@ def cut(args: argparse.Namespace) -> list[str]:
 
 
 def keep(args: argparse.Namespace) -> list[str]:
-    key, _, path = locate(args.source, False)
-    doc = need_doc(key)
+    key, title, path = locate(args.source, False)
+    doc, _ = recall(key, title, path)
+    if doc is None:
+        raise Problem(NOT_CUT)
     doc.fingerprint = fingerprint(path)
     save_doc(key, doc)
     return ["Kept the old pieces."]
@@ -217,10 +218,7 @@ def keep(args: argparse.Namespace) -> list[str]:
 
 def sit(args: argparse.Namespace) -> list[str]:
     key, title, path = locate(args.source, args.pasted)
-    doc = saved_doc(key)
-    if doc is None and path is not None:
-        found = adopt(key, title, path, fingerprint(path))
-        doc = found[0] if found else None
+    doc, _ = recall(key, title, path)
     if doc is None:
         raise Problem(NOT_CUT)
     if not outline.unticked(doc):
@@ -302,9 +300,12 @@ def forget(args: argparse.Namespace) -> list[str]:
         if not re.fullmatch(r"[0-9a-f]{16}", sitting.doc):
             return [NO_SITTING]
         key = sitting.doc
+        doc = saved_doc(key)
     else:
-        key, _, _ = locate(args.source, args.pasted)
-    doc = need_doc(key)
+        key, title, path = locate(args.source, args.pasted)
+        doc, _ = recall(key, title, path)
+    if doc is None:
+        raise Problem(NOT_CUT)
     drop(store.doc_file(key))
     if sitting_on(key):
         drop(sitting_file())
