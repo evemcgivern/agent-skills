@@ -270,6 +270,8 @@ def turn(args: argparse.Namespace) -> list[str]:
     if current is None or current >= count or current in doc.ticked:
         # The user was not shown a piece, so there is none to tick or skip.
         sitting.current = outline.next_piece(doc, sitting, None)
+    elif sitting.unshown:
+        pass  # likewise: show it below
     elif args.command == "finished":
         doc.ticked.add(current)
         save_doc(sitting.doc, doc)
@@ -287,7 +289,9 @@ def turn(args: argparse.Namespace) -> list[str]:
             lines.append(stopped(doc) if outline.unticked(doc)
                          else f"All {count} pieces are ticked.")
             return lines
-        if args.command != "where" and outline.done_now(doc, sitting):
+        sitting.unshown = (args.command != "where"
+                           and outline.done_now(doc, sitting))
+        if sitting.unshown:
             sitting.said_done = True
             lines += [DONE, *outline.window(doc, sitting.current)]
         else:

@@ -191,7 +191,8 @@ class JsonTest(unittest.TestCase):
         sitting = outline.Sitting("k", [0, 2], {2}, None, True, 12.5)
         data = sitting.to_json()
         self.assertEqual(data, {"format": 1, "doc": "k", "planned": [0, 2], "skipped": [2],
-                                "current": None, "said_done": True, "last_active": 12.5})
+                                "current": None, "said_done": True, "last_active": 12.5,
+                                "unshown": False})
         self.assertEqual(outline.Sitting.from_json(data), sitting)
 
     def test_a_planned_number_is_kept_once_in_order(self):
@@ -202,7 +203,7 @@ class JsonTest(unittest.TestCase):
         good = outline.Sitting("k", [0], set(), 0, False, 1.0).to_json()
         bad = [
             ("doc", 3), ("planned", "0"), ("planned", [-1]), ("skipped", [None]),
-            ("current", "0"), ("current", -1), ("said_done", 0),
+            ("current", "0"), ("current", -1), ("said_done", 0), ("unshown", 0),
             ("last_active", "1"), ("last_active", True),
             ("last_active", 10 ** 400), ("last_active", float("nan")),
         ]
@@ -210,7 +211,7 @@ class JsonTest(unittest.TestCase):
             with self.subTest(key=key, value=value), self.assertRaises(ValueError):
                 outline.Sitting.from_json({**good, key: value})
         for key in good:
-            if key == "format":
+            if key in ("format", "unshown"):  # older files have no "unshown"
                 continue
             with self.subTest(missing=key), self.assertRaises(ValueError):
                 outline.Sitting.from_json({k: v for k, v in good.items() if k != key})

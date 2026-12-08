@@ -122,6 +122,7 @@ class Sitting:
     current: int | None
     said_done: bool
     last_active: float
+    unshown: bool = False  # the 65% line named `current` but did not show it
 
     def to_json(self) -> dict:
         return {
@@ -132,6 +133,7 @@ class Sitting:
             "current": self.current,
             "said_done": self.said_done,
             "last_active": self.last_active,
+            "unshown": self.unshown,
         }
 
     @classmethod
@@ -139,6 +141,8 @@ class Sitting:
         try:
             current = data["current"]
             _need_shape(isinstance(data["said_done"], bool))
+            unshown = data.get("unshown", False)  # not in older files
+            _need_shape(isinstance(unshown, bool))
             when = data["last_active"]
             # The limit keeps out NaN, and numbers too big to subtract from a time.
             _need_shape(type(when) in (int, float) and abs(when) < 1e15)
@@ -148,7 +152,8 @@ class Sitting:
                 {_index(n) for n in _list(data["skipped"])},
                 None if current is None else _index(current),
                 data["said_done"],
-                float(when))
+                float(when),
+                unshown)
         except (KeyError, TypeError) as error:
             raise ValueError("not the shape of a fog-study file") from error
 

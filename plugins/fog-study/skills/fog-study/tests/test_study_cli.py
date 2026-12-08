@@ -109,11 +109,48 @@ class SittingTest(CliBase):
         self.assertNotIn(DONE, lines)
         self.assertIn("Piece 4 of 4: D", lines)
 
+    def held_piece(self) -> Path:
+        """A sitting that has just printed the 65% line: C is next, not shown."""
+        doc = self.write_doc("five.md", "x")
+        self.out("cut", "--", doc, *"A1B2C3D4E5")
+        self.out("sit", "--plan", "3", "--", doc)
+        self.out("finished")
+        self.assertIn(DONE, self.out("finished"))
+        return doc
+
+    def test_a_piece_not_shown_yet_is_shown_not_ticked_or_skipped(self):
+        for command in ("finished", "skip"):
+            doc = self.held_piece()
+            lines = self.out(command)
+            self.assertEqual(lines[0], "Ticked: 2 of 5", command)
+            self.assertIn("Piece 3 of 5: C", lines, command)
+            self.assertEqual(self.doc_json(self.key(doc))["ticked"], [0, 1])
+            self.assertEqual(self.sitting()["skipped"], [], command)
+            # Now it has been shown, so the next one counts.
+            self.out("finished")
+            self.assertEqual(self.doc_json(self.key(doc))["ticked"], [0, 1, 2])
+            self.out("forget", "--", doc)
+
+    def test_where_clears_the_not_shown_mark(self):
+        doc = self.held_piece()
+        self.out("where")
+        self.assertIn("Ticked: C.", self.out("finished"))
+        self.assertEqual(self.doc_json(self.key(doc))["ticked"], [0, 1, 2])
+
+    def test_a_sitting_file_without_the_mark_still_loads(self):
+        doc = self.cut3()
+        self.out("sit", "--plan", "2", "--", doc)
+        data = self.sitting()
+        del data["unshown"]
+        (self.dir / store.SITTING).write_text(json.dumps(data), encoding="utf-8")
+        self.assertIn("Ticked: A.", self.out("finished"))
+
     def test_all_ticked_closes_the_sitting(self):
         doc = self.cut3()
         self.out("sit", "--plan", "3", "--", doc)
         self.out("finished")
         self.out("finished")
+        self.out("where")
         self.assertEqual(self.out("finished"),
                          ["Ticked: C.", "All 3 pieces are ticked."])
         self.assertIsNone(self.sitting())
@@ -138,6 +175,7 @@ class SittingTest(CliBase):
         self.out("sit", "--plan", "3", "--", doc)
         self.out("finished")
         self.out("finished")
+        self.out("where")
         self.assertEqual(self.out("skip"), [
             "Skipped: C. It stays unticked.",
             "Stopped. Ticked: 2 of 3. Your place is saved."])
@@ -163,8 +201,8 @@ class SittingTest(CliBase):
     def test_a_fully_ticked_document_is_not_planned(self):
         doc = self.cut3()
         self.out("sit", "--plan", "3", "--", doc)
-        for _ in range(3):
-            self.out("finished")
+        for command in ("finished", "finished", "where", "finished"):
+            self.out(command)
         self.assertEqual(self.out("sit", "--plan", "1", "--", doc),
                          ["All 3 pieces are ticked."])
         self.assertIsNone(self.sitting())
