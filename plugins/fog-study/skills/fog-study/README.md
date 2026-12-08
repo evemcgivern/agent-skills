@@ -10,12 +10,38 @@ Get through a big document in small pieces. Tick each one off. Stop when it is g
 
 | Part | What you get | The idea | Proof it works |
 |---|---|---|---|
-| Small pieces | One piece of a big document at a time | Small may be easier to start | [Expert opinion](https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started), no test |
-| Ticks you can see | A list that shows which pieces are done | See where you are | Not studied |
-| "That counts as done" | A point to stop at, about 65% of your planned pieces | Permission to stop at good enough | Not studied |
-| 10-minute check | One notification, 10 minutes in | Stop and notice where you are | Not studied |
-| Saved place | Start again where you stopped, in a later session | You do not have to hold your place in your head | Not studied |
-| Simpler | The current piece in plain words, when you are mentally tired and a long piece is too much | For overload: meant to give you less to read at once | Not studied. [Mixed results for AI plain text](../../../brain-fog-horn/skills/brain-fog-horn/README.md#simpler) |
+| Small pieces | One piece of a big document at a time | Small may be easier to start | [Expert opinion](https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started), no test. Nearby: [lessons in parts](https://doi.org/10.1007/s10648-018-9456-4) |
+| Ticks you can see | A list that shows which pieces are done | See where you are | Not studied. Nearby: [tracking progress](https://eprints.whiterose.ac.uk/87431/1/bul%20Harkin%20raw%20FINAL.pdf) |
+| "That counts as done" | A point to stop at, about 65% of your planned pieces | Permission to stop at good enough | Not studied. Against: [dropping flashcards](https://pubmed.ncbi.nlm.nih.gov/18286417/) |
+| 10-minute check | One notification, 10 minutes in | Stop and notice where you are | Not studied. Nearby: [prompts](https://doi.org/10.1111/jcal.12650). Against: [phone alerts](https://pubmed.ncbi.nlm.nih.gov/26121498/) |
+| Saved place | Start again where you stopped, in a later session | You do not have to hold your place in your head | Not studied. Nearby: [a plan to return](https://doi.org/10.1287/orsc.2017.1184), [clues](https://www.interruptions.net/literature/Altmann-CogSci04.pdf), [memory](https://doi.org/10.1037/a0032371) |
+| Simpler | The current piece in plain words, when you are mentally tired and a long piece is too much | For overload: meant to give you less to read at once | Not studied. Mixed for AI plain text: [for](https://arxiv.org/abs/2505.01980), [against](https://www.medrxiv.org/content/10.64898/2026.08.05.26359773v1.full), [against](https://pmc.ncbi.nlm.nih.gov/articles/PMC12042776/) |
+
+**Research on nearby ideas.** None of these studies tested fog-study or this tool. None tested tiredness from ADHD. Each one is about its own people and tasks.
+
+- **Small pieces:**
+  - [A review of 56 studies](https://doi.org/10.1007/s10648-018-9456-4) looked at lessons with words and pictures, cut into parts. It found small to medium gains in what people remembered and could use, and less mental load. People also took more time. Summary only.
+  - [Expert advice](https://www.psychologytoday.com/us/blog/aligning-for-growth/202611/activation-energy-and-the-difficulty-of-getting-started): if a task is too much, break it into chunks. No test.
+- **Ticks you can see:**
+  - In [138 studies taken together](https://eprints.whiterose.ac.uk/87431/1/bul%20Harkin%20raw%20FINAL.pdf), people nudged to track their progress did better at reaching goals. It worked better when progress was written down or shared. Almost all were health goals, not studying. Summary and parts read.
+  - [An advice page](https://www.simplypsychology.org/adhd-motivation.html) says ticking off done tasks can feel rewarding. No test.
+- **"That counts as done":**
+  - No study found on stopping at 65%.
+  - The 65% mark came from [adhd-study-coach](https://github.com/itsAalaa7/adhd-study-coach), which gives no study for it.
+  - Against: in [four flashcard tests](https://pubmed.ncbi.nlm.nih.gov/18286417/), people allowed to set aside cards they thought they knew learned a bit less. Summary only.
+  - Nearby: [a review of 108 papers](https://research-repository.griffith.edu.au/server/api/core/bitstreams/313feccf-ca06-4f7b-9a15-af84ec282f79/content) found that people who chase the best choice often feel worse, though not always. It is about choosing, not stopping work, and does not show cause. Summary and parts read.
+- **10-minute check:**
+  - No study found on one check at 10 minutes.
+  - Nearby: in [a review](https://doi.org/10.1111/jcal.12650) of computer lessons, students who got prompts to plan and check their own work did better than those who did not. Summary only.
+  - Against: in [one study](https://pubmed.ncbi.nlm.nih.gov/26121498/), just getting a phone alert, without touching the phone, made people do worse on a task that needed close focus. Summary only.
+- **Saved place:**
+  - In [one paper with four studies](https://doi.org/10.1287/orsc.2017.1184), a quick plan for coming back to a stopped task helped people give their mind to the next task. It is about that next task, not about coming back. Summary only.
+  - In [a lab study](https://www.interruptions.net/literature/Altmann-CogSci04.pdf), people were slow to restart after being interrupted. Clues seen just before the interruption helped. These were short interruptions, not days. Summary and parts read.
+  - Why it may matter: reviews found weaker working memory (holding things in mind for a short time) in [children](https://pubmed.ncbi.nlm.nih.gov/22917740/) and [adults](https://doi.org/10.1037/a0032371) with ADHD than in others. The gap was large in children and medium in adults. They did not test a saved place, so they do not show that one helps. Summary only. Found through [adhd-study-coach's research page](https://github.com/itsAalaa7/adhd-study-coach/blob/main/RESEARCH.md).
+- **Simpler:**
+  - For: [4,563 adults](https://arxiv.org/abs/2505.01980) got a few more answers right with AI-simpler text (44.3% to 48.2%). The rewrites aimed to keep the facts, so this is not about shorter text. Not peer reviewed.
+  - Against: [2,727 adults](https://www.medrxiv.org/content/10.64898/2026.08.05.26359773v1.full) read brain scan reports, half with an AI plain summary added. More felt they understood. Tested understanding did not change. Not peer reviewed.
+  - Against: [AI summaries of medical papers](https://pmc.ncbi.nlm.nih.gov/articles/PMC12042776/) claimed more than the papers showed, far more often than expert summaries did.
 
 Not medical advice.
 

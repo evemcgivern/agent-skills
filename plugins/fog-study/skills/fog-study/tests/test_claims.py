@@ -12,6 +12,9 @@ README = (study_base.SKILL / "README.md").read_text(encoding="utf-8")
 PAGE = (study_base.SKILL.parents[3] / "site" / "fog-study" /
         "index.html").read_text(encoding="utf-8")
 
+NOTE = ("None of these studies tested fog-study or this tool. "
+        "None tested tiredness from ADHD.")
+
 
 def section(text, heading):
     """From the heading line to the next heading of the same or a higher level."""
@@ -41,15 +44,33 @@ class Claims(unittest.TestCase):
         self.assertEqual([row[0] for row in rows],
                          ["Small pieces", "Ticks you can see", '"That counts as done"',
                           "10-minute check", "Saved place", "Simpler"])
-        self.assertRegex(rows[0][3], r"^\[Expert opinion\]\(https://www\.psychologytoday\.com/.*\), no test$")
-        for row in rows[1:5]:
-            self.assertEqual(row[3], "Not studied")
-        self.assertTrue(rows[5][3].startswith("Not studied. [Mixed results"))
+        self.assertRegex(rows[0][3], r"^\[Expert opinion\]\(https://www\.psychologytoday\.com/.*\), no test\. Nearby: ")
+        for row in rows[1:]:
+            self.assertTrue(row[3].startswith("Not studied. "), row[0])
+        for row in rows:
+            self.assertIn("](https://", row[3], row[0])
         self.assertEqual(rows[5][2], "For overload: meant to give you less to read at once")
         page = section_of_page("why")
         self.assertEqual(page.count('<th scope="row">'), 6)
         self.assertEqual(page.count("Not studied"), 5)
         self.assertIn("For overload: meant to give you less to read at once", page)
+
+    def test_study_links_are_in_both_and_claim_nothing(self):
+        part = section(README, "## What it is for")
+        page = section_of_page("why")
+        names = ["Small pieces", "Ticks you can see", '"That counts as done"',
+                 "10-minute check", "Saved place", "Simpler"]
+        self.assertEqual(re.findall(r"^- \*\*(.+?):\*\*$", part, re.M), names)
+        self.assertEqual(re.findall(r"<li><strong>(.+?):</strong>", page), names)
+        links = re.findall(r"\]\((https://[^)]+)\)", part)
+        self.assertEqual(set(links), set(re.findall(r'href="(https://[^"]+)"', page)))
+        self.assertEqual(len(set(links)), 17)
+        for text in (part, page):
+            self.assertIn(NOTE, text)
+            self.assertIn("No study found on stopping at 65%.", text)
+            self.assertIn("Against:", text)
+            self.assertIn("Summary only.", text)
+        self.assertTrue(part.rstrip().endswith("Not medical advice."))
 
     def test_there_is_no_what_was_tried_section(self):
         for text in (README, PAGE):
@@ -67,6 +88,13 @@ class Claims(unittest.TestCase):
 
     def test_no_claims(self):
         text = README.replace("adhd-study-coach", "")
+        # Allowed mentions: the "not tested" note and an advice page's address.
+        text = text.replace(NOTE, "").replace("simplypsychology.org/adhd-motivation", "")
+        # And the working memory line, which must say it shows no help.
+        gap = [line for line in text.splitlines() if "weaker working memory" in line]
+        self.assertEqual(len(gap), 1)
+        self.assertIn("they do not show that one helps", gap[0])
+        text = text.replace(gap[0], "")
         for pattern in (r"adhd", r"\btreat", r"improv\w* (your )?learning",
                         r"learn (better|faster)", r"\bcure"):
             self.assertNotRegex(text.lower(), pattern)
