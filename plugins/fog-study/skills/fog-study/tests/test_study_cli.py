@@ -341,6 +341,22 @@ class DocumentTest(CliBase):
         self.assertEqual(self.check_json("--", new)["status"], "moved")
         self.assertEqual(self.doc_files(), [f"study-{self.key(new)}.json"])
 
+    def test_a_folder_turned_into_a_link_does_not_take_the_progress(self):
+        folder, other = self.dir / "course", self.dir / "elsewhere"
+        folder.mkdir()
+        other.mkdir()
+        doc = self.cut3("course/notes.md")
+        key = self.key(doc)
+        target = self.write_doc("elsewhere/notes.md", "something else\n")
+        doc.unlink()
+        folder.rmdir()
+        try:
+            folder.symlink_to(other, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("links cannot be made here")
+        self.assertEqual(self.check_json("--", target)["status"], "new")
+        self.assertEqual(self.doc_files(), [f"study-{key}.json"])
+
     def test_another_letter_case_of_the_same_file_keeps_the_ticks(self):
         if not self.write_doc("Probe", "x").with_name("probe").exists():
             self.skipTest("letter case matters here")

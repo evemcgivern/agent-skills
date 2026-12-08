@@ -116,8 +116,9 @@ def find_elsewhere(path: Path,
             continue
         try:
             if os.path.samefile(doc.path, path) and (  # as in another case
-                    # A link put there since may lead to another document.
-                    not os.path.islink(doc.path)
+                    # A link put there since, to the file or to a folder
+                    # above it, may lead to another document.
+                    os.path.realpath(doc.path) == doc.path
                     or (mark is not None and doc.fingerprint == mark)):
                 return key, doc
         except (FileNotFoundError, NotADirectoryError):
