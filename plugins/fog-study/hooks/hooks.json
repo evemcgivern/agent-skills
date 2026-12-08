@@ -1,0 +1,16 @@
+{
+  "description": "Read each message and, only while a study sitting is open, point four whole phrases (\"finished\", \"skip\", \"where am I?\", \"stop studying\") to the fog-study skill. Never blocks.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/fog-study/scripts/study_hook.py\" || python -I \"${CLAUDE_PLUGIN_ROOT}/skills/fog-study/scripts/study_hook.py\" || py -3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/fog-study/scripts/study_hook.py\"; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
