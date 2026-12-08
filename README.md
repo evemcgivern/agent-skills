@@ -1,6 +1,11 @@
 # Eve McGivern's Agent Skills
 
-[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Skills](https://img.shields.io/badge/skills-43-blue.svg)](#compatibility) [![Skills.sh directory](https://img.shields.io/badge/Skills.sh-listed-black.svg)](https://skills.sh/evemcgivern/agent-skills)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Skills](https://img.shields.io/badge/skills-43-blue.svg)](#compatibility)
+[![Skills.sh directory](https://img.shields.io/badge/Skills.sh-listed-black.svg)](https://skills.sh/evemcgivern/agent-skills)
+[![CI](https://github.com/evemcgivern/agent-skills/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/evemcgivern/agent-skills/actions/workflows/validate.yml)
+[![Latest skill release](https://img.shields.io/github/v/release/evemcgivern/agent-skills?label=latest%20skill%20release)](https://github.com/evemcgivern/agent-skills/releases)
+[![Skills catalogue](https://img.shields.io/badge/Skills-catalogue-6f42c1.svg)](https://evemcgivern.github.io/agent-skills/)
 
 Skills for Claude Code, Codex and other agents that read `SKILL.md` folders (Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot and more), packaged as a Claude Code plugin marketplace. Each skill is a folder with a `SKILL.md`. [Compatibility](#compatibility) shows where each skill works; under [Install](#install), pick your tool and one click opens the steps.
 
