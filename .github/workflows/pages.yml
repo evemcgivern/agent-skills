@@ -1,6 +1,6 @@
 name: pages
-# Publishes the brain-fog-horn diagram page to GitHub Pages. The diagrams are
-# copied from the skill folder at deploy time, so there is one source of truth.
+# Publishes the brain-fog-horn and fog-study pages to GitHub Pages. The diagrams
+# are copied from the skill folders at deploy time, so there is one source of truth.
 on:
   push:
     branches: [main]
@@ -12,6 +12,7 @@ on:
       - "scripts/phrases_template.html"
       - "plugins/brain-fog-horn/skills/brain-fog-horn/README.md"
       - "plugins/brain-fog-horn/skills/brain-fog-horn/docs/**"
+      - "plugins/fog-study/skills/fog-study/docs/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -40,7 +41,9 @@ jobs:
       - name: Build the phrase page
         run: python3 -I scripts/build_phrases.py
       - name: Copy the diagrams into the site
-        run: cp plugins/brain-fog-horn/skills/brain-fog-horn/docs/architecture*.* site/brain-fog-horn/
+        run: |
+          cp plugins/brain-fog-horn/skills/brain-fog-horn/docs/architecture*.* site/brain-fog-horn/
+          cp plugins/fog-study/skills/fog-study/docs/architecture*.* site/fog-study/
       - name: Copy the example pictures into the site
         run: |
           mkdir -p site/brain-fog-horn/screens

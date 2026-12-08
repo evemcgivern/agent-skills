@@ -191,8 +191,8 @@ def render(plugins, intro):
         for skill in skills:
             link = f"{REPO_URL}/tree/main/{skill['path']}"
             line = f'<a href="{esc(link, quote=True)}">{esc(skill["name"])}</a>'
-            if skill["name"] == "brain-fog-horn":
-                line += ' (<a href="brain-fog-horn/">diagrams</a>)'
+            if skill["name"] in ("brain-fog-horn", "fog-study"):
+                line += f' (<a href="{skill["name"]}/">diagrams</a>)'
             short = shorten(skill["description"])
             if short:
                 line += f": {esc(short)}"

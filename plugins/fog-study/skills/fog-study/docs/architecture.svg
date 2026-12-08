@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fog-study-architecture-title fog-study-architecture-desc" id="architecture-root">
+        <title id="fog-study-architecture-title">fog-study architecture in Claude Code</title>
+        <desc id="fog-study-architecture-desc">How fog-study works in Claude Code. You say a study phrase. The plugin hook reads each message. Claude loads the skill, reads your document, which then goes to your model provider, and runs study.py, which keeps study- files on your computer, and brain-fog-horn's fog.py, which opens a 10 minute timer pane. A star marks what was not seen live: the hook and the notification.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <!-- Arrows first -->
+        <path d="M 200,344 H 280" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 120,304 V 180 Q 120,172 128,172 H 280" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 380,212 V 304" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 480,344 H 560" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 660,304 V 180 Q 660,172 668,172 H 800" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 660,384 V 512 Q 660,520 668,520 H 800" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 960,172 H 1080" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 960,520 H 1080" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 1160,132 V 100 Q 1160,92 1152,92 H 388 Q 380,92 380,100 V 132" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 380,480 V 384" fill="none" stroke="#bf4520" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+        <path d="M 420,480 V 440 Q 420,432 428,432 H 652 a 8,8 0 0,1 16,0 H 872 Q 880,432 880,424 V 212" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 1160,560 V 592 Q 1160,600 1152,600 H 128 Q 120,600 120,592 V 384" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Arrow labels -->
+        <rect x="216" y="326" width="48" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="240" y="335" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">YOU SAY</text>
+        <rect x="160" y="154" width="80" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="200" y="163" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">EVERY MESSAGE</text>
+        <rect x="400" y="252" width="40" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="420" y="261" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">A NOTE</text>
+        <rect x="502" y="326" width="36" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="520" y="335" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">LOADS</text>
+        <rect x="714" y="154" width="32" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="730" y="163" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">RUNS</text>
+        <rect x="702" y="502" width="56" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="730" y="511" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">RUNS ONCE</text>
+        <rect x="984" y="154" width="72" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="1020" y="163" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SAVES, READS</text>
+        <rect x="1002" y="502" width="36" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="1020" y="511" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">OPENS</text>
+        <rect x="730" y="74" width="80" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="770" y="83" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">READS SITTING</text>
+        <rect x="734" y="414" width="72" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="770" y="423" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">FINGERPRINTS</text>
+        <rect x="612" y="582" width="56" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="640" y="591" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">NOTIFIES*</text>
+        <rect x="308" y="414" width="56" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="336" y="423" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">TEXT SENT</text>
+        <!-- Node: You -->
+        <rect x="40" y="304" width="160" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="304" width="160" height="80" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+        <rect x="48" y="312" width="24" height="12" rx="2" fill="transparent" stroke="rgba(90,101,128,0.40)" stroke-width="0.8"/>
+        <text x="60" y="321" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">YOU</text>
+        <text x="120" y="346" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">You</text>
+        <text x="120" y="362" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">study FILE, finished,</text>
+        <text x="120" y="374" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">skip, where am I?</text>
+        <!-- Node: study_hook.py* -->
+        <rect x="280" y="132" width="200" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="280" y="132" width="200" height="80" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <rect x="288" y="140" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="302" y="149" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">HOOK</text>
+        <text x="380" y="174" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">study_hook.py*</text>
+        <text x="380" y="190" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Claude Code plugin hook.</text>
+        <text x="380" y="202" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Notes 4 phrases in a sitting</text>
+        <!-- Node: Claude -->
+        <rect x="280" y="304" width="200" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="280" y="304" width="200" height="80" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <rect x="288" y="312" width="32" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+        <text x="304" y="321" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MODEL</text>
+        <text x="380" y="346" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Claude</text>
+        <text x="380" y="362" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">at your model provider.</text>
+        <text x="380" y="374" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">It shows you one piece</text>
+        <!-- Node: Your document -->
+        <rect x="280" y="480" width="200" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="280" y="480" width="200" height="80" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="288" y="488" width="28" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+        <text x="302" y="497" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FILE</text>
+        <text x="380" y="522" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Your document</text>
+        <text x="380" y="538" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Markdown. Not seen:</text>
+        <text x="380" y="550" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">PDF*, Word*, pasted*</text>
+        <!-- Node: fog-study skill -->
+        <rect x="560" y="304" width="200" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="560" y="304" width="200" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="568" y="312" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="584" y="321" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SKILL</text>
+        <text x="660" y="346" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">fog-study skill</text>
+        <text x="660" y="362" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">cuts into pieces, asks how</text>
+        <text x="660" y="374" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">many, gives one, waits</text>
+        <!-- Node: study.py -->
+        <rect x="800" y="132" width="160" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="800" y="132" width="160" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="808" y="140" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="826" y="149" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SCRIPT</text>
+        <text x="880" y="174" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">study.py</text>
+        <text x="880" y="190" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">pieces and ticks.</text>
+        <text x="880" y="202" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">No network code</text>
+        <!-- Node: study- files -->
+        <rect x="1080" y="132" width="160" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="1080" y="132" width="160" height="80" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="1088" y="140" width="32" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+        <text x="1104" y="149" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FILES</text>
+        <text x="1160" y="174" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">study- files</text>
+        <text x="1160" y="190" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">headings and ticks,</text>
+        <text x="1160" y="202" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">on your computer</text>
+        <!-- Node: fog.py -->
+        <rect x="800" y="480" width="160" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="800" y="480" width="160" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="808" y="488" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="826" y="497" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SCRIPT</text>
+        <text x="880" y="522" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">fog.py</text>
+        <text x="880" y="538" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">from brain-fog-horn:</text>
+        <text x="880" y="550" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">focus --check</text>
+        <!-- Node: Timer pane -->
+        <rect x="1080" y="480" width="160" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="1080" y="480" width="160" height="80" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <rect x="1088" y="488" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="1102" y="497" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PANE</text>
+        <text x="1160" y="522" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Timer pane</text>
+        <text x="1160" y="538" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">10 minutes,</text>
+        <text x="1160" y="550" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">then one question</text>
+        <!-- Callouts -->
+        <text x="40" y="40" fill="#2d3142" font-size="14" font-family="'Instrument Serif', 'Noto Serif', serif" font-style="italic">Your document goes to your model provider when the agent reads it.</text>
+        <text x="720" y="40" fill="#2d3142" font-size="14" font-family="'Instrument Serif', 'Noto Serif', serif" font-style="italic">The study- files never hold the document’s text.</text>
+        <!-- Legend strip -->
+        <line x1="40" y1="628" x2="1240" y2="628" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="40" y="646" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+        <rect x="40" y="660" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="60" y="668" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Where your document goes</text>
+        <rect x="232" y="660" width="14" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+        <text x="252" y="668" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">You</text>
+        <rect x="312" y="660" width="14" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="332" y="668" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">App parts</text>
+        <rect x="424" y="660" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="444" y="668" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Skill and scripts</text>
+        <rect x="572" y="660" width="14" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="592" y="668" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Files</text>
+        <path d="M 808,665 H 836" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="844" y="668" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Event or data</text>
+        <path d="M 944,665 H 972" fill="none" stroke="#bf4520" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+        <text x="980" y="668" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Document text</text>
+        <text x="1088" y="668" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">* Not seen live</text>
+        <text x="40" y="696" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Tried once, 2026-12-07, on one Mac, in Terminal: auto mode, one Markdown file. The default permission mode, Windows, WSL and Linux: not tried.</text>
+        </svg>

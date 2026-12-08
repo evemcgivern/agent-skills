@@ -229,13 +229,27 @@ Everyday engineering skills: service debugging, background jobs, transactional e
 
 ### `brain-fog-horn`
 
-Save ideas the moment you have them, and see what is waiting on you and on other people across Claude Code and Codex sessions. It also has break games, a focus timer, tiny steps and a cleanup walk. New: "simpler" gives the last answer again in plain words. The break tools and the focus timer have had one live try on one Mac. Not medical advice. Not clinically tested.
+A memory aid for people who lose their place while AI sessions run. Command line only.
+
+- Saves ideas, and shows what waits on you and on other people, across Claude Code and Codex sessions.
+- Has break games, a focus timer, tiny steps and a cleanup walk.
+- "simpler" gives the last answer again in plain words.
+- Study companion: [`fog-study`](#fog-study).
+- The break tools and the focus timer have had one live try on one Mac.
+- Not medical advice. Not clinically tested.
 
 - [`brain-fog-horn`](plugins/brain-fog-horn/skills/brain-fog-horn/README.md) v0.3.0 — Save ideas by saying so, ask "where was I?", and see what is waiting on you and on someone else, in plain local Markdown files.
 
 ### `fog-study`
 
-Work through a big document in small pieces with ticks, a 10-minute check and permission to stop at good enough. Companion to brain-fog-horn. Not medical advice. Tried live once, on one Mac.
+Study a big document in small pieces. The study companion to brain-fog-horn. Command line only.
+
+- Gives one piece, waits, and ticks it when you say "finished".
+- Checks once, 10 minutes in (needs brain-fog-horn).
+- Says about 65% of your planned pieces counts as done.
+- Keeps your place. [See the page](https://evemcgivern.github.io/agent-skills/fog-study/).
+- Tried live once, on one Mac.
+- Not medical advice. Not clinically tested.
 
 - [`fog-study`](plugins/fog-study/skills/fog-study/README.md) v0.1.0 — Study a big document in small pieces and tick each one off.
 

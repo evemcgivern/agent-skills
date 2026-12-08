@@ -21,6 +21,7 @@ Save an idea the moment you have it. See what waits on you across your Claude Co
 - **Walks you through a [cleanup](#cleanup-walk):** `/fog cleanup`
 - **Keeps its own answers short:** topic first, 5 bullets at most
 - **Shows each step as you go, if you ask:** ["show the plan as you go"](#show-the-plan-as-you-go)
+- **Has a study companion:** [fog-study](../../../fog-study/skills/fog-study/README.md) gives you a big document in small pieces, with ticks
 
 Version 1 is for the command line (CLI) only.
 
@@ -130,12 +131,15 @@ Your chat still goes to your model provider, as any chat does. That covers your 
 | **Read** | The last 8 messages of one session you name | Only `/bfh summarize`. Nothing is saved |
 | **Read** | `.git` files in your project folder | The script and hooks, to name your project |
 | **Read** | Its own files in the data folder | The script and hooks |
+| **Read** | `focus.json` | Also fog-study's hook, if installed, when you say "skip" in a study sitting |
 | **Read** | Claude Code and Codex config files: `settings.json`, `CLAUDE.md`, `hooks.json`, `config.toml`, `AGENTS.md`, `AGENTS.override.md` | Only `/fog cleanup`, to say what is on. It changes none of them |
 | **Read** | Each item in "decide on": a file, or a GitHub issue with `gh issue view` | The agent, read only. `gh` uses the network |
 | **Update** | `ideas.md` and `board.md`: new lines, closed lines | The script, when you save, or say done, dropped or not today. Closed lines stay in the file |
 | **Update** | A linked `ideas.md` or `board.md`, for example in an Obsidian vault | The script writes to the file the link points to. Its lock and temporary files go next to that file |
 | **Update** | `settings.json` | The script, when you change top 3, check-ins, focus sound or motion |
-| **Update** | `focus.json`, `numbers.json`, `hidden.json`, `not_today.json` | The script and hooks, as boxes, numbers and closed or hidden items change. The check timer pane writes `focus.json` at time up |
+| **Update** | `focus.json`, `numbers.json`, `hidden.json`, `not_today.json` | The script and hooks, as boxes, numbers and closed or hidden items change |
+| **Update** | `focus.json`: the time of the last check-in | The check timer pane (fog-study uses it), at time up, so a check-in waits |
+| **Update** | `focus.json`: which session closed a check-in box, and when | The message hook, only for "no", "skip", "ignore" or "ignore it" within 10 minutes of the box. A later one still closes the box, and nothing is noted |
 | **Update** | A pane file | The pane writes its own state and times. The message hook marks `missed_shown`, so a missed time-up line shows once |
 | **Update** | A broken `focus.json` (it starts with `{` but is not valid JSON) | Renamed to `focus.json.damaged` (numbered if taken), and a new one starts. Not in `~/.claude` or `~/.codex` |
 | **Update** | The Terminal window the tool opened for a timer (macOS) | When the timer closes, the pane clears the window and what scrolled off it |
@@ -219,7 +223,7 @@ Some words work only as the **whole message**, and only right after a box. This 
 | Check-ins | "medium" (after a box) | Shows "Look away from the screen for 15 to 30 seconds. Then carry on." Then `Or say "cards".` It does not suggest a break | No research behind it |
 | Check-ins | "high" (after a box) | Shows a small sun, then your longest-waiting item and "Or pick your own." With nothing waiting, only "Good energy." The sun is only decoration | No research behind it |
 | Check-ins | "break" or "take a break" (after a box) | Shows the BREAK TIME box. It also works once, as your very next message after you answered "low", "medium" or "high" | Short breaks. Evidence: mixed, tiredness eases a little |
-| Check-ins | "no", "skip", "ignore" or "ignore it" (after a box) | Closes the check-in box. Nothing else shows. Within 10 minutes of the box, the session id and the time are noted | (controls) Noticing your energy through the day |
+| Check-ins | "no", "skip", "ignore" or "ignore it" (after a box) | Closes the check-in box. Nothing else shows. Within 10 minutes of the box, the session id and the time are noted. Later, nothing is noted | (controls) Noticing your energy through the day |
 | Close things | "done 2" | Closes item 2, the number the board showed | Checking items off. Evidence: expert opinion |
 | Close things | "not today 2" | Hides item 2 until tomorrow. Nothing is deleted | No research behind it |
 | Close things | "that one's done" | Closes the item you just talked about | Checking items off. Evidence: expert opinion |
@@ -673,7 +677,13 @@ After each step the agent writes: `I can open it or draft it for you. Say "help"
 
 ### Check timer (for fog-study)
 
-`fog.py focus --check` opens a 10 minute pane that sends one fixed notification, `10 minutes in. Where are you?`, and offers only `e = close`. At time up the pane also says `Answer in chat: "where am I?"`, and the [check-in](#check-ins) interval starts again (saved in `focus.json`), so a check-in does not ask right after it. It does not start while another timer is open, and says so.
+[fog-study](../../../fog-study/skills/fog-study/README.md), the study companion, runs `fog.py focus --check` once in each study sitting.
+
+- It opens a 10 minute pane that offers only `e = close`.
+- At 10 minutes it sends one fixed notification: `10 minutes in. Where are you?`
+- The pane then also says `Answer in chat: "where am I?"`
+- The [check-in](#check-ins) interval starts again (saved in `focus.json`), so a check-in does not ask right after it.
+- It does not start while another timer is open, and says so.
 
 ### Where it opens
 
@@ -1159,7 +1169,7 @@ Run `/hooks` and approve the new hooks. To remove them, delete those entries. Wi
 - **Top 3 is tested with made-up data only.** Check-ins had one live try in Claude Code. A live Claude Code session start, Codex and Windows are not tried. The check-in box shows on a message, so it cannot appear while you are away.
 - **Windows is not tested.**
 - **Breaks and focus have had one live try**, in macOS Terminal ([what was seen](https://github.com/evemcgivern/agent-skills/blob/main/docs/superpowers/trials/2026-12-07-macos-pane-trial.md#build-try)). In Claude Code: the dot, the maze, cards, tiny steps, the cleanup walk and the focus timer. In Codex: the dot window opening, cards, a focus time up and the closing line after `g`.
-- **Not seen live:** "simpler" in Codex, `m = 5 more minutes`, the 3 quiet seconds rule, the tiny steps "help" offer, "still" and "motion off", the 60 second card, the check timer, the maze or the dot to the end in Codex, tmux and iTerm splits, and a data folder with spaces or quotes.
+- **Not seen live:** "simpler" in Codex, `m = 5 more minutes`, the 3 quiet seconds rule, the tiny steps "help" offer, "still" and "motion off", the 60 second card, the check timer's time up and notification (its window opened in a fog-study try), the maze or the dot to the end in Codex, tmux and iTerm splits, and a data folder with spaces or quotes.
 - **Windows, WSL and Linux are not tried** for breaks and focus. Only automated tests cover them.
 - A window closed hard may send no cancel notification.
 - On macOS, WezTerm and kitty open a new Terminal window, because the macOS row comes first.

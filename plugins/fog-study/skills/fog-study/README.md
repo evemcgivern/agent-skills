@@ -6,13 +6,36 @@
 
 Get through a big document in small pieces. Tick each one off. Stop when it is good enough.
 
-**What it does**
+## What you can say
 
-- **Cuts a document into pieces.** PDF, Word (`.docx`), Markdown or pasted text. It follows the headings, or cuts about every 5 minutes of reading.
-- **Gives you one piece**, says "Tell me when you finish" and waits.
-- **Checks in 10 minutes in**, with one notification (needs brain-fog-horn).
-- **Counts about 65% as done.** You can stop there or go on.
-- **Keeps your place** between sessions.
+| You say | What happens |
+|---|---|
+| `study FILE`, or `study` with pasted text | Cuts it into pieces, asks how many for now, and gives the first |
+| "finished" | Ticks the piece and gives the next |
+| "skip" | Moves on without a tick |
+| "where am I?" | Shows the list (5 pieces at most) and the current piece |
+| "simpler" or "explain like I'm 10" | Rewrites the current piece in plain words (needs brain-fog-horn) |
+| "stop studying" | Ends the sitting. Ticks stay |
+| "forget this document" | Removes that document's progress. Your app asks you first, unless your settings skip prompts |
+
+**It also does this by itself:**
+
+| When | What happens |
+|---|---|
+| You study a PDF, Word (`.docx`), Markdown or pasted text | It follows the headings, or cuts about every 5 minutes of reading |
+| 10 minutes into a sitting | One notification (needs brain-fog-horn) |
+| About 65% of your planned pieces are ticked | It says that counts as done. You stop or go on |
+| You come back later | It keeps your place |
+
+- A **sitting** is one round of study: the pieces you planned.
+- "finished", "skip", "where am I?" and "stop studying" count only while a sitting is open, as the whole message.
+- These words stop counting after 60 idle minutes. Your ticks stay. Say `study FILE` to go on.
+- If the agent still runs "finished" then, it ticks the piece you were shown and closes the sitting.
+- **65%** is rounded up (2 of 3). A skipped piece still counts as planned. It says this once.
+
+**"simpler".** With the first piece, when brain-fog-horn is installed, you see: `Too hard to get through? Say "simpler". Check the original before you act on it.` It rewrites the current piece, not the last answer. Shorter text can drop details.
+
+**How it works:** see the [Claude Code diagram](docs/architecture.svg) and the [Codex diagram](docs/architecture-codex.svg). Both also come as a page you can download: [Claude Code](docs/architecture.html), [Codex](docs/architecture-codex.html).
 
 fog-study has had one live try, and much was not seen: see [Known limits](#known-limits). Not medical advice. Not clinically tested.
 
@@ -42,7 +65,7 @@ Then say `study FILE`.
 ## What it reads, writes, changes and deletes
 
 - The scripts have no network code. They send nothing.
-- **The document itself goes to your model provider** when the agent reads it. So do the headings, titles and file path the script prints.
+- **The document itself goes to your model provider** when the agent reads it. So do the headings, titles and file path the script prints, such as its `File:` line.
 - Files are kept in `~/brain-fog-horn`, or the folder `BRAIN_FOG_HORN_DIR` names. brain-fog-horn uses the same folder.
 - The progress files never hold the text of a document. They do hold its path or title and its piece headings, as plain text.
 
@@ -54,43 +77,28 @@ Then say `study FILE`.
 | **Create** | Lock files (`.lock`) and temporary files (`.study-*.tmp`) | The script, at each save. Gone a moment later |
 | **Create** | Python's cache folder, `__pycache__`, beside the scripts | Python, when the agent runs the script |
 | **Read** | The document you name | The agent, with its own file tools |
+| **Read** | The file in the `File:` line, printed under each piece | The agent, to say what the piece covers, also in a new session |
 | **Read** | The file's bytes, only to make its fingerprint (this shows if it changed) | The script |
 | **Read** | The text of a `.docx` file. It prints it for the agent and keeps none of it | The script |
+| **Read** | Its own progress files and `study-sitting.json` | The script, as you go |
 | **Read** | Its other `study-*.json` files, and whether their old paths still exist | The script, to find a file you moved |
 | **Read** | Every message you send, to spot four whole phrases. Messages are not stored | The hook (Claude Code plugin) |
 | **Read** | `study-sitting.json` when you say one of the four. For "skip", also brain-fog-horn's `focus.json` | The hook |
 | **Update** | `study-<key>.json`: ticks, new pieces, a new fingerprint | The script |
-| **Update** | `study-sitting.json` | The script, as you go |
+| **Update** | `study-sitting.json` | The script, as you go. A new sitting replaces the old one |
+| **Update** | brain-fog-horn's `focus.json` | brain-fog-horn's timer pane, at 10 minutes, so its check-in waits |
 | **Update** | A moved file's progress goes to its new path (the file under the old name is removed) | The script, when it finds the same file moved |
-| **Delete** | `study-<key>.json` | "forget this document" |
+| **Delete** | `study-<key>.json` | "forget this document", or "Forget it" or "Cut it again" on a fully ticked document. All run `forget`, which asks first |
+| **Delete** | Lock and temporary files | The script, after each save. A lock older than 30 seconds is cleared |
 | **Delete** | `study-sitting.json` | "stop studying", the last piece, cutting or forgetting that document, or your next study phrase after 60 idle minutes |
-| **Run** | `study.py` `check`, `cut`, `keep`, `text`, `sit`, `finished`, `skip`, `where`, `stop` | The agent. These run without a permission prompt in Claude Code. `text` can read any `.docx` you or the agent names |
-| **Run** | `study.py forget` | The agent. Forgetting a document asks you first |
+| **Run** | `study.py` `check`, `cut`, `keep`, `text`, `sit`, `finished`, `skip`, `where`, `stop` | The agent. 27 command forms are pre-approved in Claude Code: these 9, each with `python3`, `python` and `py -3`. They run without a permission prompt. `text` can read any `.docx` you or the agent names |
+| **Run** | `study.py forget` | The agent. Not pre-approved, so it asks you first. A mode or allow rule that skips prompts skips this one too |
 | **Run** | `study_hook.py`, with `python3`, `python` or `py` | The Claude Code plugin, on every message |
 | **Run** | brain-fog-horn's `fog.py focus --check`, which opens a pane and sends the notification | The agent, once for each sitting. See [brain-fog-horn](../../../brain-fog-horn/skills/brain-fog-horn/README.md#what-it-reads-writes-changes-and-deletes) |
 
 The hook writes nothing. It never blocks or changes a message.
 
 **To remove everything:** uninstall the plugin. Then delete the `study-*` and `.study-*` files in the data folder. Leave the rest if you use brain-fog-horn.
-
-## What you can say
-
-| Say | What happens |
-|---|---|
-| `study FILE`, or `study` with pasted text | Cuts it into pieces, asks how many for this sitting, and gives the first |
-| "finished" | Ticks the piece and gives the next |
-| "skip" | Moves on without a tick |
-| "where am I?" | Shows the list (5 pieces at most) and the current piece |
-| "stop studying" | Ends the sitting. Ticks stay |
-| "forget this document" | Removes that document's progress |
-| "simpler" or "explain like I'm 10" | Rewrites the current piece in plain words (needs brain-fog-horn) |
-
-- "finished", "skip", "where am I?" and "stop studying" count only while a sitting is open, as the whole message.
-- These words stop counting after 60 idle minutes. Your ticks stay. Say `study FILE` to go on.
-- If the agent still runs "finished" then, it ticks the piece you were shown and closes the sitting.
-- **65%:** about 65% of the pieces planned for this sitting, rounded up (2 of 3). A skipped piece still counts as planned. It says this once.
-
-**"simpler".** With the first piece, when brain-fog-horn is installed, you see: `Too hard to get through? Say "simpler". Check the original before you act on it.` It rewrites the current piece, not the last answer. Shorter text can drop details.
 
 ## Check-ins during a sitting
 

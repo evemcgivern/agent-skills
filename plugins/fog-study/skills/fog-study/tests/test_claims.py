@@ -68,6 +68,21 @@ class Claims(unittest.TestCase):
         for kind in ("Create", "Read", "Update", "Delete", "Run"):
             self.assertIn(f"| **{kind}** |", files)
 
+    def test_page_says_what_was_tried_and_what_it_touches(self):
+        page = (study_base.SKILL.parents[3] / "site" / "fog-study" /
+                "index.html").read_text(encoding="utf-8")
+        for needle in ("2026-12-07", "Not seen", "the 10-minute notification",
+                       "default permission mode", "not medical advice", "model provider",
+                       "<h3>Create</h3>", "<h3>Read</h3>", "<h3>Update</h3>",
+                       "<h3>Delete</h3>", "<h3>Run</h3>", "asks you first", "File:",
+                       "27 command forms"):
+            self.assertIn(needle.lower(), page.lower())
+
+    def test_pre_approved_count_matches_the_skill(self):
+        skill = (study_base.SKILL / "SKILL.md").read_text(encoding="utf-8")
+        self.assertEqual(skill.count("  - Bash("), 27)
+        self.assertIn("27 command forms are pre-approved", README)
+
     def test_check_ins_can_appear_during_a_sitting(self):
         self.assertIn("brain-fog-horn's check-ins can also appear during a sitting",
                       README)
