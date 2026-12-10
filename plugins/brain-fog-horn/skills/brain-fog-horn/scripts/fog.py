@@ -48,7 +48,7 @@ OLDER_S = 3 * DAY_S  # a question left this long is only counted
 FORGET_S = 14 * DAY_S
 HIDDEN = "hidden.json"  # session id -> last activity when the user closed it
 SAVING = ("idea", "close", "wait-you", "wait-other", "clear-session", "board-done",
-          "not-today", "top3", "checkin", "focus", "focus-sound", "motion", "wakeup",
+          "not-today", "top3", "top-of-mind", "checkin", "focus", "focus-sound", "motion", "wakeup",
           "cards", "tiny")
 DOUBLE = ("NEEDS YOU", "TOP 3", "CHECK-IN")  # boxes with the double-line frame
 NUMBERS = "numbers.json"  # shown number -> a hash of what it stood for
@@ -1375,6 +1375,11 @@ def cmd_top3(args):
     return focus.command_top3(args)
 
 
+def cmd_top_of_mind(args):
+    import focus
+    return focus.command_mind(args)
+
+
 def cmd_checkin(args):
     import focus
     return focus.command_checkin(args)
@@ -1496,6 +1501,9 @@ def parser() -> argparse.ArgumentParser:
     how.add_argument("--ignore", action="store_true", help="no top 3 today")
     how.add_argument("--change", action="store_true",
                      help="suggest a new top 3 to replace the saved one")
+    sub = command("top-of-mind", cmd_top_of_mind, "set or show what is top of mind")
+    sub.add_argument("text", nargs="?")
+    sub.add_argument("--off", action="store_true")
     sub = command("checkin", cmd_checkin, "set or show the check-in minutes")
     how = sub.add_mutually_exclusive_group()
     how.add_argument("--minutes", type=int)

@@ -1,6 +1,6 @@
 ---
 name: brain-fog-horn
-description: 'Ideas, a "what is waiting" board and plain rewrites. Use when a message starts with "idea:", or the user says "save that idea", "show my ideas", "show every idea", "list every session", "where was I?", "what was I doing?", "I''m lost", "what next?", "refresher", "catch me up", "sort me out", "where did I get to?", "I''ve lost the plot", "what''s waiting on me?", "show the board", "show the whole board", "show the older questions", "list my sessions", "list the last two weeks of sessions", "how do I get back to it?", "waiting on <person> for <thing>", "that one''s done", "done 2", "not today 2", "show my top 3", "change my top 3", "stop showing my top 3", "check in every 45 minutes", "stop check-ins", "give me a tip", "show all tips", "step done", "stop steps", "focus sound on", "focus sound off", "decide on <issues>", "done with idea", "drop idea", "simpler" or "explain like I''m 10" (each the whole message only). Not for "what was I working on?", "orient", work plans, GitHub issue tracking or brainstorming.'
+description: 'Ideas, waiting board and rewrites. Use when a message starts with "idea:", or the user says "save that idea", "show my ideas", "show every idea", "list every session", "where was I?", "what was I doing?", "I''m lost", "what next?", "refresher", "catch me up", "sort me out", "where did I get to?", "I''ve lost the plot", "what''s waiting on me?", "show the board", "show the whole board", "show the older questions", "list my sessions", "list the last two weeks of sessions", "how do I get back to it?", "waiting on <person> for <thing>", "that one''s done", "done 2", "not today 2", "show my top 3", "change my top 3", "top of mind: X", "stop showing my top 3", "check in every 45 minutes", "stop check-ins", "give me a tip", "show all tips", "step done", "stop steps", "focus sound on", "focus sound off", "decide on <issues>", "done with idea", "drop idea", "simpler" or "explain like I''m 10" (each the whole message only). Not for "what was I working on?", "orient", work plans, GitHub issue tracking or brainstorming.'
 allowed-tools:
   - Bash(python3 -I "${CLAUDE_SKILL_DIR}/scripts/fog.py" *)
   - Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/fog.py" *)
@@ -55,6 +55,8 @@ python3 -I "${CLAUDE_SKILL_DIR}/scripts/fog.py" idea -- 'TEXT'
 | "stop showing my top 3" | `top3 --off` |
 | "turn on my top 3" | `top3 --on` |
 | "yes", or an order such as "2,1,3", to a suggested top 3 you just showed | `top3 --yes` or `top3 --order '2,1,3'`. "ignore" is `top3 --ignore` |
+| "top of mind: launch, taxes" | `top-of-mind -- 'launch, taxes'` (the user's words). It replaces the old list |
+| "show top of mind", "clear top of mind" | `top-of-mind`, `top-of-mind --off` |
 | "check in every 45 minutes" | `checkin --minutes 45` (use the user's number, 5 to 600. Turn hours into minutes) |
 | "stop check-ins" | `checkin --off` |
 | A message that starts with `next:` | The hook saves it as `Next step: TEXT` for the project and shows `NEXT STEP SAVED`. If it did not, run `idea --project NAME -- 'Next step: TEXT'` |

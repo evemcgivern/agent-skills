@@ -1,7 +1,7 @@
 """The small settings file and the small state file in the data folder.
 
 settings.json holds what the user chose: top 3 on or off, the check-in
-minutes (0 is off), the focus sound and motion in the games. focus.json holds
+minutes (0 is off), the focus sound, motion in the games and what is top of mind. focus.json holds
 only what is needed to not repeat a box or to take its reply: the top 3 for
 today, a box waiting for an answer, the time of the last check-in, the sessions
 that were already looked at, a break offer, the session and time of the last
@@ -29,6 +29,8 @@ STATE = "focus.json"
 MIN_MINUTES, MAX_MINUTES = 5, 600
 DEFAULTS = {"top3": True, "checkin_minutes": 0, "focus_sound": False,
             "motion": True}
+MIND_KEYS = {"top_of_mind", "top_of_mind_day"}  # kept only when set
+MIND_MAX, MIND_CHARS = 3, 40
 STATE_KEYS = {"top3", "suggest", "checkin", "cats", "tips", "seen"}
 FILE_LIMIT = 65536
 KEYS_MAX = 3
@@ -74,6 +76,12 @@ def clean_settings(found: dict) -> dict:
             result[key] = found[key]
     if minutes_ok(found.get("checkin_minutes")):
         result["checkin_minutes"] = found["checkin_minutes"]
+    mind = found.get("top_of_mind")
+    if isinstance(mind, list):
+        things = [t for t in mind if _text(t) and len(t) <= MIND_CHARS][:MIND_MAX]
+        if things:
+            result["top_of_mind"] = things
+            result["top_of_mind_day"] = _text(found.get("top_of_mind_day"))
     return result
 
 
@@ -91,7 +99,7 @@ def save(**changes) -> dict:
         fogfile.data_dir()
         with fogfile._locked(path) as owns:
             before = fogfile._read(path)
-            fogfile.keep_foreign(path, before, lambda found: set(found) <= set(DEFAULTS))
+            fogfile.keep_foreign(path, before, lambda found: set(found) <= set(DEFAULTS) | MIND_KEYS)
             new = clean_settings(dict(clean_settings(_object(path)), **changes))
             fogfile._write(path, (json.dumps(new, indent=2) + "\n").encode("utf-8"),
                            before, owns)

@@ -33,6 +33,7 @@ SUGGEST_S = settings.SUGGEST_S  # so does an answer to the suggested top 3
 INNER = 44  # columns of text inside a cat box
 LOGS_WAIT_S = 3.0  # the whole hook is held up by this
 LOCK_WAIT_S = 0.5
+STALE_DAYS = 60  # a top of mind older than this is called out
 
 # The words that answer a box, as the whole message and only just after the box.
 # A message is never held back: the agent always gets it, so a word that was
@@ -256,17 +257,93 @@ def step_entries() -> list:
     return list(found.values())
 
 
+def mind() -> list:
+    """What the user said is top of mind, in their order."""
+    return settings.load().get("top_of_mind", [])
+
+
+def spaced(text: str) -> str:
+    """The words of a text with one space around each, so "trail-map" is "trail map"."""
+    return " " + " ".join(re.findall(r"[^\W_]+", (text or "").casefold())) + " "
+
+
+def mentions(thing: str, text: str) -> bool:
+    """True if `text` has all of `thing`, or one of its words. A hyphenated word
+    stays whole. Short and common words do not count on their own."""
+    parts = [thing] + [w for w in thing.split()
+                       if len(w) > 2 and w.casefold() not in SMALL_WORDS]
+    found = spaced(text)
+    return any(p.strip() and p in found for p in map(spaced, parts))
+
+
+SMALL_WORDS = {"the", "and", "for", "with", "from", "get", "our", "out"}
+
+
+def step_texts() -> dict:
+    """{project: the words of its newest open next step}. Reads the ideas once."""
+    skip = len(load_fog().NEXT_STEP)
+    return {same_project(i.fields.get("project")): i.text[skip:]
+            for i in open_steps() if i.fields.get("project")}
+
+
+def entry_text(entry: Entry, steps: dict) -> str:
+    step = steps.get(same_project(entry.project), "") if entry.project else ""
+    return " ".join((entry.project, entry.topic, entry.need, step))
+
+
+def first_match(entry: Entry, things: list, steps: dict) -> int | None:
+    """The place of the first top of mind thing that the entry mentions."""
+    if not things:
+        return None
+    text = entry_text(entry, steps)
+    return next((n for n, t in enumerate(things) if mentions(t, text)), None)
+
+
+def mind_lines(found: list) -> list:
+    """What has nothing saved for it, and a note when the list is old."""
+    cfg = settings.load()
+    things = cfg.get("top_of_mind", [])
+    if not things:
+        return []
+    fog = load_fog()
+    texts = step_texts()
+    saved = [entry_text(e, texts) for e in found]
+    try:
+        saved += [f"{i.fields.get('project') or ''} {i.text}"
+                  for i in fog.read("idea").items() if fog.is_open(i)]
+    except Exception:
+        return []  # not known, so do not say "nothing"
+    lines = [clip(t, INNER - len(": nothing saved yet")) + ": nothing saved yet"
+             for t in things if not any(mentions(t, text) for text in saved)]
+    try:
+        days = (date.today() - date.fromisoformat(cfg.get("top_of_mind_day", ""))).days
+    except ValueError:
+        days = 0
+    if days > STALE_DAYS:
+        lines.append(f"Your top of mind is {days} days old.")
+    return lines
+
+
 def suggestion(found: list) -> tuple:
-    """(shown, bumped). Projects with a next step go first, one row each, with their
-    longest-waiting item if they have one. The rest fill by longest waiting. Bumped:
+    """(shown, bumped). What mentions something top of mind goes first. Then projects
+    with a next step, one row each, with their longest-waiting item if they have one
+    (one that is top of mind first). The rest fill by longest waiting. Bumped:
     what waited longest (the first 3) and is not shown."""
     waited = longest_first(found)
     steps = step_entries()
-    shown = [next((e for e in waited if same_project(e.project) == same_project(s.project)),
-                  s) for s in steps[:TOP_MAX]]
+    things = mind()
+    texts = step_texts() if things else {}
+
+    def rank(entry):
+        place = first_match(entry, things, texts)
+        return len(things) if place is None else place
+
+    shown = [next(iter(sorted((e for e in waited
+                               if same_project(e.project) == same_project(s.project)),
+                              key=rank)), s) for s in steps]
     stepped = {same_project(s.project) for s in steps}
     shown += [e for e in waited if same_project(e.project) not in stepped]
-    shown = shown[:TOP_MAX]
+    shown = sorted(shown, key=rank)[:TOP_MAX]  # a stable sort: ties keep their order
     keys = {e.key for e in shown}
     return shown, [e for e in waited[:TOP_MAX] if e.key not in keys]
 
@@ -343,6 +420,7 @@ def action_lines(count: int) -> list[str]:
 
 
 BUMPED_HEAD = "Still here, bumped by your next steps:"
+MOVED_HEAD = "Still here, moved down:"
 
 
 def bumped_lines(bumped: list, numbers: dict) -> list:
@@ -358,22 +436,31 @@ def bumped_lines(bumped: list, numbers: dict) -> list:
         parts.append((head, tail, INNER - fog.text_width(head) - fog.text_width(tail)))
     names = fog.label_names([(e.project, e.topic) for e in bumped],
                             [room for _, _, room in parts], clean)
-    return ["", BUMPED_HEAD] + [head + clip(name, max(room, 1)) + tail
+    return ["", MOVED_HEAD if mind() else BUMPED_HEAD] + [head + clip(name, max(room, 1)) + tail
                                 for (head, tail, room), name in zip(parts, names)]
 
 
 def top_lines(shown: list, numbers: dict, head: list | None = None,
-              bumped: list = ()) -> list[str]:
+              bumped: list = (), found: list | None = None) -> list[str]:
     """The lines of a top 3 box. With no `head` it is a suggestion: the action first,
     then the items, what was bumped and how to use a board number."""
     always = bool(bumped) or any(step_only(e) for e in shown)
     names = labels(shown, numbers, always)
     items, visible = [], []
+    things = mind()
+    texts = step_texts() if things else {}
     for n, e in enumerate(shown, 1):
         items.append(item_row(n, e, numbers, names[n - 1], always))
         if row_room(n, e, numbers, always)[0].endswith(") "):
             visible.append(numbers[e.key])
         items += next_step(e.project, 1, "   ")
+        place = first_match(e, things, texts)
+        if place is not None:
+            lead = "   Top of mind: "
+            items.append(lead + clip(things[place], INNER - len(lead)))
+    notes = mind_lines(pending() if found is None else found)
+    if notes:
+        items += [""] + notes
     if not head:
         items += bumped_lines(bumped, numbers)
         visible += [numbers[e.key] for e in bumped if numbers.get(e.key)]
@@ -534,7 +621,7 @@ def on_start(data: dict, now: float | None = None) -> dict | None:
         hold_checkin(state, now)
 
     settings.update_state(seen)
-    return tell("SessionStart", frame("TOP 3", top_lines(shown, numbers, head, bumped)),
+    return tell("SessionStart", frame("TOP 3", top_lines(shown, numbers, head, bumped, found)),
                 [NOTE_BOX])
 
 
@@ -752,13 +839,14 @@ def on_prompt(data: dict, now: float | None = None) -> dict | None:
     boxes, notes = [], []
     if plan.get("change"):
         try:
-            shown, bumped = suggestion(pending(now))
+            found = pending(now)
+            shown, bumped = suggestion(found)
         except Exception:
-            shown, bumped = [], []
+            found, shown, bumped = [], [], []
         if shown:
             keep_suggestion(sid, shown, now, "change")
             boxes += frame("TOP 3", top_lines(shown, number_all(shown + bumped),
-                                              bumped=bumped))
+                                              bumped=bumped, found=found))
         else:
             boxes += frame("TOP 3", ["Nothing is waiting."])
         notes.append(answer_note("top 3 box"))
@@ -770,10 +858,12 @@ def on_prompt(data: dict, now: float | None = None) -> dict | None:
             boxes += frame("TOP 3", ["Okay. No top 3 today."])
         else:
             try:
-                shown = remaining(keys, pending(now))
+                found = pending(now)
+                shown = remaining(keys, found)
             except Exception:
-                shown = []
-            lines = (top_lines(shown, number_all(shown), ["Saved. " + TOP3_HEAD])
+                found, shown = [], []
+            lines = (top_lines(shown, number_all(shown), ["Saved. " + TOP3_HEAD],
+                               found=found)
                      if shown else ["Saved.", "(nothing is waiting)"])
             boxes += frame("TOP 3", lines)
         notes.append(answer_note("top 3 box"))
@@ -812,7 +902,7 @@ def on_prompt(data: dict, now: float | None = None) -> dict | None:
     return tell("UserPromptSubmit", boxes, list(dict.fromkeys(notes)))
 
 
-# The two commands of fog.py.
+# The commands of fog.py.
 
 def reset_clock(now: float | None = None) -> None:
     now = time.time() if now is None else now
@@ -867,12 +957,13 @@ def command_top3(args):
     if args.change:
         shown, bumped = suggestion(found)
         if not shown:
-            return {"top3": True, "items": []}, frame("TOP 3", ["Nothing is waiting."])
+            return {"top3": True, "items": []}, frame(
+                "TOP 3", ["Nothing is waiting."] + mind_lines(found))
         keep_suggestion(CLI_SLOT, shown, time.time(), "change")
         numbers = number_all(shown + bumped)
         return ({"top3": True, "suggested": True,
                  "items": [item_json(n, e, numbers) for n, e in enumerate(shown, 1)]},
-                frame("TOP 3", top_lines(shown, numbers, bumped=bumped)))
+                frame("TOP 3", top_lines(shown, numbers, bumped=bumped, found=found)))
     if choosing:
         slot = settings.read_state().get("suggest", {}).get(CLI_SLOT) or {}
         if args.ignore and slot.get("mode") == "change":
@@ -910,12 +1001,38 @@ def command_top3(args):
     if suggested and shown:
         keep_suggestion(CLI_SLOT, shown, time.time())
     if not shown:
-        return {"top3": True, "items": []}, frame("TOP 3", ["Nothing is waiting."])
+        return {"top3": True, "items": []}, frame(
+            "TOP 3", ["Nothing is waiting."] + mind_lines(found))
     numbers = number_all(shown + bumped)
     result = {"top3": True, "suggested": suggested,
               "items": [item_json(n, e, numbers) for n, e in enumerate(shown, 1)]}
     return result, frame("TOP 3", top_lines(
-        shown, numbers, None if suggested else [TOP3_HEAD, CHANGE_LINE], bumped))
+        shown, numbers, None if suggested else [TOP3_HEAD, CHANGE_LINE], bumped, found))
+
+
+def command_mind(args):
+    """(JSON, lines) for `fog.py top-of-mind`."""
+    fog = load_fog()
+    fog.fogfile.LOCK_WAIT_S = 5.0
+    if args.off:
+        settings.save(top_of_mind=[], top_of_mind_day="")
+        return {"top_of_mind": []}, ["Top of mind is cleared."]
+    if args.text is None:
+        things = mind()
+        if not things:
+            return {"top_of_mind": []}, [
+                'No top of mind is set. Say "top of mind: ..." with up to 3 things.']
+        return {"top_of_mind": things}, ["Top of mind:"] + [f"- {t}" for t in things]
+    parts = re.split(r"[,;\n]", args.text)
+    things = [t for t in (" ".join(fog.plain(p).split()) for p in parts) if t]
+    if not 0 < len(things) <= settings.MIND_MAX or any(
+            len(t) > settings.MIND_CHARS for t in things):
+        raise fog.Refused(f"Not saved: give 1 to {settings.MIND_MAX} things, split by "
+                          f"commas, each {settings.MIND_CHARS} characters at most.")
+    settings.save(top_of_mind=things, top_of_mind_day=today())
+    return {"top_of_mind": things}, [
+        "Saved. Top of mind:", *[f"- {t}" for t in things],
+        'Say "change my top 3" to use it today.']
 
 
 def command_checkin(args):
