@@ -1,5 +1,12 @@
 # Changelog: handoff
 
+## [0.4.0](https://github.com/evemcgivern/agent-skills/compare/handoff-v0.3.0...handoff-v0.4.0) (2026-12-10)
+
+
+### Features
+
+* **handoff:** date facts and keep failed tries ([#157](https://github.com/evemcgivern/agent-skills/issues/157)) ([f2c732b](https://github.com/evemcgivern/agent-skills/commit/f2c732b322193e57ad96ea6435a4379e95b96515)), closes [#156](https://github.com/evemcgivern/agent-skills/issues/156)
+
 ## [0.3.0](https://github.com/evemcgivern/agent-skills/compare/handoff-v0.2.1...handoff-v0.3.0) (2026-10-18)
 
 

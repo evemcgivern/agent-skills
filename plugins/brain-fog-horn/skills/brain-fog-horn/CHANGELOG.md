@@ -1,5 +1,17 @@
 # Changelog: brain-fog-horn
 
+## [0.5.0](https://github.com/evemcgivern/agent-skills/compare/brain-fog-horn-v0.4.0...brain-fog-horn-v0.5.0) (2026-12-10)
+
+
+### Features
+
+* **brain-fog-horn:** rank top 3 by top of mind ([#160](https://github.com/evemcgivern/agent-skills/issues/160)) ([ed2af1f](https://github.com/evemcgivern/agent-skills/commit/ed2af1f27ce1cfec460a0c7335afb2a1ba89f145))
+
+
+### Bug Fixes
+
+* **brain-fog-horn:** drop box side borders ([#162](https://github.com/evemcgivern/agent-skills/issues/162)) ([379bc00](https://github.com/evemcgivern/agent-skills/commit/379bc00bd83983241bce8b6eb35df1738508269d)), closes [#161](https://github.com/evemcgivern/agent-skills/issues/161)
+
 ## [0.4.0](https://github.com/evemcgivern/agent-skills/compare/brain-fog-horn-v0.3.0...brain-fog-horn-v0.4.0) (2026-12-08)
 
 
