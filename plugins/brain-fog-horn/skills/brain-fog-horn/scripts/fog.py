@@ -50,7 +50,7 @@ HIDDEN = "hidden.json"  # session id -> last activity when the user closed it
 SAVING = ("idea", "close", "wait-you", "wait-other", "clear-session", "board-done",
           "not-today", "top3", "top-of-mind", "checkin", "focus", "focus-sound", "motion", "wakeup",
           "cards", "tiny")
-DOUBLE = ("NEEDS YOU", "TOP 3", "CHECK-IN")  # boxes with the double-line frame
+DOUBLE = ("NEEDS YOU", "TOP 3", "CHECK-IN")  # boxes with double-line rules
 NUMBERS = "numbers.json"  # shown number -> a hash of what it stood for
 NOT_TODAY = "not_today.json"  # hash of an item -> the day it was put off
 NUMBER = re.compile(r"[0-9]{1,3}")  # an item id is four characters
@@ -69,7 +69,8 @@ SAY_IDEAS = 'say "show my ideas"'
 IDEAS_SHOWN = 3
 LIST_SHOWN = 5  # bullets in a plain list. The board is a box and is not cut.
 LOGS_WAIT_S = 4.0  # a board without session lines beats a board that never shows
-BOX_WIDTH = 52  # screen columns, borders included
+BOX_WIDTH = 52  # box text wraps at BOX_WIDTH - 4 columns
+RULE_WIDTH = 20  # columns of a rule line; short, so a phone does not wrap it
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 ZWJ = "\u200d"
@@ -689,33 +690,36 @@ def clipped(rows: list, max_rows: int | None, inner: int) -> list:
     return rows[:max_rows - 1] + ["".join(parts).rstrip(" ,;:.") + "…"]
 
 
+def rule(line: str, title: str = "") -> list[str]:
+    """A short rule of `line`, with the title in it. A title too long for the rule
+    goes under it, on its own line."""
+    if not title:
+        return [line * RULE_WIDTH]
+    head = f"{line * 2} {title}"
+    if text_width(head) > RULE_WIDTH:
+        return [line * RULE_WIDTH, title]
+    room = RULE_WIDTH - text_width(head) - 1
+    return [f"{head} {line * room}" if room > 0 else head]
+
+
 def box(sections, max_rows: int | None = None) -> list[str]:
-    """Draw (title, items) sections. NEEDS YOU gets its own double-line frame and the
-    others share one thin box. An empty section says "nothing". With `max_rows`, an
-    item is cut to that many rows."""
+    """Draw (title, items) sections as open boxes: no side borders, so they look the
+    same in a proportional font. NEEDS YOU gets its own double rules and the others
+    share one thin closing rule. An empty section says "nothing". With `max_rows`,
+    an item is cut to that many rows."""
     inner = BOX_WIDTH - 4
     rows, thin = [], False
-
-    def edge(left, line, right, title=""):
-        head = f"{left}{line} {plain(title)} " if title else left
-        return head + line * max(BOX_WIDTH - text_width(head) - 1, 1) + right
-
     for title, items in sections:
         double = title in DOUBLE
-        side, mark = ("║", ">") if double else ("│", "-")
-        if double:
-            rows.append(edge("╔", "═", "╗", title))
-        else:
-            left, right = ("├", "┤") if thin else ("┌", "┐")
-            rows.append(edge(left, "─", right, title))
-            thin = True
+        line, mark = ("═", ">") if double else ("─", "-")
+        thin = thin or not double
+        rows += rule(line, plain(title))
         for item in items or ["nothing"]:
-            for row in clipped(wrap(plain(item) or "nothing", inner, mark), max_rows, inner):
-                rows.append(f"{side} {row}{' ' * (inner - text_width(row))} {side}")
+            rows += clipped(wrap(plain(item) or "nothing", inner, mark), max_rows, inner)
         if double:
-            rows.append(edge("╚", "═", "╝"))
+            rows += rule(line)
     if thin:
-        rows.append(edge("└", "─", "┘"))
+        rows += rule("─")
     return rows
 
 

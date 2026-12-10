@@ -294,7 +294,7 @@ class WaitingTime(Base):
                             (dict(days=2, hours=1), r"waiting 2 days"),
                             (dict(days=1, hours=1), r"waiting 1 day\b")):
             with self.subTest(age=age):
-                shown = " ".join(re.sub(r"[║>]", " ", self.line_since(self.ago(**age))).split())
+                shown = " ".join(re.sub(r">", " ", self.line_since(self.ago(**age))).split())
                 self.assertRegex(shown, wanted)  # the line may wrap, so join its rows
 
     def test_unknown_time_shows_nothing_extra(self):

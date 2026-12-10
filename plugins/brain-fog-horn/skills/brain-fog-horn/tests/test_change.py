@@ -4,7 +4,7 @@ import json
 import re
 import time
 
-from focus_base import Base, SKILL
+from focus_base import Base, SKILL, inside
 
 import fog  # noqa: E402  (focus_base sets the import path)
 import focus  # noqa: E402
@@ -15,7 +15,7 @@ DAY = 1440
 
 
 def rows(text):
-    return [line[2:-2].rstrip() for line in text.splitlines() if line.startswith("║ ")]
+    return inside(text)
 
 
 class Change(Base):
@@ -43,7 +43,7 @@ class Change(Base):
         self.assertEqual(shown[3:6], ["1. p1  (8 days)", "2. p2  (4 days)",
                                       "3. p3  (2 days)"])
         for line in self.text(out).splitlines()[1:]:
-            self.assertEqual(fog.text_width(line), 48)
+            self.assertLessEqual(fog.text_width(line), 44)
 
     def test_other_boxes_have_no_change_line(self):
         self.assertNotIn("change", self.text(self.start()))

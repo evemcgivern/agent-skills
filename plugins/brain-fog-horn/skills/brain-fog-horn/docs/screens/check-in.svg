@@ -4,14 +4,14 @@
   <rect width="439" height="216" rx="8" fill="#1e1f26"/>
   <g font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" fill="#e6e6e6">
     <text x="18" y="32" xml:space="preserve" textLength="126.0" lengthAdjust="spacingAndGlyphs">brain-fog-horn:</text>
-    <text x="18" y="50" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">╔═ CHECK-IN ═══════════════════════════════════╗</text>
-    <text x="18" y="68" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║  /\_/\                                       ║</text>
-    <text x="18" y="86" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║ ( -.- )  Time for a break?                   ║</text>
-    <text x="18" y="104" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║  &gt; ^ &lt;   How is your energy?                 ║</text>
-    <text x="18" y="122" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║ (_____)  Say low, medium or high.            ║</text>
-    <text x="18" y="140" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║                                              ║</text>
-    <text x="18" y="158" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║  Leaving soon? Say "next: ..." first.        ║</text>
-    <text x="18" y="176" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">║  Or ignore this and carry on.                ║</text>
-    <text x="18" y="194" xml:space="preserve" textLength="403.2" lengthAdjust="spacingAndGlyphs">╚══════════════════════════════════════════════╝</text>
+    <text x="18" y="50" xml:space="preserve" textLength="168.0" lengthAdjust="spacingAndGlyphs">══ CHECK-IN ════════</text>
+    <text x="18" y="68" xml:space="preserve" textLength="50.4" lengthAdjust="spacingAndGlyphs"> /\_/\</text>
+    <text x="18" y="86" xml:space="preserve" textLength="218.4" lengthAdjust="spacingAndGlyphs">( -.- )  Time for a break?</text>
+    <text x="18" y="104" xml:space="preserve" textLength="235.2" lengthAdjust="spacingAndGlyphs"> &gt; ^ &lt;   How is your energy?</text>
+    <text x="18" y="122" xml:space="preserve" textLength="277.2" lengthAdjust="spacingAndGlyphs">(_____)  Say low, medium or high.</text>
+    <text x="18" y="140" xml:space="preserve" textLength="0.0" lengthAdjust="spacingAndGlyphs"></text>
+    <text x="18" y="158" xml:space="preserve" textLength="310.8" lengthAdjust="spacingAndGlyphs"> Leaving soon? Say "next: ..." first.</text>
+    <text x="18" y="176" xml:space="preserve" textLength="243.6" lengthAdjust="spacingAndGlyphs"> Or ignore this and carry on.</text>
+    <text x="18" y="194" xml:space="preserve" textLength="168.0" lengthAdjust="spacingAndGlyphs">════════════════════</text>
   </g>
 </svg>

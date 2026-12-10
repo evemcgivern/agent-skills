@@ -4,7 +4,7 @@ import json
 import subprocess
 import sys
 
-from focus_base import Base, FOG, SCRIPTS
+from focus_base import Base, FOG, SCRIPTS, inside
 
 IDEA_HOOK = SCRIPTS / "idea_hook.py"
 HOME = "/work/alex"
@@ -61,7 +61,7 @@ class HomeLabel(Base):
         self.session(1, 8 * 60, folder_name="alex", title="Plan the harbor map")
         self.say_to_hook("next: open the intake form")
         text = self.text(self.start())
-        rows = [line[2:-2].rstrip() for line in text.splitlines() if line.startswith("║ ")]
+        rows = inside(text)
         at = next(i for i, r in enumerate(rows) if r.startswith("1. Home"))
         self.assertEqual(rows[at + 1], "   Next step: open the intake form")
 

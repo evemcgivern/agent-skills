@@ -29,11 +29,11 @@ class HookTop3(Base):
         return out.get("systemMessage", ""), out["hookSpecificOutput"]["additionalContext"]
 
     def keys_of(self, shown):
-        return [line.split("  (")[0][5:] for line in shown.splitlines() if line.startswith("║ ") and line[2].isdigit()]
+        return [line.split("  (")[0][3:] for line in shown.splitlines() if line[:1].isdigit()]
 
     def test_show_my_top_3_draws_the_box_and_says_run_nothing(self):
         seen, told = self.idea_hook("Show my top 3")
-        self.assertTrue(seen.startswith("brain-fog-horn top 3:\n╔═ TOP 3 "), seen)
+        self.assertTrue(seen.startswith("brain-fog-horn top 3:\n══ TOP 3 "), seen)
         self.assertIn('Say "yes" to keep these', seen)
         for words in ("already on screen", "Do not repeat", "Do not run any command",
                       "Skill tool", "top3 --yes", "Add nothing."):

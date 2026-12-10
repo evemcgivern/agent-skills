@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from test_fog_cli import BoardLimitTests, items  # noqa: E402
 from test_manage import Manage  # noqa: E402
+from focus_base import inside  # noqa: E402
 
 NOTE = "Session lines may be out of date."
 LONG = "Should we ship the new map tiles now or wait for the review of every screen " * 3 + "today?"
@@ -20,8 +21,7 @@ LONG = "Should we ship the new map tiles now or wait for the review of every scr
 
 class Short(Manage):
     def box_rows(self, *args):
-        return [line for line in self.ok("board", *args).splitlines()
-                if line.startswith("║")]
+        return inside(self.ok("board", *args))
 
     def test_the_suggested_item_is_listed_once(self):
         self.session(1, "Ship the first?", age=timedelta(hours=9))
@@ -41,7 +41,7 @@ class Short(Manage):
         rows = self.rows(section="NEEDS YOU")
         self.assertEqual(len(rows), 2)  # START HERE, then the one note
         self.assertRegex(rows[0], r"^START HERE: 1\. p01: .*… \(waiting 9 hours\)$")
-        self.assertEqual(len([l for l in self.box_rows() if "START HERE" in l or l.startswith("║  ")]), 2)
+        self.assertEqual(len([l for l in self.box_rows() if "START HERE" in l or l.startswith("  ")]), 2)
 
     def test_out_of_date_is_said_once_at_the_bottom_of_needs_you(self):
         for n in range(4):
@@ -49,7 +49,7 @@ class Short(Manage):
         shown = self.ok("board")
         self.assertEqual(shown.count("may be out of date"), 1)
         rows = self.box_rows()
-        self.assertTrue(rows[-1].startswith(f"║ > {NOTE}"))
+        self.assertTrue(rows[-1].startswith(f"> {NOTE}"))
 
     def test_a_board_with_no_session_says_nothing_about_logs(self):
         self.write_board([self.line("atlas", "pick", "aaaa")])
@@ -60,11 +60,11 @@ class Short(Manage):
                           self.line("site", LONG, "bbbb")])
         rows = self.box_rows()
         self.assertEqual(len(rows), 4)  # START HERE (1 or 2 lines), then the row, cut at 2
-        long = [r for r in rows if "site" in r or r.startswith("║   ")]
+        long = [r for r in rows if "site" in r or r.startswith("  ")]
         self.assertTrue(any("…" in r for r in rows))
         self.assertLessEqual(len(long), 3)
         for row in rows:
-            self.assertEqual(len(row), len(rows[0]))
+            self.assertLessEqual(len(row), 48)
 
     def test_the_other_boxes_keep_the_same_limits(self):
         self.session(1, LONG, age=timedelta(days=5))

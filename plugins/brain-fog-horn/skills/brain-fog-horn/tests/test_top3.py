@@ -113,7 +113,7 @@ class SessionStart(Base):
         self.session(2, 60)
         out = self.start()
         text = self.text(out)
-        self.assertTrue(text.startswith("brain-fog-horn:\n╔═ TOP 3 "), text)
+        self.assertTrue(text.startswith("brain-fog-horn:\n══ TOP 3 "), text)
         self.assertIn("to keep these", text)
         self.assertIn('Say "yes"', text)
         self.assertEqual(set(out), {"systemMessage", "hookSpecificOutput"})
@@ -149,7 +149,7 @@ class SessionStart(Base):
         self.fog("board-done", "--", "1")
         again = self.text(self.hook("SessionStart", session_id="two", source="startup"))
         self.assertIn("Your top 3 for today", again)
-        self.assertEqual(len(re.findall(r"║ \d\. ", again)), 1)
+        self.assertEqual(len(re.findall(r"(?m)^\d\. ", again)), 1)
 
     def test_not_today_item_leaves_the_list(self):
         self.session(1, 90)
@@ -226,7 +226,7 @@ class PullBack(Base):
         self.assertIn("Your #1 is:", text)
         self.assertIn("1. p1  (", text)
         self.assertNotIn("Ship 1", text)
-        flat = " ".join(text.replace("║", " ").split())
+        flat = " ".join(text.split())
         self.assertIn('Say "go back" to open it. Or ignore this and carry on.', flat)
         self.assertNotIn("Carry on here", flat)
         note = out["hookSpecificOutput"]["additionalContext"]

@@ -57,8 +57,8 @@ class Box(Base):
         self.on()
         out = self.say("fix the login bug", session_id="a")
         text = self.text(out)
-        self.assertIn("╔═ CHECK-IN ", text)
-        self.assertIn("low, medium or high", " ".join(text.replace("║", " ").split()))
+        self.assertIn("══ CHECK-IN ", text)
+        self.assertIn("low, medium or high", " ".join(text.split()))
         self.assertIn("break", text)
         note = out["hookSpecificOutput"]["additionalContext"]
         self.assertIn("Carry on with the user's message", note)
@@ -162,7 +162,7 @@ class Answers(Base):
                                ("High.", "Good energy.")):
             self.asked()
             out = self.say(answer, session_id="a")
-            text = " ".join(self.text(out).replace("║", " ").split())
+            text = " ".join(self.text(out).split())
             self.assertIn(wanted, text)
             self.assertIn("already handled this message",
                           out["hookSpecificOutput"]["additionalContext"])
@@ -202,8 +202,8 @@ class Answers(Base):
     def test_take_a_break(self):
         self.asked()
         text = " ".join(self.text(self.say("Take a break", session_id="a")).split())
-        self.assertIn("╔═ BREAK TIME", text)
-        self.assertIn("You can still type.", " ".join(text.replace("║", " ").split()))
+        self.assertIn("══ BREAK TIME", text)
+        self.assertIn("You can still type.", " ".join(text.split()))
 
     def test_ignore_shows_nothing_and_tells_the_agent_nothing(self):
         self.asked()

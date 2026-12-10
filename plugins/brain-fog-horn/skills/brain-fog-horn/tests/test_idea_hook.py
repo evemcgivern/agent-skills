@@ -233,7 +233,7 @@ class Routing(Base):
         for prompt in prompts:
             with self.subTest(prompt=prompt):
                 seen, told = self.send(prompt)
-                self.assertTrue(seen.startswith("brain-fog-horn board:\n┌─ BOARD "), seen)
+                self.assertTrue(seen.startswith("brain-fog-horn board:\n── BOARD "), seen)
                 self.assertIn("Nothing is waiting.", seen)
                 self.assertIn("No open ideas.", seen)
                 for words in ("already on screen", "Do not repeat", "question tool",
@@ -437,7 +437,7 @@ class TipsShownByTheHook(Base):
         import tips
         for number in (1, 2):
             shown, note = self.send("Give me a tip.")
-            self.assertIn("╔═ TIP ", shown)
+            self.assertIn("══ TIP ", shown)
             self.assertIn("Source: " + tips.TIPS[number - 1][2].split(",")[0], shown)
             self.assertIn(tips.TIPS[number - 1][1].split(".")[0].split(" ")[0], shown)
             self.assertIn("Not medical advice.", shown)
@@ -447,7 +447,7 @@ class TipsShownByTheHook(Base):
     def test_show_all_tips_lists_every_tip(self):
         import tips
         shown, _ = self.send("show all tips")
-        self.assertIn("╔═ TIPS ", shown)
+        self.assertIn("══ TIPS ", shown)
         for number, tip in enumerate(tips.TIPS, 1):
             self.assertIn(f"{number}. {tip[0]}", shown)
 
@@ -472,7 +472,7 @@ class SlashCommand(Base):
     def test_bfh_give_me_a_tip_shows_the_tip_box(self):
         for typed in ("/bfh give me a tip", "/brain-fog-horn:bfh Give me a tip."):
             shown, note = self.send(typed)
-            self.assertIn("╔═ TIP ", shown)
+            self.assertIn("══ TIP ", shown)
             self.assertIn("already on screen", note)
 
     def test_bfh_idea_saves_the_idea(self):
@@ -491,7 +491,7 @@ class SlashCommand(Base):
                       "$brain-fog-horn give me a tip"):
             with self.subTest(typed=typed):
                 shown, _ = self.send(typed)
-                self.assertIn("\u2554\u2550 TIP ", shown)
+                self.assertIn("\u2550\u2550 TIP ", shown)
 
     def test_bare_fog_shows_the_board(self):
         for typed in ("/fog", "$bfh"):
@@ -544,32 +544,32 @@ class LeavingReminder(Base):
     def test_a_goodbye_shows_the_next_step_box_and_adds_nothing(self):
         for message in ("bye", "Done for today.", "I’m done for today"):
             shown, note = self.send(message)
-            self.assertIn("╔═ NEXT STEP ", shown)
+            self.assertIn("══ NEXT STEP ", shown)
             self.assertIn('say "next: ..." to note your', shown)
             self.assertIn("The box is the whole reply. Add nothing.", note)
             for line in shown.splitlines()[1:]:
-                self.assertEqual(len(line), 48)
+                self.assertLessEqual(len(line), 44)
 
     def test_a_next_step_saved_today_is_quoted_and_no_next_is_asked_for(self):
         self.send("next: open the intake form")
         for message in ("bye", "done for today"):
             shown, note = self.send(message)
-            self.assertIn("╔═ NEXT STEP ", shown)
+            self.assertIn("══ NEXT STEP ", shown)
             self.assertIn("Your next step is saved:", shown)
             self.assertIn("\u201copen the intake form\u201d", shown)
             self.assertNotIn("next: ...", shown)
             self.assertNotIn("Or ignore", shown)
             self.assertIn("The box is the whole reply. Add nothing.", note)
             for line in shown.splitlines()[1:]:
-                self.assertEqual(len(line), 48)
+                self.assertLessEqual(len(line), 44)
 
     def test_a_long_saved_step_is_cut_to_fit(self):
         self.send("next: " + "write the long report for the board " * 6)
         shown, _ = self.send("bye")
         self.assertIn("…", shown)
-        self.assertEqual(len(shown.splitlines()), 7)  # title, frame, head, 3 rows
+        self.assertEqual(len(shown.splitlines()), 7)  # title, rules, head, 3 rows
         for line in shown.splitlines()[1:]:
-            self.assertEqual(len(line), 48)
+            self.assertLessEqual(len(line), 44)
 
     def test_an_old_step_or_another_project_keeps_the_ask(self):
         self.send("next: open the intake form")

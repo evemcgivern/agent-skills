@@ -18,14 +18,12 @@ def unbox(text, raw=False):
     """The boxed board as (section, item) pairs, wrapped rows joined."""
     found, section = [], ""
     for row in text.splitlines():
-        if row[:1] in ("╔", "┌", "├"):
-            section = row.strip("╔╗┌├┐┤═─ ")
-        elif row[:1] == "╚":
-            continue
-        elif row.startswith("║ > " if section == "NEEDS YOU" else "│ - "):
-            found.append([section, row[4:-2].rstrip()])
-        elif row[:4] in ("║   ", "│   "):
-            found[-1][1] += " " + row[4:-2].strip()
+        if row.startswith(("══ ", "── ")) or row == "WAITING ON SOMEONE ELSE":
+            section = row.strip("═─ ")
+        elif row.startswith("> " if section == "NEEDS YOU" else "- "):
+            found.append([section, row[2:].rstrip()])
+        elif row.startswith("  "):
+            found[-1][1] += " " + row.strip()
     if not raw:  # numbers and the waiting time of START HERE have their own tests
         found = [[name, re.sub(r"^\d+\. ", "", re.sub(
             r"^START HERE: |( \(waiting [^)]*\))$", "", item))] for name, item in found

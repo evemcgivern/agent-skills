@@ -539,17 +539,15 @@ def draw(title: str, lines: list) -> list[str]:
 
 
 def frame(title: str, lines: list) -> list[str]:
-    """A double-line box. Nothing is wrapped, and every row has the same width. A
-    line that is too wide is refused. Callers clean any text from a log first."""
-    head = f"╔═ {title} "
-    rows = [head + "═" * (INNER + 4 - len(head) - 1) + "╗"]
+    """An open box with double rules. Nothing is wrapped. A line that is too wide is
+    refused. Callers clean any text from a log first."""
     fog = load_fog()
+    rows = fog.rule("═", title)
     for line in lines:
-        room = INNER - fog.text_width(line)
-        if room < 0:
+        if fog.text_width(line) > INNER:
             raise ValueError(f"line is too long: {line!r}")
-        rows.append(f"║ {line}{' ' * room} ║")
-    return rows + ["╚" + "═" * (INNER + 2) + "╝"]
+        rows.append(line.rstrip())
+    return rows + fog.rule("═")
 
 
 def todays_keys(state: dict) -> list | None:
