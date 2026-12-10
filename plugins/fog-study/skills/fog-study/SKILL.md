@@ -100,7 +100,7 @@ Run `pictures` after `sit`. Also run it before giving a piece when you have no `
 
 | `state` | Do |
 |---|---|
-| `ask` | After the first piece, add: `What do you love or know well? Two or three things, such as a hobby or a job. Or say "no thanks".` Their answer is not a study phrase. Run `pictures save -- 'ONE' 'TWO'` (three at most: if they name more, use the first three), or `pictures save` for "no thanks". Say the script's line. After saved interests, add `Say "plain pieces" to turn pictures off.`, then give the picture for the piece shown |
+| `ask` | After the first piece, add: `What do you love or know well? Two or three things, such as a hobby or a job. Pictures are saved on this computer and can hint at what you are reading. Or say "no thanks".` Their answer is not a study phrase. Run `pictures save -- 'ONE' 'TWO'` (three at most: if they name more, use the first three), or `pictures save` for "no thanks". Say the script's line. After saved interests, add `Say "plain pieces" to turn pictures off.`, then give the picture for the piece shown |
 | `on` | Add a picture to each piece |
 | `off` or `none` | Add nothing |
 

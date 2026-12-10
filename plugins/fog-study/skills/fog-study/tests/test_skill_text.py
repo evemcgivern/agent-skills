@@ -157,6 +157,7 @@ class SkillText(unittest.TestCase):
 
     def test_declining_interests_never_skips_a_piece(self):
         self.assertIn('Or say "no thanks".', section("Pictures"))
+        self.assertIn("can hint at what you are reading", section("Pictures"))
         self.assertIn("run `pictures save`, never `skip`", section("Phrases"))
 
     def test_a_new_session_reads_the_picture_before_adding_to_it(self):
