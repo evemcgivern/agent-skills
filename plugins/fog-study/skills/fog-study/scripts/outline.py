@@ -18,6 +18,9 @@ PIECES_MAX = 200
 WINDOW = 5
 ROW_HEADING = 60
 RECOMMEND_MAX = 3
+PICTURE_MAX = 300
+INTEREST_MAX = 60
+INTERESTS_MAX = 3
 DONE_PERCENT = 65
 IDLE_S = 3600
 
@@ -83,6 +86,8 @@ class Doc:
     fingerprint: str | None
     pieces: list[Piece]
     ticked: set[int]
+    picture: str = ""  # the comparison built so far
+    picture_of: str = ""  # the interest it was built from
 
     def to_json(self) -> dict:
         return {
@@ -93,6 +98,9 @@ class Doc:
             "fingerprint": self.fingerprint,
             "pieces": [{"heading": p.heading, "start": p.start} for p in self.pieces],
             "ticked": sorted(self.ticked),
+            # Only when there is one: files without a picture stay as they were.
+            **({"picture": self.picture, "picture_of": self.picture_of}
+               if self.picture_of else {}),
         }
 
     @classmethod
@@ -109,7 +117,48 @@ class Doc:
             ticked = {number for number in map(_number, _list(data["ticked"]))
                       if 0 <= number < len(pieces)}
             return cls(data["kind"], clean(_text(data["title"]), TITLE_MAX),
-                       data["path"], data["fingerprint"], pieces, ticked)
+                       data["path"], data["fingerprint"], pieces, ticked,
+                       # Not in older files.
+                       clean(_text(data.get("picture", "")), PICTURE_MAX),
+                       clean(_text(data.get("picture_of", "")), INTEREST_MAX))
+        except (KeyError, TypeError) as error:
+            raise ValueError("not the shape of a fog-study file") from error
+
+
+@dataclass
+class Pictures:
+    """How the reader wants pictures. `interests` is None until they are asked,
+    and empty if they skipped."""
+
+    on: bool = True
+    interests: list[str] | None = None
+    use: int = 0
+
+    def interest(self) -> str | None:
+        if not self.interests:
+            return None
+        return self.interests[self.use % len(self.interests)]
+
+    def state(self) -> str:
+        if not self.on:
+            return "off"
+        if self.interests is None:
+            return "ask"
+        return "on" if self.interests else "none"
+
+    def to_json(self) -> dict:
+        return {"format": FORMAT, "on": self.on,
+                "interests": self.interests, "use": self.use}
+
+    @classmethod
+    def from_json(cls, data: dict) -> Pictures:
+        try:
+            _need_shape(isinstance(data["on"], bool))
+            interests = data["interests"]
+            if interests is not None:
+                interests = [clean(_text(i), INTEREST_MAX)
+                             for i in _list(interests)][:INTERESTS_MAX]
+            return cls(data["on"], interests, _index(data["use"]))
         except (KeyError, TypeError) as error:
             raise ValueError("not the shape of a fog-study file") from error
 
