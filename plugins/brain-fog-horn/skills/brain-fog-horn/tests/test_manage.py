@@ -125,7 +125,7 @@ class Shorter(Manage):
         self.idea("one")
         shown = self.ok("board", "--ideas")
         self.assertNotIn("review", shown)
-        self.assertNotIn("WAITING ON SOMEONE ELSE ─", shown)
+        self.assertNotIn("WAITING ON SOMEONE ELSE", shown)
         self.assertEqual(items(shown, "ALSO"), [
             '2 waiting on someone else (say "show the whole board")',
             '1 more finished (say "show the whole board")',

@@ -88,8 +88,8 @@ class Replies(Base):
         self.write_state(checkin={"last": time.time() - 3000, "sid": "", "at": 0})
         self.say("start", session_id="a")
         text = self.text(self.say("medium", session_id="a"))
-        self.assertIn("╔═ CHECK-IN", text)
-        self.assertIn("║ Look away from the screen for", text)
+        self.assertIn("══ CHECK-IN", text)
+        self.assertIn("\nLook away from the screen for", text)
 
 
 class Documented(unittest.TestCase):
@@ -111,7 +111,7 @@ class Documented(unittest.TestCase):
         for line in ("Look away from the screen for 15 to 30 seconds.",
                      "Good energy. Your longest-waiting item is:",
                      'A short break may help. Say "take a break".'):
-            self.assertIn(line, re.sub(r"\s+", " ", README.replace("║", " ")))
+            self.assertIn(line, re.sub(r"\s+", " ", README))
 
 
 if __name__ == "__main__":

@@ -24,48 +24,48 @@ def columns(row):
 class Drawing(unittest.TestCase):
     def draw(self, *sections):
         rows = fog.box(list(sections))
-        self.assertEqual({columns(row) for row in rows}, {fog.BOX_WIDTH}, "\n".join(rows))
-        edges = {"╔": "╗", "║": "║", "╚": "╝", "┌": "┐", "│": "│", "├": "┤", "└": "┘"}
+        text = "\n".join(rows)
         for row in rows:
-            self.assertEqual(row[-1], edges.get(row[0]), "\n".join(rows))
+            self.assertNotRegex(row, "[║│╔╗╚╝┌┐└┘├┤]", text)  # no side borders
+            limit = fog.RULE_WIDTH if row[:1] in "═─" else fog.BOX_WIDTH - 4
+            self.assertLessEqual(columns(row), limit, text)
         return rows
 
-    def shape(self, rows):
-        """The left edge of each row, repeats of a body edge dropped."""
-        return re.sub(r"(║|│)+", r"\1", "".join(row[0] for row in rows))
+    def test_rules_are_short(self):
+        self.assertLessEqual(fog.RULE_WIDTH, 24)
 
-    def test_needs_you_is_double_and_the_rest_share_one_thin_box(self):
+    def test_needs_you_has_double_rules_and_the_rest_share_one_closing_rule(self):
         rows = self.draw(("NEEDS YOU", ["Seed orders: tracks, search?",
                                         "Approve a command (api)"]),
                          ("WAITING ON SOMEONE ELSE", ["Review (your partner)"]),
                          ("FINISHED", ["13 more finished"]))
-        self.assertEqual(self.shape(rows), "╔║╚┌│├│└")
-        self.assertTrue(rows[0].startswith("╔═ NEEDS YOU ═"))
-        self.assertEqual(rows[3], "╚" + "═" * (fog.BOX_WIDTH - 2) + "╝")
-        self.assertTrue(rows[1].startswith("║ > Seed orders: tracks, search? "))
-        self.assertTrue(rows[2].startswith("║ > Approve a command (api) "))
-        self.assertTrue(rows[4].startswith("┌─ WAITING ON SOMEONE ELSE ─"))
-        self.assertTrue(rows[5].startswith("│ - Review (your partner) "))
-        self.assertTrue(rows[6].startswith("├─ FINISHED ─"))
-        self.assertTrue(rows[7].startswith("│ - 13 more finished "))
+        double, thin = "═" * fog.RULE_WIDTH, "─" * fog.RULE_WIDTH
+        self.assertEqual(rows, [
+            "══ NEEDS YOU " + "═" * (fog.RULE_WIDTH - 13),
+            "> Seed orders: tracks, search?",
+            "> Approve a command (api)",
+            double,
+            thin,  # a title too long for the rule goes under it
+            "WAITING ON SOMEONE ELSE",
+            "- Review (your partner)",
+            "── FINISHED " + "─" * (fog.RULE_WIDTH - 12),
+            "- 13 more finished",
+            thin,
+        ])
 
-    def test_no_needs_you_items_means_no_double_frame(self):
-        rows = self.draw(("FINISHED", ["13 more finished"]), ("IDEAS", ["zoom"]))
-        self.assertEqual(self.shape(rows), "┌│├│└")
-
-    def test_only_needs_you_means_no_thin_box(self):
+    def test_only_needs_you_means_no_thin_rule(self):
         rows = self.draw(("NEEDS YOU", ["Approve a command (api)"]))
-        self.assertEqual(self.shape(rows), "╔║╚")
+        self.assertNotIn("─", "".join(rows))
 
     def test_long_text_wraps_under_the_bullet(self):
         rows = self.draw(("WAITING ON YOU", ["word " * 40]))
         body = rows[1:-1]
         self.assertGreater(len(body), 2)
-        self.assertTrue(all(row.startswith("│   word") for row in body[1:]))
+        self.assertTrue(all(row.startswith("  word") for row in body[1:]))
 
     def test_unbroken_long_word_is_split(self):
         rows = self.draw(("ALSO", ["x" * 300]))
-        self.assertEqual("".join(row[2:-2].strip("- ") for row in rows[1:-1]), "x" * 300)
+        self.assertEqual("".join(row.strip("- ") for row in rows[1:-1]), "x" * 300)
 
     def test_wide_characters_keep_the_edge_straight(self):
         self.draw(("NEEDS YOU", ["漢字" * 40, "🙂 done " * 12]), ("IDEAS", ["漢" * 60]))
@@ -90,7 +90,7 @@ class Drawing(unittest.TestCase):
 
     def test_empty_item_list_says_nothing(self):
         rows = self.draw(("IDEAS", []))
-        self.assertIn("│ - nothing", rows[1])
+        self.assertIn("- nothing", rows[1])
 
 
 class SafeNames(unittest.TestCase):
@@ -158,7 +158,7 @@ class Encoding(unittest.TestCase):
                                    "board"], env=env, capture_output=True, timeout=60)
         self.assertEqual(done.returncode, 0, done.stderr)
         text = done.stdout.decode("utf-8")
-        self.assertTrue(text.startswith("┌─ "))
+        self.assertTrue(text.startswith("── "))
         self.assertIn("Nothing is waiting.", text)
 
 

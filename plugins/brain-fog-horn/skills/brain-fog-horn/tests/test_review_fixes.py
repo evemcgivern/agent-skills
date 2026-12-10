@@ -17,7 +17,7 @@ SECURITY = (SKILL.parent.parent.parent.parent / "SECURITY.md").read_text(encodin
 
 
 def flat(text):
-    return " ".join(text.replace("║", " ").split())
+    return " ".join(text.split())
 
 
 class OnlyNewSessions(Base):
@@ -232,16 +232,14 @@ class CutOff(Base):
 
 
 class Cats(Base):
-    def test_all_boxes_have_equal_width_and_the_double_frame(self):
+    def test_all_boxes_are_open_with_double_rules(self):
         for title, lines in (("CHECK-IN", focus.CAT_ONE), ("CHECK-IN", focus.CAT_THREE),
                              ("BREAK TIME", focus.CAT_BREAK)):
             rows = focus.frame(title, lines)
-            self.assertEqual(len({len(r) for r in rows}), 1, title)
-            self.assertEqual(len(rows[0]), focus.INNER + 4)
-            self.assertTrue(rows[0].startswith(f"╔═ {title} ═"))
-            self.assertTrue(rows[0].endswith("╗") and rows[-1].startswith("╚"))
-            for row in rows[1:-1]:
-                self.assertTrue(row.startswith("║ ") and row.endswith(" ║"))
+            self.assertTrue(rows[0].startswith(f"══ {title} ═"))
+            self.assertEqual(rows[-1], "═" * len(rows[0]))
+            self.assertLessEqual(len(rows[0]), 24)
+            self.assertEqual(rows[1:-1], [line.rstrip() for line in lines])
             for line in lines:
                 self.assertLessEqual(len(line), focus.INNER, line)
 
@@ -320,7 +318,7 @@ class Cats(Base):
         for n in range(4):
             self.due()
             text = self.text(self.say("hello", session_id=f"s{n}"))
-            self.assertIn("╔═ CHECK-IN ", text)
+            self.assertIn("══ CHECK-IN ", text)
             shown.append("Time for a break?" in text)
             self.assertEqual(not shown[-1], "Energy check." in text)
         self.assertEqual(shown, [True, False, True, False])
@@ -338,7 +336,7 @@ class Cats(Base):
         self.say("hello", session_id="a")
         out = self.say("take a break", session_id="a")
         text = self.text(out)
-        self.assertIn("╔═ BREAK TIME ", text)
+        self.assertIn("══ BREAK TIME ", text)
         self.assertIn("zzz", text)
         self.assertIn("You can still type.", flat(text))
         self.assertNotIn("CHECK-IN", text)

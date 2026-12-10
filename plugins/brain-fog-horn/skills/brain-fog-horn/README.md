@@ -328,7 +328,7 @@ What's in it today:
 - **One project at a time.** Name a project to see only its items.
 - **Waiting on someone else.** Say "waiting on NAME for THING".
 - **Permission prompt notes.** A waiting prompt shows on the board with how long it has waited. It never approves or denies anything.
-- **Top 3.** At the start of a session you see your top 3, in a double-line box. Each row shows the project and a few words. A suggestion puts projects where you saved a next step first, then what has waited longest. Say "yes" to take it, or "change" to pick again later. If you saved a top 3 today, a box on a session's first message tells you if your #1 is in another session. Under each row you see that project's newest next step, if you saved one.
+- **Top 3.** At the start of a session you see your top 3, in a box with double rules. Each row shows the project and a few words. A suggestion puts projects where you saved a next step first, then what has waited longest. Say "yes" to take it, or "change" to pick again later. If you saved a top 3 today, a box on a session's first message tells you if your #1 is in another session. Under each row you see that project's newest next step, if you saved one.
 - **Check-ins.** Off until you set minutes. Then a CHECK-IN box with a small cat asks about your energy, or offers a break. A break starts only when you say so, and the box starts no timer. You can ignore it.
 - **Next steps.** Type `next: ...` before you stop. It saves one line for the project. Your top 3 and the box that pulls you back show it, so you know where to start. Say "done for today" or "bye" and a small box reminds you. If a next step for this project was already saved today, the box says it is saved and quotes it, and does not ask for another. The check-in boxes remind you too. With check-ins off, it never nags by itself.
 - **Summaries.** `/brain-fog-horn:bfh summarize 1` reads the last few messages of one session and gives a short, plain summary. It is the only part that passes on session messages. See the note at the top.
@@ -408,22 +408,22 @@ You do not need a command.
 | "list my sessions" | Recent sessions and what they need |
 | "list the last two weeks of sessions" | Sessions of the last 14 days |
 
-The board is drawn in boxes, at most 52 columns wide. NEEDS YOU has its own double-line frame, and its items start with `>`. The other sections share one thin box, and their items start with `-`.
+The board is drawn in open boxes: a short title line, then plain text with no side borders, so it looks the same on a phone and a computer. Text wraps at 48 columns. NEEDS YOU has double rules, and its items start with `>`. The other sections have thin rules and share one closing rule, and their items start with `-`.
 
 ```
-╔═ NEEDS YOU ══════════════════════════════════════╗
-║ > START HERE: 1. map-app: needs your OK          ║
-║   (waiting 12 min)                               ║
-║ > 2. Seed orders: repeat last year's order,      ║
-║   or browse new seeds? (yesterday)               ║
-║ > Session lines may be out of date.              ║
-╚══════════════════════════════════════════════════╝
-┌─ ALSO ───────────────────────────────────────────┐
-│ - 1 waiting on someone else (say "show the       │
-│   whole board")                                  │
-│ - 12 more finished (say "show the whole board")  │
-│ - 3 open ideas (say "show my ideas")             │
-└──────────────────────────────────────────────────┘
+══ NEEDS YOU ═══════
+> START HERE: 1. map-app: needs your OK
+  (waiting 12 min)
+> 2. Seed orders: repeat last year's order,
+  or browse new seeds? (yesterday)
+> Session lines may be out of date.
+════════════════════
+── ALSO ────────────
+- 1 waiting on someone else (say "show the
+  whole board")
+- 12 more finished (say "show the whole board")
+- 3 open ideas (say "show my ideas")
+────────────────────
 ```
 
 Sections with nothing in them are left out. Where a line ends with `say "..."`, say those words to see the rest. The suggested item shows once, on the START HERE line, and not again as a numbered row. A row is cut to 2 lines, with `…` at the cut. One line says that session lines may be out of date, so no row of the box repeats it. It is at the bottom of NEEDS YOU, or under ALSO when only finished or hidden sessions are listed. "list my sessions" marks each such session.
@@ -470,7 +470,7 @@ The session id and the folder come from log files, so they are checked first. An
 <details>
 <summary>Show how the top 3 works, with example boxes</summary>
 
-With the Claude Code plugin, a hook (`focus_hook.py`) runs when a session starts and on each message. It shows a double-line box that only you see. It never blocks or changes your message.
+With the Claude Code plugin, a hook (`focus_hook.py`) runs when a session starts and on each message. It shows a box with double rules that only you see. It never blocks or changes your message.
 
 - **At session start** it shows your top 3. If you have not set one today, it suggests 3: projects with an open next step first (newest step first, one row each, with that project's longest-waiting item if it has one), then what has waited longest. The first line says what to do: say "yes" to keep them, or an order such as `2,1,3`, or "ignore". Only your first message in that session can answer, and only as the whole message. Any other first message leaves the suggestion unanswered, and a new session suggests again. "Ignore" means no top 3 until tomorrow. The box shows only in a new session, not in a resumed, forked, cleared or compacted one. Your message is never held back: the agent gets it as you typed it, with a short note that a box was shown.
 - **One short row for each item,** never wrapped: the number, the project, a few words about it, and how long it has waited, such as `1. map-app - Fix offline map tiles  (8 days)`. The project is the folder name of the session's working folder, the same name the board uses. The words are up to 4 keywords from the item's topic, in the same order, with filler words and the project's own name left out. The hook calls no model and writes no new words: it only picks words that are already there. If no words are left, the row shows only the project. If the row would be too long, the words are cut first, one at a time, then the project. A session started in your home folder is called Home, not your account name. If no project is known, the row shows the topic, and "Untitled" if there is none. A long name is cut on a word and ends in `…`. Stray markdown marks such as `*` are removed. The question text is not shown: say "where was I?" for the full board. If the board number of an item is not its row number, the row shows it, as in `1. (board 2) recipe-box  (4 days)`. "done 2", "not today 2" and "go back" use that board number.
@@ -484,45 +484,45 @@ With the Claude Code plugin, a hook (`focus_hook.py`) runs when a session starts
 - **Top of mind.** Say `top of mind: launch, taxes` (1 to 3 things, 40 characters each). A suggested top 3 puts items that mention one of them first, and each such row says which. An item mentions a thing when it has the whole phrase, or all of its words (words of 1 or 2 letters and a few common ones aside). Matching is by whole word, and a hyphen counts as a space: "tax" does not match "taxes". A thing that nothing saved mentions gets a short line, "taxes: nothing saved yet", and takes no row. A list older than 60 days is called out. A top 3 you already saved today stays until you say "change my top 3". The list is saved in `settings.json`. Not tried live.
 - Say "stop showing my top 3" to turn it off, and "turn on my top 3" to bring it back. Both are saved in `settings.json`.
 
-The suggestion, the list after you said `2,1,3`, and the pull-back box. Every small box has the same width, 48 columns:
+The suggestion, the list after you said `2,1,3`, and the pull-back box. Every small box has short double rules, and no row is wider than 44 columns:
 
 ```
-╔═ TOP 3 ══════════════════════════════════════╗
-║ Say "yes" to keep these.                     ║
-║ Or type an order, like 2 1 3.                ║
-║ Or "ignore".                                 ║
-║                                              ║
-║ 1. map-app - Fix offline map tiles  (8 days) ║
-║ 2. recipe-box - Photo upload slow  (4 days)  ║
-║ 3. trail-map - search page  (2 days)         ║
-║                                              ║
-║ Ideas: 3 open                                ║
-║ Or say "where was I?" for the full board.    ║
-╚══════════════════════════════════════════════╝
-```
+══ TOP 3 ═══════════
+Say "yes" to keep these.
+Or type an order, like 2 1 3.
+Or "ignore".
 
-```
-╔═ TOP 3 ══════════════════════════════════════╗
-║ Your top 3 for today:                        ║
-║ ("change" to update)                         ║
-║                                              ║
-║ 1. (board 2) recipe-box - Photo  (4 days)    ║
-║ 2. (board 1) map-app - Fix offline  (8 days) ║
-║ 3. trail-map - search page  (2 days)         ║
-║                                              ║
-║ Ideas: 3 open                                ║
-║ Or say "where was I?" for the full board.    ║
-╚══════════════════════════════════════════════╝
+1. map-app - Fix offline map tiles  (8 days)
+2. recipe-box - Photo upload slow  (4 days)
+3. trail-map - search page  (2 days)
+
+Ideas: 3 open
+Or say "where was I?" for the full board.
+════════════════════
 ```
 
 ```
-╔═ TOP 3 ══════════════════════════════════════╗
-║ Your #1 is:                                  ║
-║ 1. (board 2) recipe-box - Photo  (4 days)    ║
-║                                              ║
-║ Say "go back" to open it.                    ║
-║ Or ignore this and carry on.                 ║
-╚══════════════════════════════════════════════╝
+══ TOP 3 ═══════════
+Your top 3 for today:
+("change" to update)
+
+1. (board 2) recipe-box - Photo  (4 days)
+2. (board 1) map-app - Fix offline  (8 days)
+3. trail-map - search page  (2 days)
+
+Ideas: 3 open
+Or say "where was I?" for the full board.
+════════════════════
+```
+
+```
+══ TOP 3 ═══════════
+Your #1 is:
+1. (board 2) recipe-box - Photo  (4 days)
+
+Say "go back" to open it.
+Or ignore this and carry on.
+════════════════════
 ```
 
 The text in a box comes from your board and session logs, with control characters removed. The agent gets fixed words and a board number, never that text.
@@ -547,78 +547,78 @@ One box, one setting. Check-ins are **off** until you set minutes: say "check in
 The two check-in boxes, and the BREAK TIME box:
 
 ```
-╔═ CHECK-IN ═══════════════════════════════════╗
-║  /\_/\                                       ║
-║ ( -.- )  Time for a break?                   ║
-║  > ^ <   How is your energy?                 ║
-║ (_____)  Say low, medium or high.            ║
-║                                              ║
-║  Leaving soon? Say "next: ..." first.        ║
-║  Or ignore this and carry on.                ║
-╚══════════════════════════════════════════════╝
+══ CHECK-IN ════════
+ /\_/\
+( -.- )  Time for a break?
+ > ^ <   How is your energy?
+(_____)  Say low, medium or high.
+
+ Leaving soon? Say "next: ..." first.
+ Or ignore this and carry on.
+════════════════════
 ```
 
 ```
-╔═ CHECK-IN ═══════════════════════════════════╗
-║  =^.^=  Energy check.                        ║
-║  Say low, medium or high.                    ║
-║  Or "take a break".                          ║
-║  Leaving soon? Say "next: ...".              ║
-╚══════════════════════════════════════════════╝
+══ CHECK-IN ════════
+ =^.^=  Energy check.
+ Say low, medium or high.
+ Or "take a break".
+ Leaving soon? Say "next: ...".
+════════════════════
 ```
 
 ```
-╔═ BREAK TIME ═════════════════════════════════╗
-║      /\_/\                                   ║
-║     ( -.- )  zzz                             ║
-║  .-(  >o<  )-.                               ║
-║  (___________)                               ║
-║                                              ║
-║  A short break. This seat stays warm.        ║
-║  You can still type.                         ║
-╚══════════════════════════════════════════════╝
+══ BREAK TIME ══════
+     /\_/\
+    ( -.- )  zzz
+ .-(  >o<  )-.
+ (___________)
+
+ A short break. This seat stays warm.
+ You can still type.
+════════════════════
 ```
 
 The replies to "low", "medium" and "high":
 
 ```
-╔═ CHECK-IN ═══════════════════════════════════╗
-║      .-----.                                 ║
-║    .'  12   '.                               ║
-║   /     |     \                              ║
-║  | 9    +--  3 |                             ║
-║   \           /                              ║
-║    '.   6   .'                               ║
-║      '-----'                                 ║
-║                                              ║
-║ A short break may help. Say "take a break".  ║
-║                                              ║
-║ One small thing is waiting:                  ║
-║ Board 2: Pull recent tracks?                 ║
-╚══════════════════════════════════════════════╝
+══ CHECK-IN ════════
+     .-----.
+   .'  12   '.
+  /     |     \
+ | 9    +--  3 |
+  \           /
+   '.   6   .'
+     '-----'
+
+A short break may help. Say "take a break".
+
+One small thing is waiting:
+Board 2: Pull recent tracks?
+════════════════════
 ```
 
 ```
-╔═ CHECK-IN ═══════════════════════════════════╗
-║ Look away from the screen for                ║
-║ 15 to 30 seconds.                            ║
-║ Then carry on.                               ║
-║                                              ║
-║ Or say "cards".                              ║
-╚══════════════════════════════════════════════╝
+══ CHECK-IN ════════
+Look away from the screen for
+15 to 30 seconds.
+Then carry on.
+
+Or say "cards".
+════════════════════
 ```
 
 ```
-╔═ CHECK-IN ═══════════════════════════════════╗
-║     \ | /                                    ║
-║    -- O --                                   ║
-║     / | \                                    ║
-║                                              ║
-║ Good energy. Your longest-waiting item is:   ║
-║ Board 1: map-app: needs your OK              ║
-║                                              ║
-║ Or pick your own.                            ║
-╚══════════════════════════════════════════════╝
+══ CHECK-IN ════════
+    \ | /
+   -- O --
+    / | \
+
+Good energy. Your longest-waiting item is:
+Board 1: map-app: needs your OK
+
+Or pick your own.
+════════════════════
 ```
 
 **Tried:** the boxes, the answers and the hook's input and output are tested with made-up logs. **Not tried live:** a real Claude Code `SessionStart` hook, Codex, and Windows. How Claude Code shows a `systemMessage` at session start is not confirmed. A 5 minute check-in, its "medium" reply and "cards" were seen once in Claude Code on a Mac.

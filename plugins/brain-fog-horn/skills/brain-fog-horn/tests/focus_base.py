@@ -16,6 +16,17 @@ FOG = SCRIPTS / "fog.py"
 sys.path.insert(0, str(SCRIPTS))
 
 
+def inside(text):
+    """The rows between a double title rule and its closing rule."""
+    found, shown = [], False
+    for line in text.splitlines():
+        if line.startswith("═"):
+            shown = line.startswith("══ ")
+        elif shown:
+            found.append(line)
+    return found
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

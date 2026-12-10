@@ -218,7 +218,7 @@ Write every reply in plain, friendly words:
 
 ## Show the board
 
-`board` prints the board as a box. NEEDS YOU is a separate double-line frame above the other sections, and both are part of the box.
+`board` prints the board as a box. NEEDS YOU is a separate part with double rules above the other sections, and both are part of the box.
 
 If a note that starts `brain-fog-horn hook: the box from this board command` came with the command's result, the hook has already shown the box to the user. Do not repeat, redraw or summarize it, and write no recap of it. Just ask your question.
 

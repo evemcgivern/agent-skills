@@ -5,7 +5,7 @@ import re
 import time
 from datetime import datetime, timedelta
 
-from focus_base import Base
+from focus_base import Base, inside
 
 import fog  # noqa: E402  (focus_base sets the import path)
 import focus  # noqa: E402
@@ -15,7 +15,7 @@ DAY = 1440
 
 def rows(text):
     """The inside of every box row."""
-    return [line[2:-2].rstrip() for line in text.splitlines() if line.startswith("║ ")]
+    return inside(text)
 
 
 class Suggestion(Base):
@@ -39,10 +39,11 @@ class Suggestion(Base):
             'Or say "where was I?" for the full board.',
         ])
 
-    def test_the_frame_is_double_line_and_every_row_is_equal(self):
+    def test_the_box_has_short_double_rules_and_no_side_borders(self):
         lines = self.text(self.start()).splitlines()[1:]
-        self.assertTrue(lines[0].startswith("╔═ TOP 3 ═") and lines[-1].startswith("╚"))
-        self.assertEqual({fog.text_width(l) for l in lines}, {focus.INNER + 4})
+        self.assertTrue(lines[0].startswith("══ TOP 3 ═"))
+        self.assertEqual(lines[-1], "═" * fog.RULE_WIDTH)
+        self.assertNotIn("║", "".join(lines))
 
     def test_the_question_text_and_board_prefix_are_gone(self):
         text = self.text(self.start())
@@ -94,7 +95,7 @@ class PullBack(Base):
             "Your #1 is:", "1. p1  (3 days)", "", 'Say "go back" to open it.',
             "Or ignore this and carry on."])
         for line in self.text(out).splitlines()[1:]:
-            self.assertEqual(fog.text_width(line), focus.INNER + 4)
+            self.assertLessEqual(fog.text_width(line), focus.INNER)
 
 
 class LongAndOddTopics(Base):
@@ -118,10 +119,10 @@ class LongAndOddTopics(Base):
             self.assertNotIn(mark, text)
         self.assertIn("1. Bold code tag x  (8 days)", text)
 
-    def test_wide_characters_still_make_equal_rows(self):
+    def test_wide_characters_still_fit(self):
         self.session(1, 8 * DAY, folder_name="日本語のとても長いプロジェクトの名前です")
         lines = self.text(self.start()).splitlines()[1:]
-        self.assertEqual({fog.text_width(l) for l in lines}, {focus.INNER + 4})
+        self.assertLessEqual(max(map(fog.text_width, lines)), focus.INNER)
 
     def test_an_empty_topic_still_shows_a_row(self):
         self.assertEqual(focus.clip("**", 20), "no topic")
@@ -261,13 +262,14 @@ class Summary(Base):
 
 
 class Wide(Base):
-    """Every small box is 48 columns wide."""
+    """Every small box fits in 44 columns, with short rules."""
     FULL = 'Or say "where was I?" for the full board.'
 
-    def test_the_text_width_is_44_and_the_frame_48(self):
-        self.assertEqual((focus.INNER, focus.INNER + 4), (44, 48))
+    def test_the_text_width_is_44_and_a_rule_at_most_24(self):
+        self.assertEqual(focus.INNER, 44)
+        self.assertLessEqual(fog.RULE_WIDTH, 24)
 
-    def test_every_line_of_every_small_box_is_exactly_48_wide(self):
+    def test_every_line_of_every_small_box_fits(self):
         self.session(1, 8 * DAY, folder_name="trail-map", title=SENTENCE)
         self.session(2, 4 * DAY)
         self.session(3, 2 * DAY)
@@ -281,9 +283,12 @@ class Wide(Base):
         boxes.append(self.text(self.say("break", session_id="c1")))
         self.assertIn("BREAK TIME", boxes[-1])
         for text in boxes:
-            lines = [l for l in text.splitlines() if l[:1] in "╔║╚"]
+            lines = inside(text)
             self.assertTrue(lines, boxes.index(text))
-            self.assertEqual({fog.text_width(l) for l in lines}, {48}, text)
+            self.assertLessEqual(max(map(fog.text_width, lines)), focus.INNER, text)
+            for line in text.splitlines():
+                if line.startswith("═"):
+                    self.assertLessEqual(fog.text_width(line), 24, text)
 
     def test_the_two_or_say_lines_are_one_line_and_yes_or_ignore_stay_two(self):
         self.session(1, 8 * DAY)
@@ -408,11 +413,11 @@ class IdeasLine(Base):
         (self.dir / "ideas.md").write_bytes(b"\xff\xfe\x00 not markdown")
         self.assertEqual(self.shown()[4:], self.ROWS + self.TAIL)
 
-    def test_every_row_has_one_width_and_the_saved_and_later_boxes_have_the_line(self):
+    def test_every_row_fits_and_the_saved_and_later_boxes_have_the_line(self):
         self.idea("one")
         self.idea("two")
         lines = self.text(self.start()).splitlines()[1:]
-        self.assertEqual(len({fog.text_width(l) for l in lines}), 1)
+        self.assertLessEqual(max(map(fog.text_width, lines)), focus.INNER)
         saved = rows(self.text(self.say("2,1")))
         self.assertEqual(saved[-3:], ["", "Ideas: 2 open"] + self.TAIL[1:])
         again = rows(self.text(self.hook("SessionStart", session_id="two",
@@ -463,7 +468,7 @@ class NextStepInPullBack(Base):
             "Your #1 is:", "1. p1  (3 days)", "Next step: open the intake form and read it",
             "", 'Say "go back" to open it.', "Or ignore this and carry on."])
         for line in self.text(out).splitlines()[1:]:
-            self.assertEqual(fog.text_width(line), focus.INNER + 4)
+            self.assertLessEqual(fog.text_width(line), focus.INNER)
 
     def test_a_long_next_step_wraps_to_at_most_three_rows(self):
         self.session(1, 3 * DAY)
@@ -474,11 +479,11 @@ class NextStepInPullBack(Base):
         shown = rows(self.text(out))
         self.assertEqual(len([r for r in shown if r.startswith(("Next step", "  word"))]), 3)
         for line in self.text(out).splitlines()[1:]:
-            self.assertEqual(fog.text_width(line), focus.INNER + 4)
+            self.assertLessEqual(fog.text_width(line), focus.INNER)
 
 
 class NextStepInTop3(Base):
-    def test_each_row_shows_a_one_line_next_step_and_the_box_keeps_its_width(self):
+    def test_each_row_shows_a_one_line_next_step_and_the_box_still_fits(self):
         self.session(1, 8 * 1440)
         self.session(2, 4 * 1440)
         self.session(3, 2 * 1440)
@@ -493,4 +498,4 @@ class NextStepInTop3(Base):
         self.assertEqual(shown[at + 3], "   Next step: call back")
         self.assertEqual(shown[at + 4], "3. p3  (2 days)")
         for line in self.text(out).splitlines()[1:]:
-            self.assertEqual(fog.text_width(line), focus.INNER + 4)
+            self.assertLessEqual(fog.text_width(line), focus.INNER)

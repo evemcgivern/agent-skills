@@ -14,17 +14,17 @@ BRANDS = ("Headspace", "Calm", "brain.fm", "Glassdoor", "Sunsama", "YouTube")
 
 
 class TipBoxes(Base):
-    def test_each_tip_is_a_48_wide_box_with_source_evidence_and_the_notice(self):
-        """Each of the nine tips shows as a TIP box 48 columns wide, with a Source
+    def test_each_tip_is_a_box_that_fits_with_source_evidence_and_the_notice(self):
+        """Each of the nine tips shows as a TIP box at most 44 columns wide, with a Source
         line, an Evidence line and "Not medical advice."."""
         fog = focus.load_fog()
         for number in range(1, 10):
             done = self.fog("tip", str(number))
             self.assertEqual(done.returncode, 0, done.stderr)
             rows = done.stdout.splitlines()
-            self.assertTrue(rows[0].startswith("╔═ TIP "))
+            self.assertTrue(rows[0].startswith("══ TIP "))
             for row in rows:
-                self.assertEqual(fog.text_width(row), 48, row)
+                self.assertLessEqual(fog.text_width(row), 44, row)
             text = done.stdout
             self.assertIn("Source: ", text)
             self.assertIn("Evidence: ", text)
@@ -103,7 +103,7 @@ class AllTips(Base):
         self.assertEqual(done.returncode, 0, done.stderr)
         for number, tip in enumerate(tips.TIPS, 1):
             self.assertIn(f"{number}. {tip[0]}", done.stdout)
-        self.assertIn("╔═ TIPS ", done.stdout)
+        self.assertIn("══ TIPS ", done.stdout)
         self.assertIn("Not medical advice.", done.stdout)
 
 

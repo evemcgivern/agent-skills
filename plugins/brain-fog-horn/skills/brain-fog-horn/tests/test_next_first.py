@@ -5,7 +5,7 @@ import re
 import time
 from datetime import date, timedelta
 
-from focus_base import Base
+from focus_base import Base, inside
 
 import fog  # noqa: E402  (focus_base sets the import path)
 import focus  # noqa: E402
@@ -18,7 +18,7 @@ GO_BACK = 'Say "go back" to open it.'
 
 
 def rows(text):
-    return [line[2:-2].rstrip() for line in text.splitlines() if line.startswith("║ ")]
+    return inside(text)
 
 
 def item_rows(text):
@@ -35,8 +35,9 @@ class Steps(Base):
         return json.loads(done.stdout)["saved"]
 
     def widths_ok(self, text):
-        found = {fog.text_width(l) for l in text.splitlines() if l[:1] in "╔║╚"}
-        self.assertEqual(found, {focus.INNER + 4}, text)
+        rows = inside(text)
+        self.assertTrue(rows, text)
+        self.assertLessEqual(max(map(fog.text_width, rows)), focus.INNER, text)
 
     def board_of(self, row):
         return row.split("(board ")[1].split(")")[0]

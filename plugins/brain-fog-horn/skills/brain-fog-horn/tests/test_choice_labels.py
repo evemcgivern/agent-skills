@@ -53,9 +53,9 @@ class ChoiceLabels(Base):
         self.session(2, 4 * HOUR, folder_name="photo-sort", title="Ok, sorting")
         self.session(3, 2 * HOUR, folder_name="atlas", title="Anything at all here")
         names = [re.sub(r": .*$", "", c) for c in self.choices()[:3]]
-        rows = [re.sub(r"^\d+\. (\(board \d+\) )?|  \(.*$", "", line[2:-2].rstrip())
+        rows = [re.sub(r"^\d+\. (\(board \d+\) )?|  \(.*$", "", line)
                 for line in self.fog("top3").stdout.splitlines()
-                if re.match(r"║ \d\. ", line)]
+                if re.match(r"\d\. ", line)]
         self.assertEqual([n.split(" - ")[0] for n in names], ["trail-map", "photo-sort", "atlas"])
         for name, row in zip(names, rows):
             self.assertTrue(name.startswith(row), (name, row))
