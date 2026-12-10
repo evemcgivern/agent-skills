@@ -1,6 +1,7 @@
 """Top of mind: items that match rank first in the top 3. Synthetic data only."""
 
 import json
+import re
 import unittest
 
 from focus_base import Base
@@ -32,9 +33,18 @@ class TopOfMind(Base):
         import focus
         self.assertTrue(focus.mentions("trail map", "trail-map"))
         self.assertTrue(focus.mentions("trail-map", "the trail map"))
-        self.assertTrue(focus.mentions("launch fog-study", "fog study notes"))
+        self.assertTrue(focus.mentions("launch fog-study", "launch the fog study"))
+        self.assertFalse(focus.mentions("launch fog-study", "fog study notes"))
         self.assertFalse(focus.mentions("fog-study", "brain-fog-horn"))
         self.assertFalse(focus.mentions("tax", "taxes"))
+
+    def test_one_shared_word_is_not_a_match(self):
+        import focus
+        self.assertFalse(focus.mentions("tax return", "check the return value"))
+        self.assertFalse(focus.mentions("new site", "a new idea"))
+        self.assertTrue(focus.mentions("tax return", "return the tax form"))
+        self.assertTrue(focus.mentions("the new site", "new site draft"))
+        self.assertFalse(focus.mentions("get out", "out of tea"))
 
     def test_without_a_top_of_mind_no_step_is_looked_up(self):
         import focus
@@ -57,6 +67,29 @@ class TopOfMind(Base):
         self.box("idea", "--", "file the taxes")
         self.box("top-of-mind", "--", "taxes")
         self.assertNotIn("nothing saved yet", self.box("top3"))
+
+    def test_waiting_on_someone_else_counts_as_saved(self):
+        self.four()
+        self.box("wait-other", "--who", "Sam", "taxes", "send the taxes")
+        self.box("top-of-mind", "--", "taxes")
+        self.assertNotIn("nothing saved yet", self.box("top3"))
+
+    def test_a_board_line_put_off_today_counts_as_saved(self):
+        self.four()
+        self.box("wait-you", "money", "send the taxes")
+        number = re.search(r"(\d+)\. money", self.box("board")).group(1)
+        self.box("not-today", number)
+        self.box("top-of-mind", "--", "taxes")
+        self.assertNotIn("nothing saved yet", self.box("top3"))
+
+    def test_a_session_put_off_today_counts_as_saved(self):
+        self.session(1, reply="File the taxes?")
+        found = re.search(r"(\d+)\. ", self.box("board"))
+        self.box("not-today", found.group(1))
+        self.box("top-of-mind", "--", "taxes")
+        out = self.box("top3")
+        self.assertIn("Nothing is waiting.", out)
+        self.assertNotIn("nothing saved yet", out)
 
     def test_a_next_step_can_match(self):
         self.four()

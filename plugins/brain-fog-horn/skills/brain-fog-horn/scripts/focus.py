@@ -159,13 +159,14 @@ def load_fog():
     return fog
 
 
-def pending(now: float | None = None) -> list[Entry]:
+def pending(now: float | None = None, put_off: bool = False) -> list[Entry]:
     """What waits on the user: board lines, permission prompts and the questions
-    of sessions, not put off until tomorrow. Raises if the logs cannot be read."""
+    of sessions, not put off until tomorrow (unless `put_off`). Raises if the logs
+    cannot be read."""
     fog = load_fog()
     now = time.time() if now is None else now
     doc = fog.read("board")
-    away = fog.put_off_today()
+    away = set() if put_off else fog.put_off_today()
     scanned = fog.recent_within(fog.FORGET_S / 3600)
     folders = {i.session_id: fog.folder_name(i.cwd) for i in scanned}
     found = []
@@ -268,12 +269,14 @@ def spaced(text: str) -> str:
 
 
 def mentions(thing: str, text: str) -> bool:
-    """True if `text` has all of `thing`, or one of its words. A hyphenated word
-    stays whole. Short and common words do not count on their own."""
-    parts = [thing] + [w for w in thing.split()
-                       if len(w) > 2 and w.casefold() not in SMALL_WORDS]
-    found = spaced(text)
-    return any(p.strip() and p in found for p in map(spaced, parts))
+    """True if `text` has all of `thing` as one phrase, or every one of its words,
+    short and common words aside. A hyphenated word stays whole."""
+    parts = [spaced(w) for w in thing.split()
+             if len(w) > 2 and w.casefold() not in SMALL_WORDS]
+    parts = [p for p in parts if p.strip()]
+    whole, found = spaced(thing), spaced(text)
+    return bool(whole.strip()) and (
+        whole in found or bool(parts) and all(p in found for p in parts))
 
 
 SMALL_WORDS = {"the", "and", "for", "with", "from", "get", "our", "out"}
@@ -309,6 +312,12 @@ def mind_lines(found: list) -> list:
     texts = step_texts()
     saved = [entry_text(e, texts) for e in found]
     try:
+        # Waiting on someone else, and put off until tomorrow, are saved too.
+        saved += [f"{fog.about(i)} {i.fields.get('who', '')} {i.text}"
+                  for i in fog.read("board").items()
+                  if i.section in (fog.YOU, fog.OTHERS) and not i.ticked]
+        if fog.put_off_today():
+            saved += [entry_text(e, texts) for e in pending(put_off=True)]
         saved += [f"{i.fields.get('project') or ''} {i.text}"
                   for i in fog.read("idea").items() if fog.is_open(i)]
     except Exception:
