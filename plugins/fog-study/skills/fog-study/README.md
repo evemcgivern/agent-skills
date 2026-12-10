@@ -101,18 +101,30 @@ scripts/install.sh --target codex fog-study brain-fog-horn
 
 Then say `study FILE`.
 
+## Pictures
+
+Each piece gets one or two sentences that tie it to something you love or know well, and the sentences build up into one picture.
+
+- The first time, it asks for two or three things. Say "no thanks" and it does not ask again.
+- It is on from the start. Say "plain pieces" to turn it off, and "pictures on" to bring it back.
+- Say "different picture" to use another of your things, "change my interests" to replace them, or "forget my interests" to delete them. After that, it asks again at your next sitting.
+- A picture is a comparison, not what the document says. It can mislead. Check the document before you act on it.
+- Proof it works: not studied here.
+
 ## What it reads, writes, changes and deletes
 
 - The scripts have no network code. They send nothing.
-- **The document itself goes to your model provider** when the agent reads it. So do the headings, titles and file path the script prints, such as its `File:` line.
+- **The document itself goes to your model provider** when the agent reads it. So do the things you say you love, and the saved pictures. So do the headings, titles and file path the script prints, such as its `File:` line.
 - Files are kept in `~/brain-fog-horn`, or the folder `BRAIN_FOG_HORN_DIR` names. brain-fog-horn uses the same folder.
 - The progress files never hold the text of a document. They do hold its path or title and its piece headings, as plain text.
+- With pictures, they also hold what you said you love or know well, and a short comparison for each document. The comparison is written from the document, so it can show what the document is about.
 
 | Kind | What | Who, and when |
 |---|---|---|
 | **Create** | The data folder | The script, if it is missing |
 | **Create** | `study-<key>.json`, one for each document: its path or title, a fingerprint of the file, each piece's heading and where it starts, and the ticks | The script, when the document is cut |
 | **Create** | `study-sitting.json`: the open sitting (which document, which pieces, skips, the time of your last step) | The script, when a sitting starts |
+| **Create** | `study-pictures.json`: your two or three things, and whether pictures are on | The script, when you answer the question or turn pictures off or on |
 | **Create** | Lock files (`.lock`) and temporary files (`.study-*.tmp`) | The script, at each save. Gone a moment later |
 | **Create** | Python's cache folder, `__pycache__`, beside the scripts | Python, when the agent runs the script |
 | **Read** | The document you name | The agent, with its own file tools |
@@ -123,14 +135,15 @@ Then say `study FILE`.
 | **Read** | Its other `study-*.json` files, and whether their old paths still exist | The script, to find a file you moved |
 | **Read** | Every message you send, to spot four whole phrases. Messages are not stored | The hook (Claude Code plugin) |
 | **Read** | `study-sitting.json` when you say one of the four. For "skip", also brain-fog-horn's `focus.json` | The hook |
-| **Update** | `study-<key>.json`: ticks, new pieces, a new fingerprint | The script |
+| **Update** | `study-<key>.json`: ticks, new pieces, a new fingerprint, the picture so far | The script |
 | **Update** | `study-sitting.json` | The script, as you go. A new sitting replaces the old one |
 | **Update** | brain-fog-horn's `focus.json` | brain-fog-horn's timer pane, at 10 minutes, so its check-in waits |
 | **Update** | A moved file's progress goes to its new path (the file under the old name is removed) | The script, when it finds the same file moved |
 | **Delete** | `study-<key>.json` | "forget this document", or "Forget it" or "Cut it again" on a fully ticked document. All run `forget`, which asks first in Claude Code |
+| **Delete** | Your things and every saved picture (the entries, not the files) | "forget my interests". It runs without a permission prompt |
 | **Delete** | Lock and temporary files | The script, after each save. A lock older than 30 seconds is cleared |
 | **Delete** | `study-sitting.json` | "stop studying", the last piece, cutting or forgetting that document, or your next study phrase after 60 idle minutes |
-| **Run** | `study.py` `check`, `cut`, `keep`, `text`, `sit`, `finished`, `skip`, `where`, `stop` | The agent. 27 command forms are pre-approved in Claude Code: these 9, each with `python3`, `python` and `py -3`. They run without a permission prompt. `text` can read any `.docx` you or the agent names |
+| **Run** | `study.py` `check`, `cut`, `keep`, `text`, `sit`, `finished`, `skip`, `where`, `stop`, `pictures` | The agent. 30 command forms are pre-approved in Claude Code: these 10, each with `python3`, `python` and `py -3`. They run without a permission prompt. `text` can read any `.docx` you or the agent names |
 | **Run** | `study.py forget` | The agent. Not pre-approved in Claude Code, so it asks you first there, unless a mode or allow rule skips prompts. In Codex, your approval settings decide. |
 | **Run** | `study_hook.py`, with `python3`, `python` or `py` | The Claude Code plugin, on every message |
 | **Run** | brain-fog-horn's `fog.py focus --check`, which opens a pane and sends the notification | The agent, once for each sitting. See [brain-fog-horn](../../../brain-fog-horn/skills/brain-fog-horn/README.md#what-it-reads-writes-changes-and-deletes) |
@@ -260,6 +273,7 @@ Ideas come from these two projects, both MIT License. No code was copied.
 - **Word files:** only `.docx`. Not read: images, footnotes, headers and footers, comments, list numbers, and text marked Hidden. Text hidden another way, such as by a style, is still read.
 - **Pasted text** is kept under its title and not checked. Different text under the same title resumes the old pieces.
 - **Moved and edited:** a file that was both moved and changed starts fresh. So does a copy.
+- **Pictures:** the phrases such as "plain pieces" work through the skill, not the hook. Pictures have not had a live try.
 - **One sitting at a time,** shared by all sessions. "finished" typed in another session sends the agent a note, which it may ignore.
 - **Two sessions** ticking the same document at once can lose one tick.
 - **brain-fog-horn 0.3.0:** the 10-minute check starts, but check-ins do not wait at 10 minutes, and a "skip" that closes a check-in box can also skip a piece.

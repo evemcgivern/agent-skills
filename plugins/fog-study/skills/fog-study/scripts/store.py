@@ -17,6 +17,7 @@ from pathlib import Path
 
 PREFIX = "study-"
 SITTING = "study-sitting.json"
+PICTURES = "study-pictures.json"
 FORMAT = 1
 CHUNK = 1 << 20
 LOCK_WAIT_S = 2.0

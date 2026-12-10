@@ -166,6 +166,9 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
     <tr><td>"where am I?"</td><td>Shows the list (5 pieces at most) and the current piece</td></tr>
     <tr><td>"simpler" or "explain like I'm 10"</td><td>Rewrites the current piece in plain words (needs brain-fog-horn). Shorter text can drop details, so check the original</td></tr>
     <tr><td>"stop studying"</td><td>Ends the sitting. Ticks stay</td></tr>
+    <tr><td>"plain pieces", "pictures on"</td><td>Turns pictures off or on</td></tr>
+    <tr><td>"different picture"</td><td>Uses another of the things you told it</td></tr>
+    <tr><td>"change my interests", "forget my interests"</td><td>Replaces them, or deletes them and the saved pictures</td></tr>
     <tr><td>"forget this document"</td><td>Removes that document's progress. In Claude Code it asks you first, unless your settings skip prompts. In Codex, your approval settings decide.</td></tr>
   </table></div>
   <ul>
@@ -173,6 +176,10 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
     <li>"finished", "skip", "where am I?" and "stop studying" count only while a sitting is open, as the whole message.</li>
     <li>After 60 idle minutes they stop counting. Your ticks stay.</li>
   </ul>
+
+  <h2 id="pictures">Pictures</h2>
+  <p>Each piece gets one or two sentences that tie it to something you love or know well. It asks once for two or three things. You can say "no thanks". It is on from the start.</p>
+  <p>A picture is a comparison, not what the document says. It can mislead, so check the document before you act on it. Proof it works: not studied here.</p>
 
   <section class="install">
   <h2 id="install">Quick install</h2>
@@ -197,14 +204,15 @@ scripts/install.sh --target codex fog-study brain-fog-horn</code></pre>
 
   <h2 id="files">What it reads, writes, changes and deletes</h2>
   <p><strong>The scripts send nothing over the network.</strong> They have no network code.</p>
-  <p><strong>The document itself goes to your model provider</strong> when the agent reads it. So do the headings, titles and file path the script prints, such as its <code>File:</code> line.</p>
-  <p>Files are kept in <code>~/brain-fog-horn</code>, or the folder <code>BRAIN_FOG_HORN_DIR</code> names. The progress files never hold the text of a document. They hold its path or title and its piece headings, as plain text.</p>
+  <p><strong>The document itself goes to your model provider</strong> when the agent reads it. So do the things you say you love, and the saved pictures. So do the headings, titles and file path the script prints, such as its <code>File:</code> line.</p>
+  <p>Files are kept in <code>~/brain-fog-horn</code>, or the folder <code>BRAIN_FOG_HORN_DIR</code> names. The progress files never hold the text of a document. They hold its path or title and its piece headings, as plain text. With pictures, they also hold the things you named and a short comparison written from each document.</p>
   <h3>Create</h3>
   <div class="wide"><table>
     <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
     <tr><td>The data folder</td><td>The script, if it is missing</td></tr>
     <tr><td><code>study-&lt;key&gt;.json</code>, one for each document: path or title, a fingerprint of the file, piece headings and starts, ticks</td><td>The script, when the document is cut</td></tr>
     <tr><td><code>study-sitting.json</code>: which document, which pieces, skips, the time of your last step</td><td>The script, when a sitting starts</td></tr>
+    <tr><td><code>study-pictures.json</code>: your two or three things, and whether pictures are on</td><td>The script, when you answer the question or turn pictures off or on</td></tr>
     <tr><td>Lock files (<code>.lock</code>) and temporary files (<code>.study-*.tmp</code>)</td><td>The script, at each save. Gone a moment later</td></tr>
     <tr><td>Python's cache folder, <code>__pycache__</code>, beside the scripts</td><td>Python, when the agent runs the script</td></tr>
   </table></div>
@@ -222,7 +230,7 @@ scripts/install.sh --target codex fog-study brain-fog-horn</code></pre>
   <h3>Update</h3>
   <div class="wide"><table>
     <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
-    <tr><td><code>study-&lt;key&gt;.json</code>: ticks, new pieces, a new fingerprint</td><td>The script</td></tr>
+    <tr><td><code>study-&lt;key&gt;.json</code>: ticks, new pieces, a new fingerprint, the picture so far</td><td>The script</td></tr>
     <tr><td><code>study-sitting.json</code></td><td>The script, as you go. A new sitting replaces the old one</td></tr>
     <tr><td>A moved file's progress goes to its new path (the old progress file is removed)</td><td>The script, when it finds the same file moved</td></tr>
     <tr><td>brain-fog-horn's <code>focus.json</code></td><td>brain-fog-horn's timer pane, at 10 minutes, so its check-in waits</td></tr>
@@ -232,12 +240,13 @@ scripts/install.sh --target codex fog-study brain-fog-horn</code></pre>
     <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
     <tr><td><code>study-&lt;key&gt;.json</code></td><td>"forget this document", or "Forget it" or "Cut it again" on a fully ticked document. All run <code>forget</code>, which asks first in Claude Code</td></tr>
     <tr><td><code>study-sitting.json</code></td><td>"stop studying", the last piece, cutting or forgetting that document, or your next study phrase after 60 idle minutes</td></tr>
+    <tr><td>Your things and every saved picture (the entries, not the files)</td><td>"forget my interests". It runs without a permission prompt</td></tr>
     <tr><td>Lock and temporary files</td><td>The script, after each save. A lock older than 30 seconds is cleared</td></tr>
   </table></div>
   <h3>Run</h3>
   <div class="wide"><table>
     <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
-    <tr><td><code>check</code>, <code>cut</code>, <code>keep</code>, <code>text</code>, <code>sit</code>, <code>finished</code>, <code>skip</code>, <code>where</code>, <code>stop</code> in <code>study.py</code></td><td>The agent. 27 command forms are pre-approved in Claude Code: these 9, each with <code>python3</code>, <code>python</code> and <code>py -3</code>. <code>text</code> can read any <code>.docx</code> you or the agent names</td></tr>
+    <tr><td><code>check</code>, <code>cut</code>, <code>keep</code>, <code>text</code>, <code>sit</code>, <code>finished</code>, <code>skip</code>, <code>where</code>, <code>stop</code>, <code>pictures</code> in <code>study.py</code></td><td>The agent. 30 command forms are pre-approved in Claude Code: these 10, each with <code>python3</code>, <code>python</code> and <code>py -3</code>. <code>text</code> can read any <code>.docx</code> you or the agent names</td></tr>
     <tr><td><code>study.py forget</code></td><td>The agent. Not pre-approved in Claude Code, so it asks you first there, unless a mode or allow rule skips prompts. In Codex, your approval settings decide.</td></tr>
     <tr><td><code>study_hook.py</code></td><td>The Claude Code plugin, on every message. It writes nothing, and never blocks or changes a message</td></tr>
     <tr><td>brain-fog-horn's <code>fog.py focus --check</code>, which opens a pane and sends the notification</td><td>The agent, once for each sitting</td></tr>

@@ -210,6 +210,8 @@ def cut(args: argparse.Namespace) -> list[str]:
         "pasted" if path is None else "file", title,
         None if path is None else str(path), mark, pieces,
         outline.carry_ticks(old, pieces))
+    if old is not None:
+        doc.picture, doc.picture_of = old.picture, old.picture_of
     save_doc(key, doc)
     if sitting_on(key):
         drop(sitting_file())  # its piece numbers belong to the old pieces
@@ -378,6 +380,74 @@ def text(args: argparse.Namespace) -> list[str]:
             f"Part {number} of {len(found)}."]
 
 
+def open_doc() -> tuple[str, outline.Doc] | None:
+    """The key and document of the open sitting."""
+    sitting = load(sitting_file(), outline.Sitting)
+    if sitting is None or not outline.is_open(sitting, time.time()):
+        return None
+    doc = sitting_doc(sitting)
+    return None if doc is None else (sitting.doc, doc)
+
+
+def pictures(args: argparse.Namespace) -> list[str]:
+    """The reader's interests, and the comparison built from one of them."""
+    path = store.data_dir(create=False) / store.PICTURES
+    saved = load(path, outline.Pictures) or outline.Pictures()
+    action, words = (args.values or ["show"])[0], args.values[1:]
+    interest = saved.interest()
+
+    if action == "show":
+        found = open_doc()
+        so_far = (found[1].picture
+                  if found and found[1].picture_of == interest else "")
+        return [json.dumps({
+            "state": saved.state(), "interests": saved.interests or [],
+            "interest": interest, "picture": so_far})]
+    if action == "line":
+        found = open_doc()
+        if found is None:
+            return [NO_SITTING]
+        if interest is None:
+            raise Problem("No interest is saved.")
+        key, doc = found
+        doc.picture = outline.clean(" ".join(words), outline.PICTURE_MAX)
+        doc.picture_of = interest
+        save_doc(key, doc)
+        return ["Picture saved."]
+
+    if action == "save":
+        kept = [clean for word in words
+                if (clean := outline.clean(word, outline.INTEREST_MAX))]
+        if len(kept) > outline.INTERESTS_MAX:
+            raise Problem(f"Give at most {outline.INTERESTS_MAX} interests.")
+        saved.interests, saved.use = kept, 0
+        line = (f"Saved on this computer: {', '.join(kept)}." if kept
+                else "Skipped. You will not be asked again.")
+    elif action in ("on", "off"):
+        saved.on = action == "on"
+        if saved.on and saved.interests == []:
+            saved.interests = None  # they skipped, and now want pictures
+        line = f"Pictures are {action}."
+    elif action == "next":
+        if len(saved.interests or []) < 2:
+            return ["No other interest is saved."]
+        saved.use = (saved.use + 1) % len(saved.interests)
+        line = f"Now using: {saved.interest()}."
+    else:  # forget
+        for key, data in store.all_docs():
+            try:
+                doc = outline.Doc.from_json(data)
+            except ValueError:
+                continue
+            if doc.picture or doc.picture_of:
+                doc.picture = doc.picture_of = ""
+                save_doc(key, doc)
+        saved.interests, saved.use = None, 0
+        line = "Forgot your interests and their pictures."
+    store.write(path, saved.to_json())
+    return [line]
+
+
 def parser() -> argparse.ArgumentParser:
     top = argparse.ArgumentParser(prog="study.py", description=__doc__)
     commands = top.add_subparsers(dest="command", required=True)
@@ -403,6 +473,9 @@ def parser() -> argparse.ArgumentParser:
     for name in ("finished", "skip", "where", "stop"):
         add(name, turn)
     add("forget", forget, pasted=True).add_argument("source", nargs="?")
+    # One list again: the words after "--" may be anything.
+    add("pictures", pictures).add_argument(
+        "values", nargs="*", metavar="ACTION [WORDS]")
     sub = add("text", text)
     sub.add_argument("--part", default="1")
     sub.add_argument("source")
@@ -419,6 +492,12 @@ def main(argv: list[str] | None = None) -> int:
         if not words or words % 2 or words > 2 * outline.PIECES_MAX:
             top.error(f"cut takes 1 to {outline.PIECES_MAX}"
                       " pairs of HEADING and START")
+    if args.command == "pictures" and args.values:
+        action, *rest = args.values
+        if (action not in ("save", "on", "off", "next", "forget", "line")
+                or (rest and action not in ("save", "line"))
+                or (not rest and action == "line")):
+            top.error("pictures takes save, on, off, next, forget or line")
     try:
         lines = args.run(args)
     except (Problem, store.NotSaved) as error:
