@@ -191,7 +191,8 @@ class WhatYouCanSay(Base):
                "I'm all over the shop", "I'm in a muddle", "bring me up to speed",
                "give me the gist", "fill me in", "/brain-fog-horn:bfh summarize", "next: TEXT",
                "show me the plan", "show the plan as you go", "stop showing the plan",
-               "simpler", "explain like I'm 10")
+               "simpler", "explain like I'm 10",
+               "top of mind: launch, taxes", "show top of mind", "clear top of mind")
 
     def section(self):
         readme = (SKILL / "README.md").read_text(encoding="utf-8")
@@ -208,7 +209,7 @@ class WhatYouCanSay(Base):
         self.assertEqual(lines.count("| **Area** | **Command** | **What it does** | **Technique** |"), 1)
         self.assertNotIn("\n### ", text)
         rows = [x for x in lines if x.startswith("| ") and not x.startswith("| **Area**")]
-        self.assertEqual(len(rows), 49)
+        self.assertEqual(len(rows), 51)
         self.assertTrue(all(len(x.split(" | ")) == 4 for x in rows))
         for area in ("Save ideas", "See ideas", "Board", "Top 3", "Check-ins",
                      "Close things", "Sessions", "Tips", "Breaks", "Focus", "Cleanup"):

@@ -215,6 +215,8 @@ Some words work only as the **whole message**, and only right after a box. This 
 | Top 3 | "change" (after a box) | Shows new suggestions. Your saved list stays until you answer. After a "show my top 3" box, the agent does this, not the hook | (controls) A short list with the top 2 or 3 marked |
 | Top 3 | "change my top 3" | Does the same as "change", at any time. With the plugin, the hook draws the box | (controls) A short list with the top 2 or 3 marked |
 | Top 3 | "go back" (after a box that says "Your #1 is:") | Shows how to reopen that item's session | (controls) A short list with the top 2 or 3 marked |
+| Top 3 | "top of mind: launch, taxes" | Saves up to 3 things. Items that mention one go first in a suggested top 3 | No source listed |
+| Top 3 | "show top of mind" or "clear top of mind" | Shows or clears that list | No source listed |
 | Top 3 | "stop showing my top 3" | Turns the top 3 off | (controls) A short list with the top 2 or 3 marked |
 | Top 3 | "turn on my top 3" | Turns it on again | (controls) A short list with the top 2 or 3 marked |
 | Check-ins | "check in every 45 minutes" | Turns check-ins on. Use 5 to 600 minutes | Noticing your energy through the day. Evidence: weak |
@@ -479,6 +481,7 @@ With the Claude Code plugin, a hook (`focus_hook.py`) runs when a session starts
 - **Your list lasts until the end of the day.** An item you finish, close or put off with "not today" drops out of the list.
 - **On the first message of a session that is not your #1**, if you saved a top 3 today, you see "Your #1 is:", one row for that item, and what to say: "Say "go back" to open it. Or ignore this and carry on." A session that has just shown its top 3 at start gets no pull-back box. Nor does a first message of "show my top 3" or "change my top 3". To go back, say "go back": the agent runs `back` for that board number and shows how to reopen the session. The tool never runs that command.
 - It sees recently active sessions in the logs, not which windows are open. A session that gets new activity counts as a different item, so it leaves the list.
+- **Top of mind.** Say `top of mind: launch, taxes` (1 to 3 things, 40 characters each). A suggested top 3 puts items that mention one of them first, and each such row says which. An item mentions a thing when it has the whole phrase, or all of its words (words of 1 or 2 letters and a few common ones aside). Matching is by whole word, and a hyphen counts as a space: "tax" does not match "taxes". A thing that nothing saved mentions gets a short line, "taxes: nothing saved yet", and takes no row. A list older than 60 days is called out. A top 3 you already saved today stays until you say "change my top 3". The list is saved in `settings.json`. Not tried live.
 - Say "stop showing my top 3" to turn it off, and "turn on my top 3" to bring it back. Both are saved in `settings.json`.
 
 The suggestion, the list after you said `2,1,3`, and the pull-back box. Every small box has the same width, 48 columns:
