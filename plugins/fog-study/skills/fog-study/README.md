@@ -143,6 +143,7 @@ Each piece gets one or two sentences that tie it to something you love or know w
 | **Delete** | Your things and every saved picture (the entries, not the files) | "forget my interests". It runs without a permission prompt |
 | **Delete** | Lock and temporary files | The script, after each save. A lock older than 30 seconds is cleared |
 | **Delete** | `study-sitting.json` | "stop studying", the last piece, cutting or forgetting that document, or your next study phrase after 60 idle minutes |
+| **Write** | `<file name> notes.md` next to the document, or in the current folder for pasted text. See [Notes](#notes) | The agent, with its own file tools |
 | **Run** | `study.py` `check`, `cut`, `keep`, `text`, `sit`, `finished`, `skip`, `where`, `stop`, `pictures` | The agent. 30 command forms are pre-approved in Claude Code: these 10, each with `python3`, `python` and `py -3`. They run without a permission prompt. `text` can read any `.docx` you or the agent names |
 | **Run** | `study.py forget` | The agent. Not pre-approved in Claude Code, so it asks you first there, unless a mode or allow rule skips prompts. In Codex, your approval settings decide. |
 | **Run** | `study_hook.py`, with `python3`, `python` or `py` | The Claude Code plugin, on every message |
@@ -150,7 +151,24 @@ Each piece gets one or two sentences that tie it to something you love or know w
 
 The hook writes nothing. It never blocks or changes a message.
 
-**To remove everything:** uninstall the plugin. Then delete the `study-*` and `.study-*` files in the data folder. Leave the rest if you use brain-fog-horn.
+**To remove everything:** uninstall the plugin. Then delete the `study-*` and `.study-*` files in the data folder. Leave the rest if you use brain-fog-horn. Notes files stay next to your documents. Delete them yourself.
+
+## Reading a piece
+
+The text of each piece is shown in the chat, under its title. You read it there. This has had no live try.
+
+## Notes
+
+Notes are on from the start. You type nothing extra.
+
+- Ask anything about the piece. The answer comes from the document, in plain words. Anything else is marked "(not from the document)".
+- Say what it means in your words, or just say "finished". Nothing is graded.
+- Your questions, the answers and your own words are added to `<file name> notes.md`, next to the document. For pasted text, it is in the folder you are in.
+- If you neither ask nor say anything about a piece, nothing is added.
+- It only adds to a notes file that it started.
+- "no notes" turns notes off, "notes on" turns them on. A new conversation starts with notes on.
+
+The agent writes this file with its own file tools, so it may ask your permission. The file can hold words from the document. Tried once in Claude Code: a question and its answer were saved to a new notes file. Saving your own words, adding to an existing file and "no notes" have not been tried.
 
 ## Check-ins during a sitting
 
