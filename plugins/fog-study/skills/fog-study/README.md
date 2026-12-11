@@ -168,7 +168,7 @@ Notes are on from the start. You type nothing extra.
 - It only adds to a notes file that it started.
 - "no notes" turns notes off, "notes on" turns them on. A new conversation starts with notes on.
 
-The agent writes this file with its own file tools, so it may ask your permission. The file can hold words from the document. Tried once in Claude Code: a question and its answer were saved to a new notes file. Saving your own words, adding to an existing file and "no notes" have not been tried.
+The agent writes this file with its own file tools, so it may ask your permission. The file can hold words from the document. Tried once in Claude Code: a question and its answer were saved to a new notes file, then your own words were added to it. "no notes" has not been tried.
 
 ## Check-ins during a sitting
 
