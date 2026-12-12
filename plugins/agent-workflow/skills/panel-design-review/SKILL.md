@@ -36,7 +36,7 @@ Keep every handoff in a file, not in chat. Make one working folder for the run a
 
 2. **Frame.** The human states the goal. Write `brief.md` on one page: goal, who it is for, scope, what is out of scope, what already exists. List what is missing. Ask the human for all of it ONCE, as one batched set of questions. Use the host's question tool if it has one, with a recommended option first.
 
-3. **Ground.** Before any design agent runs, check the brief's facts against the real system. When the design touches a database, use the db-truth skill where available: dump the real schema of every table the design names, label every relationship as one-to-many, many-to-many or single-valued, and check access rules, grants, and function settings. Read the database schema and row counts with read-only queries. Find code call sites and cite each as `file:line`. Write `facts.md`. Mark every claim as checked (with the command or `file:line`) or unverified. Never write to a production system. If the live system contradicts the brief, stop. Show the human both versions and ask which holds.
+3. **Ground.** Before any design agent runs, check the brief's facts against the real system. When the design touches a database, use the db-truth skill where available: dump the real schema of every table the design names, label every relationship as one-to-many, many-to-many or single-valued, and check access rules, grants, and function settings. Read the database schema and row counts with read-only queries. Find code call sites and cite each as `file:line`. Write `facts.md`. Mark every claim as checked (with the command or `file:line`) or unverified. Never write to a production system. Name the live facts this design cannot stand without (see [references/panels.md](references/panels.md), last column) and mark each as `required` in `facts.md`. If a required live check is denied, times out or cannot run, pause the relay. Tell the human. Then either get the fact or narrow the design so it no longer depends on it. A required fact that is still unverified blocks filing and blocks the merge from calling the design ready. If the live system contradicts the brief, stop. Show the human both versions and ask which holds.
 
 4. **Design relay.** Send the brief and `facts.md` to the domain and design agents, through one lead design agent. A typical panel is a domain expert, a content or story agent, a specialist for the subject, then UX, accessibility and creativity agents. Each agent gets:
    - the file paths to read, not pasted text;
@@ -55,7 +55,7 @@ Keep every handoff in a file, not in chat. Make one working folder for the run a
 
 9. **Draw the architecture.** When the design has components that talk to each other, draw one architecture diagram from the merged design and `facts.md`. Follow [references/architecture-diagram.md](references/architecture-diagram.md). Use the diagram-design skill if it is available. If it is not, write a Mermaid diagram. Never depend on either tool: the same rules apply to both. Put the diagram in every issue or document that the design produces.
 
-10. **Spot-check.** Re-read ONLY the one or two claims the whole design rests on, such as a cited `file:line` or a count. Correct anything an agent got wrong. Say what you checked and what you did not.
+10. **Spot-check.** Re-read ONLY the one or two claims the whole design rests on, such as a cited `file:line` or a count. Run it for every design that depends on a load-bearing claim, including internal changes, even when nothing is filed. Correct anything an agent got wrong. Say what you checked and what you did not.
 
 11. **File.** Only when the human has authorised filing, file the issues. Link children to the parent. Open each filed issue and check it says what you meant.
 
@@ -70,7 +70,7 @@ Triggers:
 - Hand back: whenever the reviewer returns findings for that team.
 - Merge: whenever there is more than one draft.
 
-Skips. The main session records each skip and its reason in `facts.md`. Examples: no spatial content means no cartographer. No database means the ground step uses code call sites only and db-truth does not run. No outward-facing change means step 10 does not run.
+Skips. The main session records each skip and its reason in `facts.md`. Examples: no spatial content means no cartographer. No database means the ground step uses code call sites only and db-truth does not run. No outward-facing change means step 11 (File) does not run.
 
 Stop rule: hand back to the human whenever two agents disagree on a product question, or the live system contradicts the brief. Never pick a side for them.
 
