@@ -67,6 +67,12 @@
       "codex_chatgpt": {"codex": {"level": "partial", "note": "Codex runs subagents in parallel but can hold its reply until they finish, so the main thread may block between batches."}, "chatgpt": {"level": "no", "note": "ChatGPT has no documented subagents."}},
       "other": {"level": "partial", "note": "Works where the agent can start subagents; where it cannot run them in the background, the skill says so and runs small batches."}
     },
+    "panel-design-review": {
+      "plugin": "agent-workflow",
+      "claude": {"code": {"level": "full", "note": "Runs subagents and reads the system through read-only tools."}, "app": {"level": "no", "note": "The Claude app has no subagents."}},
+      "codex_chatgpt": {"codex": {"level": "partial", "note": "Codex runs subagents in parallel but can hold its reply until they finish, so the main thread may block between steps."}, "chatgpt": {"level": "no", "note": "ChatGPT has no documented subagents."}},
+      "other": {"level": "partial", "note": "Works where the agent can start subagents and read the system; without subagents the steps run one at a time in the main session."}
+    },
     "problem-first": {
       "plugin": "agent-workflow",
       "claude": {"code": {"level": "full", "note": "Pure text rewrite."}, "app": {"level": "full", "note": "Pure text rewrite."}},

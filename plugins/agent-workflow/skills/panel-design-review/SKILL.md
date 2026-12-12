@@ -1,0 +1,108 @@
+---
+name: panel-design-review
+description: "Runs a design through a panel of subagents while the human stays in control: a one-page brief, a facts check against the real system before any design agent runs, a design relay through one lead agent, an early attack by the strongest adversarial reviewer, findings handed back to each team, one batched decision for the human, one merge pass, a spot-check of the one claim the design rests on, and filing only when authorised. Status: proposed flow, not yet tested in a real run. Use on /panel-design-review and on phrases like 'review this design with a panel', 'run a design review with agents', 'put this design through a panel', 'stress-test this design with subagents'."
+---
+
+# Panel design review
+
+Status: proposed flow, not yet tested in a real run. The first run should log time and tokens.
+
+You are the main session. You run a panel of subagents over one design. The human
+decides every product question. Agents advise, check and draft. Treat every agent
+report as a lead, not a fact.
+
+## When not to use it
+
+- The design is small enough for one agent and one review. Do that instead.
+- The human wants a quick opinion. Answer it.
+- There is no real system to check the design against and no one to decide. The ground and decide steps then have nothing to do.
+
+## Files
+
+Keep every handoff in a file, not in chat. Make one working folder for the run and put these in it:
+
+- `brief.md`: the one-page brief.
+- `facts.md`: the checked facts.
+- `drafts/`: one draft per team.
+- `findings/`: the reviewer's findings, and each team's replies.
+- `decisions.md`: open questions and the human's answers.
+- `final/`: the merged design.
+
+## Steps
+
+0. **Understand the real problem.** Use the problem-first skill where available. Write a short problem statement at the top of `brief.md`, using [references/problem-statement.md](references/problem-statement.md). The human confirms it before any agent runs. If the stated request and the real problem differ, say so and ask once.
+
+1. **Classify the problem.** Name the design type, or several, in `brief.md` and `facts.md`, from the confirmed problem statement. The type sets the panel (see "Who and when to hand off").
+
+2. **Frame.** The human states the goal. Write `brief.md` on one page: goal, who it is for, scope, what is out of scope, what already exists. List what is missing. Ask the human for all of it ONCE, as one batched set of questions. Use the host's question tool if it has one, with a recommended option first.
+
+3. **Ground.** Before any design agent runs, check the brief's facts against the real system. Read the database schema and row counts with read-only queries. Find code call sites and cite each as `file:line`. Write `facts.md`. Mark every claim as checked (with the command or `file:line`) or unverified. Never write to a production system. If the live system contradicts the brief, stop. Show the human both versions and ask which holds.
+
+4. **Design relay.** Send the brief and `facts.md` to the domain and design agents, through one lead design agent. A typical panel is a domain expert, a content or story agent, a specialist for the subject, then UX, accessibility and creativity agents. Each agent gets:
+   - the file paths to read, not pasted text;
+   - the deliverable, stated first;
+   - what it must not do: read-only, no filing, no edits outside its draft;
+   - a length cap;
+   - a stop condition: if the code contradicts the design, quote both and stop.
+
+5. **Attack early.** Give the FIRST drafts to the strongest available model as an adversarial reviewer. It gets `facts.md`, the drafts and the code paths. Tell it to break the design, not polish it. Do NOT pass the authors' conclusions or verdicts. It is read-only and has a word cap. Expect blockers, serious findings and contradictions between design and code.
+
+6. **Hand back.** Give each team only its share of the findings. Ask each team to confirm, correct or reject every finding, with evidence. A rejection with no evidence stands as a finding.
+
+7. **Decide once.** Collect every open question into ONE `decisions.md` and ONE batched question set for the human. Give each question options and a recommended one. If the human says a question needs more evidence, such as a rule of play or a bit of research, send it to the right agent, then return to the human. Record every answer in `decisions.md`.
+
+8. **Merge.** One merge agent rewrites all drafts from `decisions.md` only. It does not reinterpret late. Each part of the merged design has a "Not verified" section.
+
+9. **Spot-check.** Re-read ONLY the one or two claims the whole design rests on, such as a cited `file:line` or a count. Correct anything an agent got wrong. Say what you checked and what you did not.
+
+10. **File.** Only when the human has authorised filing, file the issues. Link children to the parent. Open each filed issue and check it says what you meant.
+
+## Who and when to hand off
+
+The panel depends on the problem type. See [references/panels.md](references/panels.md) for one row per type: agents to include, agents to skip, the stage with the most weight, and what the ground step checks. The types are: user-facing flow or screen, data model or schema, API or integration, AI content or generation, billing or auth or security or multi-system, and spatial or visual content. A design can be several types. Merge the panels.
+
+Triggers:
+
+- Ground and design relay: always.
+- Attack: always for data, billing, auth, security or more than one system. Other designs may use a mid-tier reviewer.
+- Hand back: whenever the reviewer returns findings for that team.
+- Merge: whenever there is more than one draft.
+
+Skips. The main session records each skip and its reason in `facts.md`. Examples: no spatial content means no cartographer. No database means the ground step uses code call sites only. No outward-facing change means step 10 does not run.
+
+Stop rule: hand back to the human whenever two agents disagree on a product question, or the live system contradicts the brief. Never pick a side for them.
+
+Pick the cheapest model that fits each job. Escalate a stage after two failed attempts.
+
+## Model routing
+
+Use `efficient-frontier-routing` (in this plugin) to pick models.
+
+- Stronger model: the lead design agent, the adversarial reviewer and the merge agent.
+- Cheaper models: fact scans, counts and web research.
+- Small tasks stay in the main session. A brief costs more than a quick read.
+
+Name the model each agent should use and check which one ran.
+
+## Rules that hold
+
+- The human decides product questions and authorises anything outward-facing, including filing, posting and sending.
+- Agents are read-only unless the brief says otherwise.
+- Briefs are files, not chat.
+- A reviewer gets evidence, not verdicts.
+- Verify the one load-bearing claim yourself.
+- An agent that finds the design solves a different problem than the stated one stops and reports to the human.
+- A contradiction becomes an open question or issue. Never smooth it over.
+- Say what was not checked. Do not claim a result nobody ran.
+
+## What went wrong when this was run by hand
+
+Three honest lessons from a manual run of this flow:
+
+1. An agent's note about what the code saved was wrong. A later agent caught it. Check any "the code does X" claim against the code.
+2. An agent's count of affected rows was wrong. It said 9. The real number was 1. A database check fixed it. Count with a query, not with a report.
+3. The first diagram could not be visually checked. The draft said "not visually reviewed" instead of claiming it looked right. Say that when you cannot look.
+
+## Report
+
+End the run with: the files made, the decisions the human took, what was checked and what was not, and the time and tokens used. This skill has not been tested in a real run, so the log from the first run is the evidence it works.
