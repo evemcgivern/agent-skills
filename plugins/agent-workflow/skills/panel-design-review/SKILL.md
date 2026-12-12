@@ -36,7 +36,7 @@ Keep every handoff in a file, not in chat. Make one working folder for the run a
 
 2. **Frame.** The human states the goal. Write `brief.md` on one page: goal, who it is for, scope, what is out of scope, what already exists. List what is missing. Ask the human for all of it ONCE, as one batched set of questions. Use the host's question tool if it has one, with a recommended option first.
 
-3. **Ground.** Before any design agent runs, check the brief's facts against the real system. Read the database schema and row counts with read-only queries. Find code call sites and cite each as `file:line`. Write `facts.md`. Mark every claim as checked (with the command or `file:line`) or unverified. Never write to a production system. If the live system contradicts the brief, stop. Show the human both versions and ask which holds.
+3. **Ground.** Before any design agent runs, check the brief's facts against the real system. When the design touches a database, use the db-truth skill where available: dump the real schema of every table the design names, label every relationship as one-to-many, many-to-many or single-valued, and check access rules, grants, and function settings. Read the database schema and row counts with read-only queries. Find code call sites and cite each as `file:line`. Write `facts.md`. Mark every claim as checked (with the command or `file:line`) or unverified. Never write to a production system. If the live system contradicts the brief, stop. Show the human both versions and ask which holds.
 
 4. **Design relay.** Send the brief and `facts.md` to the domain and design agents, through one lead design agent. A typical panel is a domain expert, a content or story agent, a specialist for the subject, then UX, accessibility and creativity agents. Each agent gets:
    - the file paths to read, not pasted text;
@@ -68,7 +68,7 @@ Triggers:
 - Hand back: whenever the reviewer returns findings for that team.
 - Merge: whenever there is more than one draft.
 
-Skips. The main session records each skip and its reason in `facts.md`. Examples: no spatial content means no cartographer. No database means the ground step uses code call sites only. No outward-facing change means step 10 does not run.
+Skips. The main session records each skip and its reason in `facts.md`. Examples: no spatial content means no cartographer. No database means the ground step uses code call sites only and db-truth does not run. No outward-facing change means step 10 does not run.
 
 Stop rule: hand back to the human whenever two agents disagree on a product question, or the live system contradicts the brief. Never pick a side for them.
 
