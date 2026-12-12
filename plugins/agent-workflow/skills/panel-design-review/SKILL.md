@@ -56,8 +56,8 @@ Keep every handoff in a file, not in chat. Make one working folder for the run a
    2. If a decision changes the scope or adds a dependency, reclassify the design (step 1) and recompute the skips and the `required` facts.
    3. Go back to step 3 for each new or changed dependency and verify its `required` facts.
    4. Have the affected team refresh its draft from the decisions. Then run the reviews the new types call for on the refreshed drafts, including the step 5 attack for data, billing, auth, security or multi-system designs. The reviewer gets the updated drafts and the checked facts. Review the interaction between old and new parts, not only the new part.
-   5. Send any new product question back to the human (step 7) and repeat steps 2 to 4 for the answer.
-   6. Resolve new blockers. Only then does one merge agent rewrite all drafts from `decisions.md` only. Each part of the merged design has a "Not verified" section.
+   5. Send any new product question back to the human (step 7) and restart at substep 1 for the answer, so the brief is updated before anything is reclassified or grounded.
+   6. Resolve new blockers. Only then does one merge agent merge the reviewed drafts, using `decisions.md` to resolve open choices and keeping every safeguard the drafts already settle. Compare the merged design with the approved drafts. Send any substantive divergence back through the applicable review before step 10. Each part of the merged design has a "Not verified" section.
 
 9. **Draw the architecture.** When the design has components that talk to each other, draw one architecture diagram from the merged design and `facts.md`. Follow [references/architecture-diagram.md](references/architecture-diagram.md). Use the diagram-design skill if it is available. If it is not, write a Mermaid diagram. Never depend on either tool: the same rules apply to both. Put the diagram in every issue or document that the design produces.
 
