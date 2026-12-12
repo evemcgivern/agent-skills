@@ -51,7 +51,13 @@ Keep every handoff in a file, not in chat. Make one working folder for the run a
 
 7. **Decide once.** Collect every open question into ONE `decisions.md` and ONE batched question set for the human. Give each question options and a recommended one. If the human says a question needs more evidence, such as a rule of play or a bit of research, send it to the right agent, then return to the human. Record every answer in `decisions.md`.
 
-8. **Merge.** Before merging, reconcile the decisions against `brief.md` and `facts.md`. If any decision changes the scope or adds a dependency, reclassify the design (step 1), recompute the skips and the `required` facts, and rerun the specialist and attack reviews that the new types call for (step 5 for data, billing, auth, security or multi-system designs). Resolve new blockers before going on. If a decision adds or changes a service, table, setting or other dependency, go back to step 3 for that dependency and mark its live facts `required`. Verify every `required` fact before calling the design ready. Then one merge agent rewrites all drafts from `decisions.md` only. It does not reinterpret late. Each part of the merged design has a "Not verified" section.
+8. **Merge.** Only merge a design that has been reviewed in its final form. In order:
+   1. Reconcile the decisions against `brief.md` and `facts.md`, and update `brief.md` from the human's decisions.
+   2. If a decision changes the scope or adds a dependency, reclassify the design (step 1) and recompute the skips and the `required` facts.
+   3. Go back to step 3 for each new or changed dependency and verify its `required` facts.
+   4. Have the affected team refresh its draft from the decisions. Then run the reviews the new types call for on the refreshed drafts, including the step 5 attack for data, billing, auth, security or multi-system designs. The reviewer gets the updated drafts and the checked facts. Review the interaction between old and new parts, not only the new part.
+   5. Send any new product question back to the human (step 7) and repeat steps 2 to 4 for the answer.
+   6. Resolve new blockers. Only then does one merge agent rewrite all drafts from `decisions.md` only. Each part of the merged design has a "Not verified" section.
 
 9. **Draw the architecture.** When the design has components that talk to each other, draw one architecture diagram from the merged design and `facts.md`. Follow [references/architecture-diagram.md](references/architecture-diagram.md). Use the diagram-design skill if it is available. If it is not, write a Mermaid diagram. Never depend on either tool: the same rules apply to both. Put the diagram in every issue or document that the design produces.
 
