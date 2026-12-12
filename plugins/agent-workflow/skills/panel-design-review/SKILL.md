@@ -76,6 +76,14 @@ Stop rule: hand back to the human whenever two agents disagree on a product ques
 
 Pick the cheapest model that fits each job. Escalate a stage after two failed attempts.
 
+## Host tools
+
+**Claude Code.** Start each agent with the `Agent` tool and name its `model`. Give agents read-only tools where the host allows it. Follow up with `SendMessage`. Ask the human with `AskUserQuestion`, recommended option first. Use `isolation: "worktree"` only for an agent that must write.
+
+**Codex.** Do not look for `Agent`, `SendMessage` or `AskUserQuestion`. Ask for each subagent in plain words ("spawn an agent to read these files and return a table"), or use a custom agent if your setup defines one. Pick a model and effort in the request, and report it if the host cannot. Subagents inherit the parent's sandbox: run them in a read-only sandbox for every step except the merge draft. Ask the human in a short numbered list, recommended option first. Codex may hold its reply until the agents finish. If it does, say so once and keep each batch small.
+
+**Any host.** The brief, facts, findings and decisions are files, so they work the same everywhere. If no subagents exist, run the steps one after another in separate passes and say that the attack step is then a self-review, not an independent one.
+
 ## Model routing
 
 Use `efficient-frontier-routing` (in this plugin) to pick models.
