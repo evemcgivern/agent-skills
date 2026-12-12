@@ -51,7 +51,7 @@ Keep every handoff in a file, not in chat. Make one working folder for the run a
 
 7. **Decide once.** Collect every open question into ONE `decisions.md` and ONE batched question set for the human. Give each question options and a recommended one. If the human says a question needs more evidence, such as a rule of play or a bit of research, send it to the right agent, then return to the human. Record every answer in `decisions.md`.
 
-8. **Merge.** One merge agent rewrites all drafts from `decisions.md` only. It does not reinterpret late. Each part of the merged design has a "Not verified" section.
+8. **Merge.** Before merging, reconcile the decisions against `facts.md`. If a decision adds or changes a service, table, setting or other dependency, go back to step 3 for that dependency and mark its live facts `required`. Verify every `required` fact before calling the design ready. Then one merge agent rewrites all drafts from `decisions.md` only. It does not reinterpret late. Each part of the merged design has a "Not verified" section.
 
 9. **Draw the architecture.** When the design has components that talk to each other, draw one architecture diagram from the merged design and `facts.md`. Follow [references/architecture-diagram.md](references/architecture-diagram.md). Use the diagram-design skill if it is available. If it is not, write a Mermaid diagram. Never depend on either tool: the same rules apply to both. Put the diagram in every issue or document that the design produces.
 
@@ -70,7 +70,7 @@ Triggers:
 - Hand back: whenever the reviewer returns findings for that team.
 - Merge: whenever there is more than one draft.
 
-Skips. The main session records each skip and its reason in `facts.md`. Examples: no spatial content means no cartographer. No database means the ground step uses code call sites only and db-truth does not run. No outward-facing change means step 11 (File) does not run.
+Skips. The main session records each skip and its reason in `facts.md`. Examples: no spatial content means no cartographer. No database means db-truth and database queries do not run. Every other check for the design's types in `references/panels.md` still runs, such as provider settings, contracts and live configuration. Record any required evidence you could not get in `facts.md`. No outward-facing change means step 11 (File) does not run.
 
 Stop rule: hand back to the human whenever two agents disagree on a product question, or the live system contradicts the brief. Never pick a side for them.
 
