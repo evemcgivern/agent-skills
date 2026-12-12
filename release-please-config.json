@@ -57,6 +57,12 @@
       "version-file": "VERSION",
       "changelog-path": "CHANGELOG.md"
     },
+    "plugins/agent-workflow/skills/panel-design-review": {
+      "release-type": "simple",
+      "package-name": "panel-design-review",
+      "version-file": "VERSION",
+      "changelog-path": "CHANGELOG.md"
+    },
     "plugins/agent-workflow/skills/problem-first": {
       "release-type": "simple",
       "package-name": "problem-first",

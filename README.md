@@ -28,7 +28,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 `.agents/skills` is read by Codex, Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot, OpenCode and Windsurf; Claude Code reads `.claude/skills` instead, and Cline reads `.cline/skills` or `.claude/skills`. Antigravity CLI replaced Gemini CLI for unpaid and Google One users on 2026-06-18.
 
 <details>
-<summary><b>All 43 skills</b> (✔ full, ◐ partial, ✖ no)</summary>
+<summary><b>All 44 skills</b> (✔ full, ◐ partial, ✖ no)</summary>
 
 | Skill | Plugin | Claude Code | Claude app | Codex | ChatGPT | Other agents |
 |---|---|:-:|:-:|:-:|:-:|:-:|
@@ -41,6 +41,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 | [`handoff`](plugins/agent-workflow/skills/handoff/README.md) | agent-workflow | ✔ | ◐ | ✔ | ◐ | ✔ |
 | [`mission`](plugins/agent-workflow/skills/mission/README.md) | agent-workflow | ✔ | ✖ | ✔ | ✖ | ✔ |
 | [`orchestrator`](plugins/agent-workflow/skills/orchestrator/README.md) | agent-workflow | ✔ | ✖ | ◐ | ✖ | ◐ |
+| [`panel-design-review`](plugins/agent-workflow/skills/panel-design-review/README.md) | agent-workflow | ✔ | ✖ | ◐ | ✖ | ◐ |
 | [`problem-first`](plugins/agent-workflow/skills/problem-first/README.md) | agent-workflow | ✔ | ✔ | ✔ | ✔ | ✔ |
 | [`quick-recap`](plugins/agent-workflow/skills/quick-recap/README.md) | agent-workflow | ✔ | ◐ | ✔ | ◐ | ✔ |
 | [`sonnet-prompt-improver`](plugins/agent-workflow/skills/sonnet-prompt-improver/README.md) | agent-workflow | ✔ | ✔ | ✔ | ✔ | ✔ |
@@ -131,7 +132,7 @@ These agents load `SKILL.md` folders directly. Copy the whole skill folder to th
 - Windsurf: `<repo>/.agents/skills/<skill>/`.
 - Cline: `<repo>/.cline/skills/<skill>/`, `<repo>/.claude/skills/<skill>/` or `~/.cline/skills/<skill>/`.
 
-Seven skills have limits in these agents (agent-doctor, brain-fog-horn, efficient-frontier-routing, fable-chief-agent, fog-study, orchestrator, stay-within-limits); see [Compatibility](#compatibility).
+Eight skills have limits in these agents (agent-doctor, brain-fog-horn, efficient-frontier-routing, fable-chief-agent, fog-study, orchestrator, panel-design-review, stay-within-limits); see [Compatibility](#compatibility).
 </details>
 
 <details>
@@ -179,6 +180,7 @@ Working habits for coding agents: model routing, background dispatching, status 
 - [`handoff`](plugins/agent-workflow/skills/handoff/README.md) v0.3.0 — Writes a copy-pasteable handoff prompt that lets a fresh session of your agent (Claude Code, Codex, Gemini CLI and others) resume the current work cold.
 - [`mission`](plugins/agent-workflow/skills/mission/README.md) v0.3.0 — Persist a small, worktree-bound mission record across agent sessions: outcome, constraints, milestones, decisions, next action, and hashed evidence files.
 - [`orchestrator`](plugins/agent-workflow/skills/orchestrator/README.md) v0.2.0 — Turns the main session into a dispatcher that stays free where the host allows: it sends each task to a subagent, in the background where the host can, with a self-contained brief, tracks them in a ledger, checks each result, and reports in a few lines.
+- [`panel-design-review`](plugins/agent-workflow/skills/panel-design-review/README.md) v0.1.0 — Runs a design through a panel of subagents with you in control: brief, facts check against the real system, design relay, early adversarial attack, one batched decision, one merge, a spot-check, and filing only when you authorise. Proposed flow, not yet tested in a real run.
 - [`problem-first`](plugins/agent-workflow/skills/problem-first/README.md) v0.3.0 — Rewrites a draft agent prompt into problem, evidence, ideas, autonomy and done criteria, so you hand over the problem instead of your solution.
 - [`quick-recap`](plugins/agent-workflow/skills/quick-recap/README.md) v0.3.0 — Defines a one-line red/yellow/green status line that ends every agent response that completes work, and how to install it as standing instructions in AGENTS.md or CLAUDE.md.
 - [`sonnet-prompt-improver`](plugins/agent-workflow/skills/sonnet-prompt-improver/README.md) v0.3.0 — Improves a prompt, system prompt, agent definition or skill for Claude Sonnet 5.5 by applying problem-first framing, adding only the Sonnet 5.5 fixes that match an observed symptom, and suggesting effort and thinking settings.
