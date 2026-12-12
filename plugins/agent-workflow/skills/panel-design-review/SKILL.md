@@ -53,9 +53,11 @@ Keep every handoff in a file, not in chat. Make one working folder for the run a
 
 8. **Merge.** One merge agent rewrites all drafts from `decisions.md` only. It does not reinterpret late. Each part of the merged design has a "Not verified" section.
 
-9. **Spot-check.** Re-read ONLY the one or two claims the whole design rests on, such as a cited `file:line` or a count. Correct anything an agent got wrong. Say what you checked and what you did not.
+9. **Draw the architecture.** When the design has components that talk to each other, draw one architecture diagram from the merged design and `facts.md`. Follow [references/architecture-diagram.md](references/architecture-diagram.md). Use the diagram-design skill if it is available. If it is not, write a Mermaid diagram. Never depend on either tool: the same rules apply to both. Put the diagram in every issue or document that the design produces.
 
-10. **File.** Only when the human has authorised filing, file the issues. Link children to the parent. Open each filed issue and check it says what you meant.
+10. **Spot-check.** Re-read ONLY the one or two claims the whole design rests on, such as a cited `file:line` or a count. Correct anything an agent got wrong. Say what you checked and what you did not.
+
+11. **File.** Only when the human has authorised filing, file the issues. Link children to the parent. Open each filed issue and check it says what you meant.
 
 ## Who and when to hand off
 
@@ -105,4 +107,4 @@ Three honest lessons from a manual run of this flow:
 
 ## Report
 
-End the run with: the files made, the decisions the human took, what was checked and what was not, and the time and tokens used. This skill has not been tested in a real run, so the log from the first run is the evidence it works.
+End the run with: the files made, the diagram and how it was checked, the decisions the human took, what was checked and what was not, and the time and tokens used. This skill has not been tested in a real run, so the log from the first run is the evidence it works.
