@@ -25,7 +25,7 @@ The lead says the new token limit did it. Check that before filing.
 
 ## What was tried
 
-Run with Claude Sonnet subagents on two small test repositories. Without the skill, agents found the right cause but left out why it was not caught and since when. Not run in Codex or other agents.
+Run with Claude Sonnet subagents on two small test repositories. Without the skill, agents found the right cause, but in the harder test none of three said why it was not caught or since when. With the skill, three of three filled both. Not run in Codex or other agents.
 
 ## Install
 
