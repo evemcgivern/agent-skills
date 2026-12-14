@@ -1,5 +1,12 @@
 # Changelog: saas-metrics
 
+## [0.3.0](https://github.com/evemcgivern/agent-skills/compare/saas-metrics-v0.2.0...saas-metrics-v0.3.0) (2026-12-14)
+
+
+### Features
+
+* **engineering-practices:** add RCA skill ([#177](https://github.com/evemcgivern/agent-skills/issues/177)) ([6a0c974](https://github.com/evemcgivern/agent-skills/commit/6a0c974b9af65498cd056b413f4c5e229c9e8f46)), closes [#176](https://github.com/evemcgivern/agent-skills/issues/176)
+
 ## [0.2.0](https://github.com/evemcgivern/agent-skills/compare/saas-metrics-v0.1.0...saas-metrics-v0.2.0) (2026-10-17)
 
 
