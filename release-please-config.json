@@ -195,6 +195,12 @@
       "version-file": "VERSION",
       "changelog-path": "CHANGELOG.md"
     },
+    "plugins/engineering-practices/skills/root-cause-analysis": {
+      "release-type": "simple",
+      "package-name": "root-cause-analysis",
+      "version-file": "VERSION",
+      "changelog-path": "CHANGELOG.md"
+    },
     "plugins/engineering-practices/skills/saas-metrics": {
       "release-type": "simple",
       "package-name": "saas-metrics",

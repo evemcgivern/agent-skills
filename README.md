@@ -1,7 +1,7 @@
 # Eve McGivern's Agent Skills
 
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-43-blue.svg)](#compatibility)
+[![Skills](https://img.shields.io/badge/skills-45-blue.svg)](#compatibility)
 [![Skills.sh directory](https://img.shields.io/badge/Skills.sh-listed-black.svg)](https://skills.sh/evemcgivern/agent-skills)
 [![CI](https://github.com/evemcgivern/agent-skills/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/evemcgivern/agent-skills/actions/workflows/validate.yml)
 [![Latest skill release](https://img.shields.io/github/v/release/evemcgivern/agent-skills?label=latest%20skill%20release)](https://github.com/evemcgivern/agent-skills/releases)
@@ -28,7 +28,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 `.agents/skills` is read by Codex, Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot, OpenCode and Windsurf; Claude Code reads `.claude/skills` instead, and Cline reads `.cline/skills` or `.claude/skills`. Antigravity CLI replaced Gemini CLI for unpaid and Google One users on 2026-06-18.
 
 <details>
-<summary><b>All 44 skills</b> (✔ full, ◐ partial, ✖ no)</summary>
+<summary><b>All 45 skills</b> (✔ full, ◐ partial, ✖ no)</summary>
 
 | Skill | Plugin | Claude Code | Claude app | Codex | ChatGPT | Other agents |
 |---|---|:-:|:-:|:-:|:-:|:-:|
@@ -64,6 +64,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 | [`launch-chrome-debug`](plugins/engineering-practices/skills/launch-chrome-debug/README.md) | engineering-practices | ✔ | ✖ | ✔ | ✖ | ✔ |
 | [`llm-engineer`](plugins/engineering-practices/skills/llm-engineer/README.md) | engineering-practices | ✔ | ◐ | ✔ | ◐ | ✔ |
 | [`review-older-issues`](plugins/engineering-practices/skills/review-older-issues/README.md) | engineering-practices | ✔ | ✖ | ✔ | ✖ | ✔ |
+| [`root-cause-analysis`](plugins/engineering-practices/skills/root-cause-analysis/README.md) | engineering-practices | ✔ | ◐ | ✔ | ◐ | ✔ |
 | [`saas-metrics`](plugins/engineering-practices/skills/saas-metrics/README.md) | engineering-practices | ✔ | ◐ | ✔ | ◐ | ✔ |
 | [`service-debugging`](plugins/engineering-practices/skills/service-debugging/README.md) | engineering-practices | ✔ | ◐ | ✔ | ◐ | ✔ |
 | [`spec-workflow`](plugins/engineering-practices/skills/spec-workflow/README.md) | engineering-practices | ✔ | ✖ | ✔ | ✖ | ✔ |
@@ -221,13 +222,14 @@ Application portfolio, AI, and access governance methods. Full site with visuals
 
 ### `engineering-practices`
 
-Everyday engineering skills: service debugging, background jobs, transactional email, SaaS metrics, spec-workflow companions, LLM engineering, older-issue triage, and debugging a browser from your agent.
+Everyday engineering skills: service debugging, root cause analysis, background jobs, transactional email, SaaS metrics, spec-workflow companions, LLM engineering, older-issue triage, and debugging a browser from your agent.
 
 - [`audit-background-processes`](plugins/engineering-practices/skills/audit-background-processes/README.md) v0.2.1 — Inventory and safely clean up stray background processes left by agent sessions — watch loops, tails, orphaned sleeps, detached runs — killing only by PID after confirming ownership.
 - [`background-jobs`](plugins/engineering-practices/skills/background-jobs/README.md) v0.2.0 — Design cron jobs and background workers on Render — cron job versus long-running worker, idempotency, Postgres job claiming with advisory or row locks, retries with backoff, timeout budgets, catch-up after downtime, and heartbeat monitoring so silent failures surface.
 - [`launch-chrome-debug`](plugins/engineering-practices/skills/launch-chrome-debug/README.md) v0.2.1 — Starts Google Chrome with remote debugging on port 9222 and a separate profile so the Chrome DevTools MCP server can connect, on macOS, Linux or Windows.
 - [`llm-engineer`](plugins/engineering-practices/skills/llm-engineer/README.md) v0.2.0 — Evidence-based diagnosis of language-model behavior, serving/runtime configuration, tool-call protocols, and agent evaluation, turning a failure into a bounded, falsifiable experiment.
 - [`review-older-issues`](plugins/engineering-practices/skills/review-older-issues/README.md) v0.2.0 — Revalidate a bounded batch of open GitHub issues against current code, pull requests, and related closed issues; close issues already shipped or no longer warranted, and rescope issues whose remaining work differs from the body.
+- [`root-cause-analysis`](plugins/engineering-practices/skills/root-cause-analysis/README.md) v0.1.0 — Research why a defect happened, why it was not caught and how far it reaches, then file it without fixing it.
 - [`saas-metrics`](plugins/engineering-practices/skills/saas-metrics/README.md) v0.2.0 — Compute and report MRR, churn, activation, and retention for a small SaaS product from Stripe and PostHog data, with metric definitions a small team can maintain, starter Stripe and HogQL snippets, a monthly business-review template, and warnings about common miscounts (trials, refunds, currency, proration).
 - [`service-debugging`](plugins/engineering-practices/skills/service-debugging/README.md) v0.2.0 — Turn a live production symptom into a ranked, falsifiable cause: check the failure catalog, correlate recent changes, pull evidence for the top hypothesis, and record the result.
 - [`spec-workflow`](plugins/engineering-practices/skills/spec-workflow/README.md) v0.2.0 — Drive spec-driven development through the spec-workflow MCP server: create specs, request approvals, check status, execute tasks from tasks.md and log implementations.
