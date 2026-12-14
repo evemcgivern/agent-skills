@@ -1,5 +1,12 @@
 # Changelog: handoff
 
+## [0.5.0](https://github.com/evemcgivern/agent-skills/compare/handoff-v0.4.0...handoff-v0.5.0) (2026-12-14)
+
+
+### Features
+
+* **agent-workflow:** add panel-design-review ([ba8d895](https://github.com/evemcgivern/agent-skills/commit/ba8d8954825e7fdf4d50764820539f57040db85f)), closes [#168](https://github.com/evemcgivern/agent-skills/issues/168)
+
 ## [0.4.0](https://github.com/evemcgivern/agent-skills/compare/handoff-v0.3.0...handoff-v0.4.0) (2026-12-10)
 
 

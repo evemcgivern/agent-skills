@@ -1,5 +1,12 @@
 # Changelog: efficient-frontier-routing
 
+## [0.4.0](https://github.com/evemcgivern/agent-skills/compare/efficient-frontier-routing-v0.3.0...efficient-frontier-routing-v0.4.0) (2026-12-14)
+
+
+### Features
+
+* **agent-workflow:** add panel-design-review ([ba8d895](https://github.com/evemcgivern/agent-skills/commit/ba8d8954825e7fdf4d50764820539f57040db85f)), closes [#168](https://github.com/evemcgivern/agent-skills/issues/168)
+
 ## [0.3.0](https://github.com/evemcgivern/agent-skills/compare/efficient-frontier-routing-v0.2.1...efficient-frontier-routing-v0.3.0) (2026-10-18)
 
 
