@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>panel-design-review architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #bf4520;   /* burnt-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 1000px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="frame">
+<p class="eyebrow">Architecture · panel-design-review</p>
+<h1>Who does what in a panel design review</h1>
+<div class="diagram-container">
+<svg viewBox="0 0 1000 624" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc"><title id="architecture-title">panel-design-review architecture</title><desc id="architecture-desc">You give a goal to the main session, which checks facts read-only, briefs one design agent (a team in the full panel), an adversarial reviewer that reads the code itself, and in the full panel a merge agent through shared files, asks you the open questions, and files issues only when you say so.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker></defs><rect width="100%" height="100%" fill="#f5f5f5"/>
+<rect x="560" y="64" width="216" height="432" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<rect x="628" y="68" width="80" height="12" rx="2" fill="#f5f5f5"/>
+<text x="668" y="77" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle" letter-spacing="0.14em">SUBAGENTS</text>
+<path d="M168,268 H280" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M280,308 H168" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M328,200 V136 Q328,128 320,128 H168" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)" stroke-dasharray="4,3"/>
+<path d="M328,376 V452 Q328,460 320,460 H168" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M456,232 H508 Q516,232 516,224 V140 Q516,132 524,132 H576" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M456,288 H576" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<path d="M456,344 H508 Q516,344 516,352 V436 Q516,444 524,444 H576" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)" stroke-dasharray="4,3"/>
+<path d="M760,132 H796 Q804,132 804,140 V224 Q804,232 812,232 H848" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M760,288 H848" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M760,444 H796 Q804,444 804,436 V352 Q804,344 812,344 H848" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)" stroke-dasharray="4,3"/>
+<path d="M416,376 V536 Q416,544 424,544 H904 Q912,544 912,536 V384" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="180" y="250" width="88" height="12" rx="2" fill="#f5f5f5"/>
+<text x="224" y="259" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle" letter-spacing="0.06em">GOAL, ANSWERS</text>
+<rect x="192" y="290" width="64" height="12" rx="2" fill="#f5f5f5"/>
+<text x="224" y="299" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle" letter-spacing="0.06em">QUESTIONS</text>
+<rect x="210" y="110" width="68" height="12" rx="2" fill="#f5f5f5"/>
+<text x="244" y="119" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle" letter-spacing="0.06em">FILE IF OK</text>
+<rect x="212" y="442" width="64" height="12" rx="2" fill="#f5f5f5"/>
+<text x="244" y="451" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle" letter-spacing="0.06em">READ ONLY</text>
+<rect x="528" y="178" width="40" height="12" rx="2" fill="#f5f5f5"/>
+<text x="548" y="187" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle" letter-spacing="0.06em">RELAY</text>
+<rect x="494" y="270" width="44" height="12" rx="2" fill="#f5f5f5"/>
+<text x="516" y="279" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle" letter-spacing="0.06em">ATTACK</text>
+<rect x="528" y="390" width="40" height="12" rx="2" fill="#f5f5f5"/>
+<text x="548" y="399" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle" letter-spacing="0.06em">MERGE</text>
+<rect x="814" y="178" width="44" height="12" rx="2" fill="#f5f5f5"/>
+<text x="836" y="187" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle" letter-spacing="0.06em">DRAFT, FINAL</text>
+<rect x="776" y="270" width="56" height="12" rx="2" fill="#f5f5f5"/>
+<text x="804" y="279" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle" letter-spacing="0.06em">FINDINGS</text>
+<rect x="816" y="390" width="40" height="12" rx="2" fill="#f5f5f5"/>
+<text x="836" y="399" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle" letter-spacing="0.06em">FINAL</text>
+<rect x="624" y="526" width="80" height="12" rx="2" fill="#f5f5f5"/>
+<text x="664" y="535" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle" letter-spacing="0.06em">BRIEF, FACTS</text>
+<rect x="24" y="96" width="144" height="64" rx="6" fill="#f5f5f5"/><rect x="24" y="96" width="144" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="96" y="123" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Issue tracker</text>
+<text x="96" y="139" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">only when you say</text>
+<rect x="24" y="248" width="144" height="80" rx="6" fill="#f5f5f5"/><rect x="24" y="248" width="144" height="80" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<text x="96" y="276" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">You</text>
+<text x="96" y="292" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">decide</text>
+<text x="96" y="306" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">authorise</text>
+<rect x="24" y="424" width="144" height="72" rx="6" fill="#f5f5f5"/><rect x="24" y="424" width="144" height="72" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="96" y="455" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Real system</text>
+<text x="96" y="471" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">database, code</text>
+<rect x="280" y="200" width="176" height="176" rx="6" fill="#f5f5f5"/><rect x="280" y="200" width="176" height="176" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="368" y="262" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Main session</text>
+<text x="368" y="278" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">frames the problem</text>
+<text x="368" y="292" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">checks the facts</text>
+<text x="368" y="306" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">asks you</text>
+<text x="368" y="320" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">spot-checks</text>
+<rect x="576" y="96" width="184" height="72" rx="6" fill="#f5f5f5"/><rect x="576" y="96" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="668" y="120" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Design agent</text>
+<text x="668" y="136" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">one designer by default</text>
+<text x="668" y="150" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">full panel: a team</text>
+<rect x="576" y="252" width="184" height="72" rx="6" fill="#f5f5f5"/><rect x="576" y="252" width="184" height="72" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="668" y="276" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Adversarial reviewer</text>
+<text x="668" y="292" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">strongest model</text>
+<text x="668" y="306" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">reads code itself</text>
+<rect x="576" y="408" width="184" height="72" rx="6" fill="#f5f5f5"/><rect x="576" y="408" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="668" y="439" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Merge agent</text>
+<text x="668" y="455" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">full panel only</text>
+<rect x="848" y="192" width="128" height="192" rx="6" fill="#f5f5f5"/><rect x="848" y="192" width="128" height="192" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="912" y="248" fill="#2d3142" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Run folder</text>
+<text x="912" y="264" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">brief.md</text>
+<text x="912" y="278" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">facts.md</text>
+<text x="912" y="292" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">drafts/</text>
+<text x="912" y="306" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">findings/</text>
+<text x="912" y="320" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">decisions.md</text>
+<text x="912" y="334" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">final/</text>
+<line x1="24" y1="576" x2="976" y2="576" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+<rect x="24" y="592" width="16" height="12" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520"/>
+<text x="48" y="601" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="start">where errors get caught</text>
+<rect x="240" y="592" width="16" height="12" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75"/>
+<text x="264" y="601" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="start">files the agents share</text>
+<line x1="456" y1="598" x2="488" y2="598" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="496" y="601" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="start">optional: your approval or full panel</text>
+</svg>
+</div>
+</div>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Panels by problem type
 
+The agent lists apply to the full panel. The lean size uses one design agent and one reviewer. The ground checks apply to both sizes. In the lean size, ignore the advice here to merge panels or add reviewers.
+
 A design can be several types. Name every type that applies in `brief.md` and `facts.md`. Then merge the panels: take the union of the agents to include, skip an agent only if every type allows it, and give the most weight to the heaviest stage of any type.
 
 | Problem type | Agents to include | Agents to skip | Most weight on | What the ground step checks |
