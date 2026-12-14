@@ -31,6 +31,7 @@
   "plugins/engineering-practices/skills/launch-chrome-debug": "0.2.1",
   "plugins/engineering-practices/skills/llm-engineer": "0.2.0",
   "plugins/engineering-practices/skills/review-older-issues": "0.2.0",
+  "plugins/engineering-practices/skills/root-cause-analysis": "0.1.0",
   "plugins/engineering-practices/skills/saas-metrics": "0.2.0",
   "plugins/engineering-practices/skills/service-debugging": "0.2.0",
   "plugins/engineering-practices/skills/spec-workflow": "0.2.0",

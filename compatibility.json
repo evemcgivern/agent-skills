@@ -193,6 +193,12 @@
       "codex_chatgpt": {"codex": {"level": "full", "note": "Works once network access is on for the GitHub CLI."}, "chatgpt": {"level": "no", "note": "ChatGPT runs in a remote sandbox with no access to your repo, git or GitHub CLI."}},
       "other": {"level": "full", "note": "Works in any local agent with git and a signed-in GitHub CLI."}
     },
+    "root-cause-analysis": {
+      "plugin": "engineering-practices",
+      "claude": {"code": {"level": "full", "note": "Reads your code, history and data to back each cause."}, "app": {"level": "partial", "note": "The Claude app writes it up only from evidence you paste in."}},
+      "codex_chatgpt": {"codex": {"level": "full", "note": "Works; tracker and database tools need network approval."}, "chatgpt": {"level": "partial", "note": "ChatGPT writes it up only from evidence you paste in."}},
+      "other": {"level": "full", "note": "Works in any local agent with your repo."}
+    },
     "saas-metrics": {
       "plugin": "engineering-practices",
       "claude": {"code": {"level": "full", "note": "Metric definitions and query snippets; data comes from Stripe and PostHog or from exports."}, "app": {"level": "partial", "note": "The Claude app works from exports you upload; live Stripe and PostHog queries are not guaranteed, because its network is limited to approved package sources and off for Team and Enterprise."}},
