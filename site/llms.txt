@@ -15,6 +15,8 @@ What it does:
 
 - Saves an idea when you type `idea: ...`
 - Shows what waits on you when you ask "where was I?"
+- Lists the Claude Code sessions still open when you ask "what's still open?"
+- Starts a named background session with `/fog-bg TASK`, or `/fog-bg --repo NAME TASK` for another project (Claude Code only)
 - Lists your top 3 when you say "show my top 3"
 - Saves your next step when you type `next: ...`
 - Checks in about your energy, only after you turn check-ins on
