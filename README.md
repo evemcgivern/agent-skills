@@ -61,6 +61,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 | [`fog-study`](plugins/fog-study/skills/fog-study/README.md) | fog-study | ✔ | ✖ | ◐ | ✖ | ◐ |
 | [`audit-background-processes`](plugins/engineering-practices/skills/audit-background-processes/README.md) | engineering-practices | ✔ | ✖ | ✔ | ✖ | ✔ |
 | [`background-jobs`](plugins/engineering-practices/skills/background-jobs/README.md) | engineering-practices | ✔ | ✔ | ✔ | ✔ | ✔ |
+| [`edd`](plugins/engineering-practices/skills/edd/README.md) | engineering-practices | ✔ | ✖ | ✔ | ✖ | ✔ |
 | [`launch-chrome-debug`](plugins/engineering-practices/skills/launch-chrome-debug/README.md) | engineering-practices | ✔ | ✖ | ✔ | ✖ | ✔ |
 | [`llm-engineer`](plugins/engineering-practices/skills/llm-engineer/README.md) | engineering-practices | ✔ | ◐ | ✔ | ◐ | ✔ |
 | [`review-older-issues`](plugins/engineering-practices/skills/review-older-issues/README.md) | engineering-practices | ✔ | ✖ | ✔ | ✖ | ✔ |
@@ -222,10 +223,11 @@ Application portfolio, AI, and access governance methods. Full site with visuals
 
 ### `engineering-practices`
 
-Everyday engineering skills: service debugging, root cause analysis, background jobs, transactional email, SaaS metrics, spec-workflow companions, LLM engineering, older-issue triage, and debugging a browser from your agent.
+Everyday engineering skills: service debugging, root cause analysis, experiment-driven development, background jobs, transactional email, SaaS metrics, spec-workflow companions, LLM engineering, older-issue triage, and debugging a browser from your agent.
 
 - [`audit-background-processes`](plugins/engineering-practices/skills/audit-background-processes/README.md) v0.2.1 — Inventory and safely clean up stray background processes left by agent sessions — watch loops, tails, orphaned sleeps, detached runs — killing only by PID after confirming ownership.
 - [`background-jobs`](plugins/engineering-practices/skills/background-jobs/README.md) v0.2.0 — Design cron jobs and background workers on Render — cron job versus long-running worker, idempotency, Postgres job claiming with advisory or row locks, retries with backoff, timeout budgets, catch-up after downtime, and heartbeat monitoring so silent failures surface.
+- [`edd`](plugins/engineering-practices/skills/edd/README.md) v0.1.0 — Tune a prompt, setting, scoring rule or model choice against a number: run, analyze, fix, verify, baseline, with guardrails and sample sizes fixed first. `--auto` runs an unattended keep-or-discard loop on one file.
 - [`launch-chrome-debug`](plugins/engineering-practices/skills/launch-chrome-debug/README.md) v0.2.1 — Starts Google Chrome with remote debugging on port 9222 and a separate profile so the Chrome DevTools MCP server can connect, on macOS, Linux or Windows.
 - [`llm-engineer`](plugins/engineering-practices/skills/llm-engineer/README.md) v0.2.0 — Evidence-based diagnosis of language-model behavior, serving/runtime configuration, tool-call protocols, and agent evaluation, turning a failure into a bounded, falsifiable experiment.
 - [`review-older-issues`](plugins/engineering-practices/skills/review-older-issues/README.md) v0.2.0 — Revalidate a bounded batch of open GitHub issues against current code, pull requests, and related closed issues; close issues already shipped or no longer warranted, and rescope issues whose remaining work differs from the body.

@@ -63,7 +63,7 @@ claude plugin marketplace add evemcgivern/agent-skills
 claude plugin install engineering-practices@evemcgivern-skills
 ```
 
-This installs the whole `engineering-practices` plugin, so you also get its other skills: `audit-background-processes`, `background-jobs`, `launch-chrome-debug`, `llm-engineer`, `review-older-issues`, `root-cause-analysis`, `saas-metrics`, `service-debugging`, `spec-workflow-drift`, `transactional-email`. Run it as `/engineering-practices:spec-workflow`. Inside a session, the same thing is `/plugin marketplace add evemcgivern/agent-skills`, then `/plugin install engineering-practices@evemcgivern-skills`.
+This installs the whole `engineering-practices` plugin, so you also get its other skills: `audit-background-processes`, `background-jobs`, `edd`, `launch-chrome-debug`, `llm-engineer`, `review-older-issues`, `root-cause-analysis`, `saas-metrics`, `service-debugging`, `spec-workflow-drift`, `transactional-email`. Run it as `/engineering-practices:spec-workflow`. Inside a session, the same thing is `/plugin marketplace add evemcgivern/agent-skills`, then `/plugin install engineering-practices@evemcgivern-skills`.
 
 Update later with `claude plugin marketplace update evemcgivern-skills`, then `claude plugin update engineering-practices@evemcgivern-skills`.
 

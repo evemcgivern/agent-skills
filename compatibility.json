@@ -175,6 +175,12 @@
       "codex_chatgpt": {"codex": {"level": "full", "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."}, "chatgpt": {"level": "full", "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."}},
       "other": {"level": "full", "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."}
     },
+    "edd": {
+      "plugin": "engineering-practices",
+      "claude": {"code": {"level": "full", "note": "Runs your experiment command and, with --auto, edits one file on a branch."}, "app": {"level": "no", "note": "The Claude app cannot run your commands or read your repo."}},
+      "codex_chatgpt": {"codex": {"level": "full", "note": "Works; paid model calls and the loop need your approval."}, "chatgpt": {"level": "no", "note": "ChatGPT cannot run your commands or read your repo."}},
+      "other": {"level": "full", "note": "Works in any local agent with your repo, git and Node."}
+    },
     "launch-chrome-debug": {
       "plugin": "engineering-practices",
       "claude": {"code": {"level": "full", "note": "Works with Chrome DevTools MCP set up."}, "app": {"level": "no", "note": "The Claude app cannot start Chrome on your computer or run a local MCP server."}},
