@@ -241,6 +241,7 @@ Everyday engineering skills: service debugging, root cause analysis, background 
 A memory aid for people who lose their place while AI sessions run. Command line only.
 
 - Saves ideas, and shows what waits on you and on other people, across Claude Code and Codex sessions.
+- Shows which Claude Code sessions are still open, and starts a background one with `/fog-bg` (Claude Code).
 - Has break games, a focus timer, tiny steps and a cleanup walk.
 - "simpler" gives the last answer again in plain words.
 - Study companion: [`fog-study`](#fog-study).

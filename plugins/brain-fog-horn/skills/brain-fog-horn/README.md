@@ -12,6 +12,8 @@ Save an idea the moment you have it. See what waits on you across your Claude Co
 
 - **Catches ideas:** type `idea: ...`
 - **Finds your place:** "where was I?"
+- **Shows what is still running:** "what's still open?" (Claude Code)
+- **Starts work you don't watch:** `/fog-bg TASK`, or `/fog-bg --repo NAME TASK` for another project (Claude Code)
 - **Picks your top 3:** "show my top 3"
 - **Helps you choose:** "decide on #12, #15" and "show me the plan"
 - **Says it again in plain words:** ["simpler"](#simpler)
@@ -149,6 +151,9 @@ Your chat still goes to your model provider, as any chat does. That covers your 
 | **Delete** | Lock and temporary files | The script and hooks, right after each save |
 | **Delete** | Old entries in its `.json` files | Numbers after 14 days off the board. "Not today" marks after that day. Sessions looked at after 3 days. A top 3 suggestion after 1 hour |
 | **Delete** | Pane files, launcher files and `tiny.json` | See the next table |
+| **Run** | `claude agents --json` | The script, for "where was I?" and "what's still open?" |
+| **Run** | `claude --bg`, with your task as the new session's first message | Only when you type `/fog-bg`. The new session sends it to your model provider. In a git project this adds a worktree under `.claude/worktrees` and a `worktree-` branch, which stay until you remove the session with `claude rm` |
+| **Run** | `git`, to check the project and its uncommitted changes | Only `/fog-bg` |
 | **Run** | A program that opens a pane or window: `tmux`, `osascript`, `open`, `wezterm`, `kitty`, `wt.exe`, `cmd.exe` (with `wsl.exe` inside WSL), `gnome-terminal`, `konsole`, `x-terminal-emulator` or `xterm` | The script, only for a break or timer, and only if the program is there. The older Windows console gets a new window with no helper program |
 | **Run** | Python with `pane.py`, in the new pane | The pane or launcher. On macOS the launcher also sets the window size |
 | **Run** | A notification or chime: `osascript`, `afplay`, `powershell.exe`, `notify-send`, `gdbus`, `canberra-gtk-play` or `paplay` | The timer pane, at time up or when you close it early. The chime only with "focus sound on" |
@@ -181,8 +186,6 @@ Your chat still goes to your model provider, as any chat does. That covers your 
 **To remove everything:** uninstall the plugin, delete the data folder, and undo any optional setup. `__pycache__` sits inside the skill folder, so it goes with it.
 
 More: [Your files](#your-files) and [Permission prompts](#permission-prompts).
-
-**Open sessions:** for "where was I?" and "what's still open?", the script runs `claude agents --json` and reads the names and states. It saves none of them.
 
 ## What you can say
 

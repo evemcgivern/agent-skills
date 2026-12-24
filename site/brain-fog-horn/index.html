@@ -97,6 +97,8 @@ details[open] > summary { border-bottom: 1px solid var(--line); }
   <ul>
     <li><strong>Catches ideas:</strong> type <code>idea: ...</code></li>
     <li><strong>Finds your place:</strong> "where was I?"</li>
+    <li><strong>Shows what is still running:</strong> "what's still open?" (Claude Code)</li>
+    <li><strong>Starts work you don't watch:</strong> <code>/fog-bg TASK</code>, or <code>/fog-bg --repo NAME TASK</code> for another project (Claude Code)</li>
     <li><strong>Picks your top 3:</strong> "show my top 3"</li>
     <li><strong>Says it again in plain words:</strong> <a href="#simpler">"simpler"</a></li>
     <li><strong>Helps you choose:</strong> "decide on #12, #15" and "show me the plan"</li>
@@ -266,6 +268,9 @@ scripts/install.sh --target codex brain-fog-horn</code></pre>
   <h3>Run</h3>
   <div class="wide"><table>
     <tr><th scope="col">What</th><th scope="col">Who, and when</th></tr>
+    <tr><td><code>claude agents --json</code></td><td>The script, for "where was I?" and "what's still open?". It saves none of it</td></tr>
+    <tr><td><code>claude --bg</code>, with your task as the new session's first message</td><td>Only when you type <code>/fog-bg</code>. The new session sends it to your model provider. In a git project this adds a worktree and a branch, which stay until you remove the session with <code>claude rm</code></td></tr>
+    <tr><td><code>git</code>, to check the project</td><td>Only <code>/fog-bg</code></td></tr>
     <tr><td>A program that opens a pane or window: <code>tmux</code>, <code>osascript</code>, <code>open</code>, <code>wezterm</code>, <code>kitty</code>, <code>wt.exe</code>, <code>cmd.exe</code> (with <code>wsl.exe</code> inside WSL), <code>gnome-terminal</code>, <code>konsole</code>, <code>x-terminal-emulator</code> or <code>xterm</code></td><td>The script, only for a break or timer, and only if the program is there. The older Windows console gets a new window with no helper program</td></tr>
     <tr><td>Python with <code>pane.py</code>, in the new pane</td><td>The pane or launcher. On macOS the launcher also sets the window size</td></tr>
     <tr><td>A notification or chime: <code>osascript</code>, <code>afplay</code>, <code>powershell.exe</code>, <code>notify-send</code>, <code>gdbus</code>, <code>canberra-gtk-play</code> or <code>paplay</code></td><td>The timer pane, at time up or when you close it early. The chime only with "focus sound on"</td></tr>
