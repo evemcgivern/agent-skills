@@ -1,5 +1,12 @@
 # Changelog: brain-fog-horn
 
+## [0.6.0](https://github.com/evemcgivern/agent-skills/compare/brain-fog-horn-v0.5.0...brain-fog-horn-v0.6.0) (2026-12-24)
+
+
+### Features
+
+* **fog:** add /fog-bg and open session list ([#182](https://github.com/evemcgivern/agent-skills/issues/182)) ([4009cab](https://github.com/evemcgivern/agent-skills/commit/4009cab861d0b9185127d0eaf945ce60d64e6a60)), refs [#181](https://github.com/evemcgivern/agent-skills/issues/181)
+
 ## [0.5.0](https://github.com/evemcgivern/agent-skills/compare/brain-fog-horn-v0.4.0...brain-fog-horn-v0.5.0) (2026-12-10)
 
 
