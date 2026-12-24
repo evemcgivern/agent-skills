@@ -177,6 +177,12 @@
       "version-file": "VERSION",
       "changelog-path": "CHANGELOG.md"
     },
+    "plugins/engineering-practices/skills/edd": {
+      "release-type": "simple",
+      "package-name": "edd",
+      "version-file": "VERSION",
+      "changelog-path": "CHANGELOG.md"
+    },
     "plugins/engineering-practices/skills/launch-chrome-debug": {
       "release-type": "simple",
       "package-name": "launch-chrome-debug",

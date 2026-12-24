@@ -28,6 +28,7 @@
   "plugins/fog-study/skills/fog-study": "0.3.0",
   "plugins/engineering-practices/skills/audit-background-processes": "0.3.0",
   "plugins/engineering-practices/skills/background-jobs": "0.3.0",
+  "plugins/engineering-practices/skills/edd": "0.1.0",
   "plugins/engineering-practices/skills/launch-chrome-debug": "0.3.0",
   "plugins/engineering-practices/skills/llm-engineer": "0.3.0",
   "plugins/engineering-practices/skills/review-older-issues": "0.3.0",
