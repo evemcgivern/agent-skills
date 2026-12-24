@@ -182,6 +182,8 @@ Your chat still goes to your model provider, as any chat does. That covers your 
 
 More: [Your files](#your-files) and [Permission prompts](#permission-prompts).
 
+**Open sessions:** for "where was I?" and "what's still open?", the script runs `claude agents --json` and reads the names and states. It saves none of them.
+
 ## What you can say
 
 <details>
@@ -231,9 +233,11 @@ Some words work only as the **whole message**, and only right after a box. This 
 | Close things | "that one's done" | Closes the item you just talked about | Checking items off. Evidence: expert opinion |
 | Close things | "drop idea" | Drops an idea you no longer want | Discarding. No source listed |
 | Close things | "waiting on NAME for THING" | Adds a line under "Waiting on someone else" | Writing things down. Evidence: a review of memory aids, not ADHD-specific |
+| Sessions | "what's still open?" or "what's still active?" (Claude Code) | Lists the Claude Code sessions that are open now, from `claude agents --json`: blocked first, idle last. "where was I?" also shows them under OPEN NOW | (controls) Seeing what is open |
 | Sessions | "list my sessions" | Shows recent sessions and what they need | (controls) Seeing what is open |
 | Sessions | "list the last two weeks of sessions" | Shows sessions of the last 14 days | (controls) Seeing what is open |
 | Sessions | "list every session" | Shows the whole of a list that stopped at 5 | (controls) Seeing what is open |
+| Sessions | `/fog-bg TASK` or `/fog-bg --repo NAME TASK` (Claude Code only) | Starts a named background session for the task. The agent picks the name. `--repo` starts it in another git project, found by folder name beside this folder or above it, or by full path. Claude Code must already trust that folder. In a git project it works in its own worktree, from your current commit. It does not see uncommitted changes. See your background sessions with `claude agents`. A "don't merge" in the task is an instruction, not a block | No source listed |
 | Decide | "decide on #12, #15 and #20" | Looks each one up, reads only. Then asks one question per item, 4 at most at a time. Each opens with a plain sentence on what it is and what happens if it waits. You get 3 options, the best one first, and "Other". Then, if a pick means work now, it asks: do those, save the list for later, or nothing. No work starts until you pick. | Plain words in place of numbers, so you do not have to remember what is behind each one. No research behind it |
 | Plan | "show me the plan" | The agent replies "Order from here:" and at most 5 numbered steps for the work under way. A finished step stays in the list with ✅. The current one says "Now:", and one that needs you says "Your turn:". No step has both. No file is written and no command runs. With nothing under way, it asks what you want to plan | No research behind it |
 | Plan | "show the plan as you go", then "stop showing the plan" | Off until you ask. Each time the agent finishes a step, its reply ends with the same list as "show me the plan". It is an instruction to the agent, so it can be missed. It lasts only for the session. A very long session may lose it: say the phrase again. No list is added after a box. Not tried in Codex | No research behind it |

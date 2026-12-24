@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import fogfile  # noqa: E402
+import live  # noqa: E402
 import sessions  # noqa: E402
 
 if __name__ == "__main__":  # focus.py imports "fog": give it this module, one Refused
@@ -64,6 +65,7 @@ REQUEST = "needs you to do something"
 # What the user can say in place of a command line. SKILL.md maps each one.
 SAY_ALL = 'say "show the whole board"'
 SAY_OLDER = 'say "show the older questions"'
+SAY_OPEN = 'say "what\'s still open?"'
 SAY_SESSIONS = 'say "list the last two weeks of sessions"'
 SAY_IDEAS = 'say "show my ideas"'
 IDEAS_SHOWN = 3
@@ -794,6 +796,16 @@ def cmd_sessions(args):
             bullets(lines, args.full, "list every session") or [empty])
 
 
+def cmd_open(args):
+    rows = live.open_sessions()
+    if rows is None:
+        return {"open": None}, ["Claude Code could not be asked which sessions are open."]
+    data = {"open": [{"name": n, "state": s, "kind": k} for n, s, k in rows]}
+    lines = [plain(live.row_text(*row)) for row in rows]
+    return data, ([f"{len(rows)} open in Claude Code now:"] + bullets(lines, True, "")
+                  if rows else ["No Claude Code sessions are open."])
+
+
 def since(info: sessions.SessionInfo) -> str:
     return f"{datetime.fromtimestamp(info.last_at):%Y-%m-%d %H:%M}"
 
@@ -1163,8 +1175,11 @@ def cmd_board(args):
         also.append(SESSION_NOTE)
     if assigned is None:
         also.append(f"Numbers are off: {NUMBERS} in the data folder could not be used.")
+    # "Where was I?" also says what is still running.
+    running = live.open_sessions() if args.ideas and not about else None
     sections = [(title, rows) for title, rows in (
         ("NEEDS YOU", needs),
+        ("OPEN NOW", live.board_rows(running or [], SAY_OPEN)),
         ("WAITING ON SOMEONE ELSE", [other_row(item) for item in full_others]),
         ("FINISHED", [log_row(info) for info in full_done]),
         ("NOT TODAY", [file_row(item) for item in full_later]
@@ -1543,6 +1558,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_argument("--all", action="store_true", help="show the short list")
     sub = command("recent", cmd_recent, "show the last messages of one board item")
     sub.add_argument("target", help="a board number, or words from its topic")
+    command("open", cmd_open, "show the Claude Code sessions that are open now")
     sub = command("sessions", cmd_sessions, "show recent sessions")
     sub.add_argument("--hours", type=float, default=24)
     sub.add_argument("--full", action="store_true", help="not only the newest five")
