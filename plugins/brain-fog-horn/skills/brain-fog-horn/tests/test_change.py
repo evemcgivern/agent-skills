@@ -209,7 +209,7 @@ class WhatYouCanSay(Base):
         self.assertEqual(lines.count("| **Area** | **Command** | **What it does** | **Technique** |"), 1)
         self.assertNotIn("\n### ", text)
         rows = [x for x in lines if x.startswith("| ") and not x.startswith("| **Area**")]
-        self.assertEqual(len(rows), 51)
+        self.assertEqual(len(rows), 53)
         self.assertTrue(all(len(x.split(" | ")) == 4 for x in rows))
         for area in ("Save ideas", "See ideas", "Board", "Top 3", "Check-ins",
                      "Close things", "Sessions", "Tips", "Breaks", "Focus", "Cleanup"):

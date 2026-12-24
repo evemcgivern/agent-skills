@@ -1,6 +1,6 @@
 ---
 name: brain-fog-horn
-description: 'Ideas, waiting board and rewrites. Use when a message starts with "idea:", or the user says "save that idea", "show my ideas", "show every idea", "list every session", "where was I?", "what was I doing?", "I''m lost", "what next?", "refresher", "catch me up", "sort me out", "where did I get to?", "I''ve lost the plot", "what''s waiting on me?", "show the board", "show the whole board", "show the older questions", "list my sessions", "list the last two weeks of sessions", "how do I get back to it?", "waiting on <person> for <thing>", "that one''s done", "done 2", "not today 2", "show my top 3", "change my top 3", "top of mind: X", "stop showing my top 3", "check in every 45 minutes", "stop check-ins", "give me a tip", "show all tips", "step done", "stop steps", "focus sound on", "focus sound off", "decide on <issues>", "done with idea", "drop idea", "simpler" or "explain like I''m 10" (each the whole message only). Not for "what was I working on?", "orient", work plans, GitHub issue tracking or brainstorming.'
+description: 'Ideas, board. Use when a message starts with "idea:", or says "save that idea", "show my ideas", "show every idea", "list every session", "where was I?", "what was I doing?", "I''m lost", "what next?", "refresher", "catch me up", "sort me out", "where did I get to?", "I''ve lost the plot", "what''s waiting on me?", "show the board", "show the whole board", "show the older questions", "list my sessions", "what''s still open?", "list the last two weeks of sessions", "how do I get back to it?", "waiting on <person> for <thing>", "that one''s done", "done 2", "not today 2", "show my top 3", "change my top 3", "top of mind: X", "stop showing my top 3", "check in every 45 minutes", "stop check-ins", "give me a tip", "show all tips", "step done", "stop steps", "focus sound on", "focus sound off", "decide on <issues>", "done with idea", "drop idea", "simpler" or "explain like I''m 10" (each the whole message only). Not for "what was I working on?", "orient", work plans, GitHub issue tracking or brainstorming.'
 allowed-tools:
   - Bash(python3 -I "${CLAUDE_SKILL_DIR}/scripts/fog.py" *)
   - Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/fog.py" *)
@@ -44,6 +44,7 @@ python3 -I "${CLAUDE_SKILL_DIR}/scripts/fog.py" idea -- 'TEXT'
 | "show the whole board" | `board --all` |
 | "show the older questions" | `board --older` |
 | "list my sessions" | `sessions` |
+| "what's still open?", "what's still active?" | `open` |
 | "list the last two weeks of sessions" | `sessions --hours 336` |
 | "waiting on NAME for THING" | `wait-other --who 'NAME' -- 'TOPIC' 'THING'` |
 | "that one's done", "done with idea" | `close --done -- ID` (idea) or `board-done -- ID` (board line) |
