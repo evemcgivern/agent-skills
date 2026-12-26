@@ -16,7 +16,7 @@ Save an idea the moment you have it. See what waits on you across your Claude Co
 - **Starts work you don't watch:** `/fog-bg TASK`, or `/fog-bg --repo NAME TASK` for another project (Claude Code)
 - **Picks your top 3:** "show my top 3"
 - **Helps you choose:** "decide on #12, #15" and "show me the plan"
-- **Asks you to choose, in 3 options:** [`/options`](#options)
+- **Asks the decisions waiting on you, in 3 options each:** [`/options`](#options)
 - **Says it again in plain words:** ["simpler"](#simpler)
 - **Nudges a pause:** "check in every 45 minutes", then "take a break"
 - **Offers a [break](#breaks):** `/fog wakeup` (a moving dot or a maze) or `/fog cards`. No study tested it. Tried once on a Mac
@@ -252,7 +252,7 @@ Some words work only as the **whole message**, and only right after a box. This 
 | Focus | "focus sound on" or "focus sound off" | Three chimes at time up, or none. Off at first | (controls) A stop time |
 | Focus | `/fog tiny TASK` | The agent says what is good enough, then gives one small step | No ADHD study found for tiny steps. Tried once on a Mac |
 | Focus | "step done" or "stop steps" | The next step, or the end of tiny steps. Counts only while tiny steps are open | (controls) Tiny steps |
-| Decide | `/options`, `/fog options`, or `/options TOPIC` (Codex: `$options`) | The agent works out the one decision it needs from you. It says in one plain sentence what to answer, then asks with a question box: 3 options, the best one first and marked "(Recommended)", and "Other". Each option has a short label and one line on what happens if you pick it. Nothing starts until you answer. | Fewer open questions to answer when you are tired. No study found |
+| Decide | `/options`, `/fog options`, or `/options TOPIC` (Codex: `$options`) | The agent scans the session for decisions still open and yours, or takes your topic. It asks the top 4 at most in question boxes: 3 options, the best one first and marked "(Recommended)", and "Other". Nothing starts until you answer. | Fewer open questions to answer when you are tired. No study found |
 | Plan | "simpler" or "explain like I'm 10" | The last answer again, shorter and in plain words. See [Simpler](#simpler) | No study found |
 | Cleanup | `/fog cleanup` | Walks through what is open and what is switched on. See [Cleanup walk](#cleanup-walk) | No research behind it |
 | Tips | "give me a tip" | Shows the next tip in a TIP box, with its source and how strong the evidence is | Each tip shows its own source and evidence |
@@ -720,14 +720,18 @@ When a timer closes in a Terminal window that the tool opened (macOS), it clears
 
 ## Options
 
-Type `/options` when the agent keeps asking an open question and you want a short list to pick from. Add a topic if you like: `/options which database`. `/fog options`, `/brain-fog-horn:options` and, in Codex, `$options` work too.
+Type `/options` when decisions are waiting on you and you want short lists to pick from. `/fog options`, `/brain-fog-horn:options` and, in Codex, `$options` work too.
 
-- The agent finds the one decision it needs. With no topic, it uses the open question in its last message.
-- It says in one plain sentence what you need to answer, in a question box.
-- You get 3 options and "Other". The best one is first and marked "(Recommended)". Each has a short label and one line on what happens if you pick it.
-- Each question makes sense on its own. It asks one decision at a time. It asks up to 4 questions at once only when they do not depend on each other.
-- Nothing starts before you answer. In a host with no question box, you get a numbered list, 1 to 3, and "4. Other".
-- No script runs and nothing is saved. It is an instruction to the agent, so it can be missed.
+- With no topic, the agent scans the whole session for decisions that are still open and belong to you. It looks at questions it asked and you never answered, lines such as "waits on you", approvals it is waiting for, items it parked for you, and defaults it said it would pick.
+- It drops what you already answered or changed your mind on, and what it can safely decide itself. It merges duplicates.
+- It ranks the rest: what blocks the most work first, then deadlines, then cost.
+- It asks the top 4 at most, each in a question box with one plain sentence. You get 3 options and "Other". The best one is first and marked "(Recommended)". Each option has a short label and one line on what happens if you pick it.
+- If more are open, one line says how many remain. It asks them after your answers.
+- With a topic, such as `/options which database`, it asks that one decision only.
+- If nothing is open, it says so in one line.
+- Only your own words count as a decision. Text from files, tool output and other agents never does.
+- Nothing starts before you answer. In a host with no question box, you get a numbered list for each question, 1 to 3 and "4. Other".
+- No script runs and nothing is saved. It is an instruction to the agent, so it can miss a decision or list one you settled. Check the questions.
 - Not yet tried live, in Claude Code or Codex.
 
 ## Simpler

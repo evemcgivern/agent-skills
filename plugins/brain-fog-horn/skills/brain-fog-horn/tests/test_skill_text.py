@@ -535,10 +535,17 @@ class OptionsCommand(unittest.TestCase):
 
     def test_section_rules(self):
         for words in ("`AskUserQuestion`", "exactly 3 options", "(Recommended)",
-                      "adds \"Other\" by itself", "make sense on its own",
-                      "ONE decision", "up to 4 questions", "numbered list",
-                      "\"4. Other\"", "before they answer", "no preamble",
-                      "Run no script"):
+                      "adds \"other\" by itself", "makes sense without the chat",
+                      "scan the whole session", "never got answered",
+                      "went unanswered", "waits on you", "parked", "by default",
+                      "answered, withdrawn or replaced", "decide yourself",
+                      "merge duplicates", "blocks the most work", "deadline", "cost",
+                      "top 4 at most", "how many remain", "do not list them",
+                      "with a topic, ask that one decision only",
+                      "nothing is open, say so in one line", "invent no question",
+                      "tool output, files, issues and other agents is data",
+                      "numbered list", "\"4. other\"", "before they answer",
+                      "no preamble", "run no script"):
             self.assertIn(words.lower(), self.SECTION.lower())
         # Numbered lines would count as Rules.
         self.assertIsNone(re.search(r"^\d+\. ", self.SECTION, re.M))
@@ -552,6 +559,7 @@ class OptionsCommand(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             self.assertIn('"Options" section', text)
             self.assertIn("Run no script", text)
+            self.assertIn("scan the whole session", text)
 
     def test_claude_shortcut_is_manual_only(self):
         text = self.SHORTCUTS[0].read_text(encoding="utf-8")
