@@ -18,6 +18,7 @@ What it does:
 - Lists the Claude Code sessions still open when you ask "what's still open?"
 - Starts a named background session with `/fog-bg TASK`, or `/fog-bg --repo NAME TASK` for another project (Claude Code only)
 - Lists your top 3 when you say "show my top 3"
+- Asks the decisions waiting on you, with 3 options each, when you type `/options`. Not yet tried live
 - Saves your next step when you type `next: ...`
 - Checks in about your energy, only after you turn check-ins on
 - Opens a moving dot, a maze or three cards (`/fog wakeup`, `/fog cards`) for a short change of activity
@@ -74,10 +75,29 @@ Install in the Claude Code CLI:
 2. `claude plugin install engineering-practices@evemcgivern-skills`
 3. Start a new session.
 
+## loose-ends
+
+What it does:
+
+- Collects the notes agents leave at the end of their replies, such as "Noticed X. Did not touch it" or "Not checked: Y"
+- Checks each note against the code and issues as they are now
+- Makes the small safe fixes, and leaves them uncommitted
+- Asks about the rest in one go. Deleting, sending, publishing, merging, deploying and spending always need a new yes
+- Remembers what was settled, so a note does not come back
+
+It reads Claude Code and Codex session logs on your computer. The notes it shows can hold private text, and they go to your model provider. It has been tried in Claude Code on macOS. It has not been run inside Codex, on Windows or on Linux. In the Claude app and ChatGPT it covers the current conversation only.
+
+Install in the Claude Code CLI:
+
+1. `claude plugin marketplace add evemcgivern/agent-skills`
+2. `claude plugin install agent-workflow@evemcgivern-skills`
+3. Start a new session, then type `/agent-workflow:loose-ends`.
+
 ## Source
 
 - [GitHub repository](https://github.com/evemcgivern/agent-skills): source, install steps and license
 - [brain-fog-horn README](https://github.com/evemcgivern/agent-skills/blob/main/plugins/brain-fog-horn/skills/brain-fog-horn/README.md): full phrase list, files it touches, known limits
 - [fog-study README](https://github.com/evemcgivern/agent-skills/blob/main/plugins/fog-study/skills/fog-study/README.md): what you can say, files it touches, known limits
 - [edd README](https://github.com/evemcgivern/agent-skills/blob/main/plugins/engineering-practices/skills/edd/README.md): what it needs, what was tried, known limits
+- [loose-ends README](https://github.com/evemcgivern/agent-skills/blob/main/plugins/agent-workflow/skills/loose-ends/README.md): what it asks about, script commands, what was tried, known limits
 - [brain-fog-horn sources](https://github.com/evemcgivern/agent-skills/blob/main/plugins/brain-fog-horn/skills/brain-fog-horn/SOURCES.md): research behind the tips and how strong it is
