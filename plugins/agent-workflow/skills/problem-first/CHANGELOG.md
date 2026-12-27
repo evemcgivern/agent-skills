@@ -1,5 +1,12 @@
 # Changelog: problem-first
 
+## [0.5.0](https://github.com/evemcgivern/agent-skills/compare/problem-first-v0.4.0...problem-first-v0.5.0) (2026-12-27)
+
+
+### Features
+
+* **agent-workflow:** add loose-ends skill ([#192](https://github.com/evemcgivern/agent-skills/issues/192)) ([edb6ca4](https://github.com/evemcgivern/agent-skills/commit/edb6ca4dd22015c6fc3e2027e9097ffec6c66f78)), refs [#191](https://github.com/evemcgivern/agent-skills/issues/191)
+
 ## [0.4.0](https://github.com/evemcgivern/agent-skills/compare/problem-first-v0.3.0...problem-first-v0.4.0) (2026-12-14)
 
 

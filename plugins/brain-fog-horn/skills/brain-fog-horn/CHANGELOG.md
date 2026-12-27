@@ -1,5 +1,12 @@
 # Changelog: brain-fog-horn
 
+## [0.7.0](https://github.com/evemcgivern/agent-skills/compare/brain-fog-horn-v0.6.0...brain-fog-horn-v0.7.0) (2026-12-27)
+
+
+### Features
+
+* **brain-fog-horn:** add /options command ([#189](https://github.com/evemcgivern/agent-skills/issues/189)) ([0e653f9](https://github.com/evemcgivern/agent-skills/commit/0e653f9d635242a7244786977ca95c244b9d174f))
+
 ## [0.6.0](https://github.com/evemcgivern/agent-skills/compare/brain-fog-horn-v0.5.0...brain-fog-horn-v0.6.0) (2026-12-24)
 
 

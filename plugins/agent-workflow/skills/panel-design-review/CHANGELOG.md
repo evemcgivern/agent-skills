@@ -1,5 +1,12 @@
 # Changelog: panel-design-review
 
+## [0.3.0](https://github.com/evemcgivern/agent-skills/compare/panel-design-review-v0.2.0...panel-design-review-v0.3.0) (2026-12-27)
+
+
+### Features
+
+* **agent-workflow:** add loose-ends skill ([#192](https://github.com/evemcgivern/agent-skills/issues/192)) ([edb6ca4](https://github.com/evemcgivern/agent-skills/commit/edb6ca4dd22015c6fc3e2027e9097ffec6c66f78)), refs [#191](https://github.com/evemcgivern/agent-skills/issues/191)
+
 ## [0.2.0](https://github.com/evemcgivern/agent-skills/compare/panel-design-review-v0.1.0...panel-design-review-v0.2.0) (2026-12-14)
 
 
