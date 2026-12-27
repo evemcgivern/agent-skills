@@ -55,6 +55,12 @@
       "codex_chatgpt": {"codex": {"level": "full", "note": "Checks git and GitHub state and reads AGENTS.md for the project name."}, "chatgpt": {"level": "partial", "note": "In ChatGPT the conversation sections work, but there is no git or GitHub state."}},
       "other": {"level": "full", "note": "Checks git and GitHub state and reads CLAUDE.md, AGENTS.md or GEMINI.md, whichever exists."}
     },
+    "loose-ends": {
+      "plugin": "agent-workflow",
+      "claude": {"code": {"level": "full", "note": "Reads Claude Code and Codex session logs, then checks each note against your repo."}, "app": {"level": "partial", "note": "In the Claude app it can only go through the current conversation."}},
+      "codex_chatgpt": {"codex": {"level": "partial", "note": "The script reads Codex logs, but the skill has not been run inside Codex yet."}, "chatgpt": {"level": "partial", "note": "In ChatGPT it can only go through the current conversation."}},
+      "other": {"level": "partial", "note": "The log scan reads only Claude Code and Codex session logs; other agents cover the current session."}
+    },
     "mission": {
       "plugin": "agent-workflow",
       "claude": {"code": {"level": "full", "note": "Works on macOS or Linux with python3 and git."}, "app": {"level": "no", "note": "The Claude app has no git worktree and keeps no state between sessions."}},

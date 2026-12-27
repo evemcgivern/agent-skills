@@ -6,6 +6,7 @@
   "plugins/agent-workflow/skills/fable-chief-agent": "0.4.0",
   "plugins/agent-workflow/skills/goal-checklist": "0.4.0",
   "plugins/agent-workflow/skills/handoff": "0.5.0",
+  "plugins/agent-workflow/skills/loose-ends": "0.1.0",
   "plugins/agent-workflow/skills/mission": "0.4.0",
   "plugins/agent-workflow/skills/orchestrator": "0.3.0",
   "plugins/agent-workflow/skills/panel-design-review": "0.2.0",

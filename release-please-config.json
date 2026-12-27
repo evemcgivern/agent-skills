@@ -45,6 +45,12 @@
       "version-file": "VERSION",
       "changelog-path": "CHANGELOG.md"
     },
+    "plugins/agent-workflow/skills/loose-ends": {
+      "release-type": "simple",
+      "package-name": "loose-ends",
+      "version-file": "VERSION",
+      "changelog-path": "CHANGELOG.md"
+    },
     "plugins/agent-workflow/skills/mission": {
       "release-type": "simple",
       "package-name": "mission",
