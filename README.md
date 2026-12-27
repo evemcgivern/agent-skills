@@ -28,7 +28,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 `.agents/skills` is read by Codex, Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot, OpenCode and Windsurf; Claude Code reads `.claude/skills` instead, and Cline reads `.cline/skills` or `.claude/skills`. Antigravity CLI replaced Gemini CLI for unpaid and Google One users on 2026-06-18.
 
 <details>
-<summary><b>All 45 skills</b> (✔ full, ◐ partial, ✖ no)</summary>
+<summary><b>All 47 skills</b> (✔ full, ◐ partial, ✖ no)</summary>
 
 | Skill | Plugin | Claude Code | Claude app | Codex | ChatGPT | Other agents |
 |---|---|:-:|:-:|:-:|:-:|:-:|
@@ -39,6 +39,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 | [`fable-chief-agent`](plugins/agent-workflow/skills/fable-chief-agent/README.md) | agent-workflow | ✔ | ✖ | ✔ | ✖ | ◐ |
 | [`goal-checklist`](plugins/agent-workflow/skills/goal-checklist/README.md) | agent-workflow | ✔ | ◐ | ✔ | ◐ | ✔ |
 | [`handoff`](plugins/agent-workflow/skills/handoff/README.md) | agent-workflow | ✔ | ◐ | ✔ | ◐ | ✔ |
+| [`loose-ends`](plugins/agent-workflow/skills/loose-ends/README.md) | agent-workflow | ✔ | ◐ | ◐ | ◐ | ◐ |
 | [`mission`](plugins/agent-workflow/skills/mission/README.md) | agent-workflow | ✔ | ✖ | ✔ | ✖ | ✔ |
 | [`orchestrator`](plugins/agent-workflow/skills/orchestrator/README.md) | agent-workflow | ✔ | ✖ | ◐ | ✖ | ◐ |
 | [`panel-design-review`](plugins/agent-workflow/skills/panel-design-review/README.md) | agent-workflow | ✔ | ✖ | ◐ | ✖ | ◐ |
@@ -134,7 +135,7 @@ These agents load `SKILL.md` folders directly. Copy the whole skill folder to th
 - Windsurf: `<repo>/.agents/skills/<skill>/`.
 - Cline: `<repo>/.cline/skills/<skill>/`, `<repo>/.claude/skills/<skill>/` or `~/.cline/skills/<skill>/`.
 
-Eight skills have limits in these agents (agent-doctor, brain-fog-horn, efficient-frontier-routing, fable-chief-agent, fog-study, orchestrator, panel-design-review, stay-within-limits); see [Compatibility](#compatibility).
+Nine skills have limits in these agents (agent-doctor, brain-fog-horn, efficient-frontier-routing, fable-chief-agent, fog-study, loose-ends, orchestrator, panel-design-review, stay-within-limits); see [Compatibility](#compatibility).
 </details>
 
 <details>
@@ -171,7 +172,7 @@ Check out others at [stylusnexus/agent-plugins](https://github.com/stylusnexus/a
 
 ### `agent-workflow`
 
-Working habits for coding agents: model routing, background dispatching, status recaps, usage-limit pacing, goal tracking, handoffs, onboarding briefings, prompt tuning, problem framing, and agent-setup checks.
+Working habits for coding agents: model routing, background dispatching, status recaps, usage-limit pacing, goal tracking, leftover follow-up, handoffs, onboarding briefings, prompt tuning, problem framing, and agent-setup checks.
 
 - [`agent-doctor`](plugins/agent-workflow/skills/agent-doctor/README.md) v0.4.0 — Inspects a project's discovered agent instructions (AGENTS.md, CLAUDE.md, GEMINI.md) and skill definitions for static wiring problems, without loading, changing, or enabling them, and reports which installed skills are rarely or never called in local session logs.
 - [`ambition`](plugins/agent-workflow/skills/ambition/README.md) v0.3.0 — Reconsiders a project or shelved idea against current capabilities, proposes three ambitious outcomes, and designs an experiment for the hardest uncertainty.
@@ -180,6 +181,7 @@ Working habits for coding agents: model routing, background dispatching, status 
 - [`fable-chief-agent`](plugins/agent-workflow/skills/fable-chief-agent/README.md) v0.3.0 — Makes the most expensive model in a session the senior decision-maker, keeping its reasoning for intent, architecture, decomposition, tradeoffs, final review, and synthesis while cheaper agents handle discovery, implementation, tests, logs, and verification.
 - [`goal-checklist`](plugins/agent-workflow/skills/goal-checklist/README.md) v0.3.0 — Tracks a multi-issue goal as a one-line progress strip: seeds a checklist from issue numbers, adds or drops items, marks state, syncs merged vs shipped from git, and re-emits status unprompted as work advances.
 - [`handoff`](plugins/agent-workflow/skills/handoff/README.md) v0.3.0 — Writes a copy-pasteable handoff prompt that lets a fresh session of your agent (Claude Code, Codex, Gemini CLI and others) resume the current work cold.
+- [`loose-ends`](plugins/agent-workflow/skills/loose-ends/README.md) v0.1.0 — Collects the notes agents leave at the end of their replies ("Noticed X, did not touch it", "Not checked: Y"), checks each against the code and issues, settles the safe ones, and asks about the rest once.
 - [`mission`](plugins/agent-workflow/skills/mission/README.md) v0.3.0 — Persist a small, worktree-bound mission record across agent sessions: outcome, constraints, milestones, decisions, next action, and hashed evidence files.
 - [`orchestrator`](plugins/agent-workflow/skills/orchestrator/README.md) v0.2.0 — Turns the main session into a dispatcher that stays free where the host allows: it sends each task to a subagent, in the background where the host can, with a self-contained brief, tracks them in a ledger, checks each result, and reports in a few lines.
 - [`panel-design-review`](plugins/agent-workflow/skills/panel-design-review/README.md) v0.1.0 — Reviews a design before you build it, with you in control: facts check against the real system, one design agent, an adversarial attack, your questions in batches, a spot-check, and filing only when you authorise. A full panel of specialists runs only on request and uses many more tokens.
