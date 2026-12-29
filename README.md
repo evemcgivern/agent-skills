@@ -1,7 +1,7 @@
 # Eve McGivern's Agent Skills
 
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-48-blue.svg)](#compatibility)
+[![Skills](https://img.shields.io/badge/skills-49-blue.svg)](#compatibility)
 [![Skills.sh directory](https://img.shields.io/badge/Skills.sh-listed-black.svg)](https://skills.sh/evemcgivern/agent-skills)
 [![CI](https://github.com/evemcgivern/agent-skills/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/evemcgivern/agent-skills/actions/workflows/validate.yml)
 [![Latest skill release](https://img.shields.io/github/v/release/evemcgivern/agent-skills?label=latest%20skill%20release)](https://github.com/evemcgivern/agent-skills/releases)
@@ -28,7 +28,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 `.agents/skills` is read by Codex, Gemini CLI, Antigravity CLI, Cursor, GitHub Copilot, OpenCode and Windsurf; Claude Code reads `.claude/skills` instead, and Cline reads `.cline/skills` or `.claude/skills`. Antigravity CLI replaced Gemini CLI for unpaid and Google One users on 2026-06-18.
 
 <details>
-<summary><b>All 48 skills</b> (✔ full, ◐ partial, ✖ no)</summary>
+<summary><b>All 49 skills</b> (✔ full, ◐ partial, ✖ no)</summary>
 
 | Skill | Plugin | Claude Code | Claude app | Codex | ChatGPT | Other agents |
 |---|---|:-:|:-:|:-:|:-:|:-:|
@@ -46,6 +46,7 @@ Every skill README shows three badges, one per group of hosts. The first two spl
 | [`problem-first`](plugins/agent-workflow/skills/problem-first/README.md) | agent-workflow | ✔ | ✔ | ✔ | ✔ | ✔ |
 | [`quick-recap`](plugins/agent-workflow/skills/quick-recap/README.md) | agent-workflow | ✔ | ◐ | ✔ | ◐ | ✔ |
 | [`sonnet-prompt-improver`](plugins/agent-workflow/skills/sonnet-prompt-improver/README.md) | agent-workflow | ✔ | ✔ | ✔ | ✔ | ✔ |
+| [`relay`](plugins/agent-workflow/skills/relay/README.md) | agent-workflow | ✔ | ✖ | ◐ | ✖ | ✖ |
 | [`stay-within-limits`](plugins/agent-workflow/skills/stay-within-limits/README.md) | agent-workflow | ✔ | ✖ | ◐ | ✖ | ◐ |
 | [`summary`](plugins/agent-workflow/skills/summary/README.md) | agent-workflow | ✔ | ◐ | ✔ | ◐ | ✔ |
 | [`up-to-speed`](plugins/agent-workflow/skills/up-to-speed/README.md) | agent-workflow | ✔ | ✔ | ✔ | ✔ | ✔ |
@@ -136,7 +137,7 @@ These agents load `SKILL.md` folders directly. Copy the whole skill folder to th
 - Windsurf: `<repo>/.agents/skills/<skill>/`.
 - Cline: `<repo>/.cline/skills/<skill>/`, `<repo>/.claude/skills/<skill>/` or `~/.cline/skills/<skill>/`.
 
-Nine skills have limits in these agents (agent-doctor, brain-fog-horn, efficient-frontier-routing, fable-chief-agent, fog-study, loose-ends, orchestrator, panel-design-review, stay-within-limits); see [Compatibility](#compatibility).
+Ten skills have limits in these agents (agent-doctor, brain-fog-horn, efficient-frontier-routing, fable-chief-agent, fog-study, loose-ends, orchestrator, panel-design-review, relay, stay-within-limits); see [Compatibility](#compatibility).
 </details>
 
 <details>
@@ -188,6 +189,7 @@ Working habits for coding agents: model routing, background dispatching, status 
 - [`panel-design-review`](plugins/agent-workflow/skills/panel-design-review/README.md) v0.4.0 — Reviews a design before you build it, with you in control: facts check against the real system, one design agent, an adversarial attack, your questions in batches, a spot-check, and filing only when you authorise. A full panel of specialists runs only on request and uses many more tokens.
 - [`problem-first`](plugins/agent-workflow/skills/problem-first/README.md) v0.6.0 — Rewrites a draft agent prompt into problem, evidence, ideas, autonomy and done criteria, so you hand over the problem instead of your solution.
 - [`quick-recap`](plugins/agent-workflow/skills/quick-recap/README.md) v0.6.0 — Defines a one-line red/yellow/green status line that ends every agent response that completes work, and how to install it as standing instructions in AGENTS.md or CLAUDE.md.
+- [`relay`](plugins/agent-workflow/skills/relay/README.md) v0.1.0 — Links local agent sessions so they swap status and hand work to each other by session name or ID.
 - [`sonnet-prompt-improver`](plugins/agent-workflow/skills/sonnet-prompt-improver/README.md) v0.7.0 — Improves a prompt, system prompt, agent definition or skill for Claude Sonnet 5.5 by applying problem-first framing, adding only the Sonnet 5.5 fixes that match an observed symptom, and suggesting effort and thinking settings.
 - [`stay-within-limits`](plugins/agent-workflow/skills/stay-within-limits/README.md) v0.6.0 — Keeps long-running or parallel agent work inside 5-hour and weekly usage limits by running work in bounded waves, checking usage between waves, pausing at 95%, and resuming only after the window resets.
 - [`summary`](plugins/agent-workflow/skills/summary/README.md) v0.2.0 — Explains a GitHub issue or pull request in at most six plain lines: what it is, who notices, its state, how bad it is and the next action. Read-only. Needs the GitHub CLI.

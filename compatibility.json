@@ -15,287 +15,1274 @@
   "skills": {
     "agent-doctor": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Scans your project and reads Claude Code session logs."}, "app": {"level": "no", "note": "The Claude app has no access to your project or session logs."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Scans your project and reads Codex session logs; Codex call counts are a best-effort estimate."}, "chatgpt": {"level": "no", "note": "ChatGPT has no access to your project or session logs."}},
-      "other": {"level": "partial", "note": "The usage report reads only Claude Code and Codex session logs."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Scans your project and reads Claude Code session logs."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app has no access to your project or session logs."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Scans your project and reads Codex session logs; Codex call counts are a best-effort estimate."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT has no access to your project or session logs."
+        }
+      },
+      "other": {
+        "level": "partial",
+        "note": "The usage report reads only Claude Code and Codex session logs."
+      }
     },
     "ambition": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Advisory reasoning from your files or a description of the project."}, "app": {"level": "full", "note": "Works from a description or uploaded files."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Advisory reasoning from your files or a description of the project."}, "chatgpt": {"level": "full", "note": "Works from a description or uploaded files."}},
-      "other": {"level": "full", "note": "Advisory reasoning with nothing host-specific."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Advisory reasoning from your files or a description of the project."
+        },
+        "app": {
+          "level": "full",
+          "note": "Works from a description or uploaded files."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Advisory reasoning from your files or a description of the project."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Works from a description or uploaded files."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Advisory reasoning with nothing host-specific."
+      }
     },
     "check-worth": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Reads the source and checks it against your repo and GitHub issues."}, "app": {"level": "partial", "note": "The Claude app can read the source but cannot check it against your repo or GitHub issues."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Works once network access is on for the GitHub CLI."}, "chatgpt": {"level": "partial", "note": "ChatGPT can read the source but cannot check it against your repo or GitHub issues."}},
-      "other": {"level": "full", "note": "Works in any local agent with git, the GitHub CLI and poppler installed."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Reads the source and checks it against your repo and GitHub issues."
+        },
+        "app": {
+          "level": "partial",
+          "note": "The Claude app can read the source but cannot check it against your repo or GitHub issues."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Works once network access is on for the GitHub CLI."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "ChatGPT can read the source but cannot check it against your repo or GitHub issues."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works in any local agent with git, the GitHub CLI and poppler installed."
+      }
     },
     "efficient-frontier-routing": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Starts each subagent on the chosen model."}, "app": {"level": "no", "note": "The Claude app has no documented subagents, so the skill can only report that it cannot route."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Codex starts subagents on a chosen model."}, "chatgpt": {"level": "no", "note": "ChatGPT has no documented subagents, so the skill can only report that it cannot route."}},
-      "other": {"level": "partial", "note": "Routes only where the agent starts subagents on a chosen model: Gemini CLI, Antigravity CLI, Cursor and OpenCode document this; GitHub Copilot, Windsurf and Cline are not verified."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Starts each subagent on the chosen model."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app has no documented subagents, so the skill can only report that it cannot route."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Codex starts subagents on a chosen model."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT has no documented subagents, so the skill can only report that it cannot route."
+        }
+      },
+      "other": {
+        "level": "partial",
+        "note": "Routes only where the agent starts subagents on a chosen model: Gemini CLI, Antigravity CLI, Cursor and OpenCode document this; GitHub Copilot, Windsurf and Cline are not verified."
+      }
     },
     "fable-chief-agent": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Delegates to subagents on Opus, Sonnet and Haiku."}, "app": {"level": "no", "note": "The Claude app has no documented subagents, so the delegation loop cannot run."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Works with the Claude tier names mapped to OpenAI models."}, "chatgpt": {"level": "no", "note": "ChatGPT has no documented subagents, so the delegation loop cannot run."}},
-      "other": {"level": "partial", "note": "Needs subagents on a chosen model: Gemini CLI, Antigravity CLI, Cursor and OpenCode document them; GitHub Copilot, Windsurf and Cline are not verified."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Delegates to subagents on Opus, Sonnet and Haiku."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app has no documented subagents, so the delegation loop cannot run."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Works with the Claude tier names mapped to OpenAI models."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT has no documented subagents, so the delegation loop cannot run."
+        }
+      },
+      "other": {
+        "level": "partial",
+        "note": "Needs subagents on a chosen model: Gemini CLI, Antigravity CLI, Cursor and OpenCode document them; GitHub Copilot, Windsurf and Cline are not verified."
+      }
     },
     "goal-checklist": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Progress strip plus --sync against git."}, "app": {"level": "partial", "note": "In the Claude app the progress strip works, but --sync cannot check git."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Works; git fetch for --sync needs network access."}, "chatgpt": {"level": "partial", "note": "In ChatGPT the progress strip works, but --sync cannot check git."}},
-      "other": {"level": "full", "note": "A plain-text strip plus git, which local agents have."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Progress strip plus --sync against git."
+        },
+        "app": {
+          "level": "partial",
+          "note": "In the Claude app the progress strip works, but --sync cannot check git."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Works; git fetch for --sync needs network access."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "In ChatGPT the progress strip works, but --sync cannot check git."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "A plain-text strip plus git, which local agents have."
+      }
     },
     "handoff": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Checks git and GitHub state and writes a prompt for a fresh session."}, "app": {"level": "partial", "note": "In the Claude app the conversation sections work, but there is no git or GitHub state."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Checks git and GitHub state and reads AGENTS.md for the project name."}, "chatgpt": {"level": "partial", "note": "In ChatGPT the conversation sections work, but there is no git or GitHub state."}},
-      "other": {"level": "full", "note": "Checks git and GitHub state and reads CLAUDE.md, AGENTS.md or GEMINI.md, whichever exists."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Checks git and GitHub state and writes a prompt for a fresh session."
+        },
+        "app": {
+          "level": "partial",
+          "note": "In the Claude app the conversation sections work, but there is no git or GitHub state."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Checks git and GitHub state and reads AGENTS.md for the project name."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "In ChatGPT the conversation sections work, but there is no git or GitHub state."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Checks git and GitHub state and reads CLAUDE.md, AGENTS.md or GEMINI.md, whichever exists."
+      }
     },
     "loose-ends": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Reads Claude Code and Codex session logs, then checks each note against your repo."}, "app": {"level": "partial", "note": "In the Claude app it can only go through the current conversation."}},
-      "codex_chatgpt": {"codex": {"level": "partial", "note": "The script reads Codex logs, but the skill has not been run inside Codex yet."}, "chatgpt": {"level": "partial", "note": "In ChatGPT it can only go through the current conversation."}},
-      "other": {"level": "partial", "note": "The log scan reads only Claude Code and Codex session logs; other agents cover the current session."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Reads Claude Code and Codex session logs, then checks each note against your repo."
+        },
+        "app": {
+          "level": "partial",
+          "note": "In the Claude app it can only go through the current conversation."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "partial",
+          "note": "The script reads Codex logs, but the skill has not been run inside Codex yet."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "In ChatGPT it can only go through the current conversation."
+        }
+      },
+      "other": {
+        "level": "partial",
+        "note": "The log scan reads only Claude Code and Codex session logs; other agents cover the current session."
+      }
     },
     "mission": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Works on macOS or Linux with python3 and git."}, "app": {"level": "no", "note": "The Claude app has no git worktree and keeps no state between sessions."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Works on macOS or Linux; state outside the workspace needs approval or --state-dir."}, "chatgpt": {"level": "no", "note": "ChatGPT has no git worktree and keeps no state between sessions."}},
-      "other": {"level": "full", "note": "Works in any local agent with python3 and git on macOS or Linux; not on native Windows."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Works on macOS or Linux with python3 and git."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app has no git worktree and keeps no state between sessions."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Works on macOS or Linux; state outside the workspace needs approval or --state-dir."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT has no git worktree and keeps no state between sessions."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works in any local agent with python3 and git on macOS or Linux; not on native Windows."
+      }
     },
     "orchestrator": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Runs subagents and long shell commands in the background, so the main thread stays free."}, "app": {"level": "no", "note": "The Claude app has no background subagents."}},
-      "codex_chatgpt": {"codex": {"level": "partial", "note": "Codex runs subagents in parallel but can hold its reply until they finish, so the main thread may block between batches."}, "chatgpt": {"level": "no", "note": "ChatGPT has no documented subagents."}},
-      "other": {"level": "partial", "note": "Works where the agent can start subagents; where it cannot run them in the background, the skill says so and runs small batches."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Runs subagents and long shell commands in the background, so the main thread stays free."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app has no background subagents."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "partial",
+          "note": "Codex runs subagents in parallel but can hold its reply until they finish, so the main thread may block between batches."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT has no documented subagents."
+        }
+      },
+      "other": {
+        "level": "partial",
+        "note": "Works where the agent can start subagents; where it cannot run them in the background, the skill says so and runs small batches."
+      }
     },
     "panel-design-review": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Runs subagents and reads the system through read-only tools."}, "app": {"level": "no", "note": "The Claude app has no subagents."}},
-      "codex_chatgpt": {"codex": {"level": "partial", "note": "Codex runs subagents in parallel but can hold its reply until they finish, so the main thread may block between steps."}, "chatgpt": {"level": "no", "note": "ChatGPT has no documented subagents."}},
-      "other": {"level": "partial", "note": "Works where the agent can start subagents and read the system; without subagents the steps run one at a time in the main session."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Runs subagents and reads the system through read-only tools."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app has no subagents."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "partial",
+          "note": "Codex runs subagents in parallel but can hold its reply until they finish, so the main thread may block between steps."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT has no documented subagents."
+        }
+      },
+      "other": {
+        "level": "partial",
+        "note": "Works where the agent can start subagents and read the system; without subagents the steps run one at a time in the main session."
+      }
     },
     "problem-first": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Pure text rewrite."}, "app": {"level": "full", "note": "Pure text rewrite."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Pure text rewrite."}, "chatgpt": {"level": "full", "note": "Pure text rewrite."}},
-      "other": {"level": "full", "note": "Pure text rewrite."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Pure text rewrite."
+        },
+        "app": {
+          "level": "full",
+          "note": "Pure text rewrite."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Pure text rewrite."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Pure text rewrite."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Pure text rewrite."
+      }
     },
     "quick-recap": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Installs the status line into CLAUDE.md or AGENTS.md."}, "app": {"level": "partial", "note": "In the Claude app the status line works, but paste the install text into project instructions yourself."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Installs the status line into AGENTS.md."}, "chatgpt": {"level": "partial", "note": "In ChatGPT the status line works, but there is no AGENTS.md to install it into."}},
-      "other": {"level": "full", "note": "A plain-text status line installed through AGENTS.md, which most local agents read."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Installs the status line into CLAUDE.md or AGENTS.md."
+        },
+        "app": {
+          "level": "partial",
+          "note": "In the Claude app the status line works, but paste the install text into project instructions yourself."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Installs the status line into AGENTS.md."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "In ChatGPT the status line works, but there is no AGENTS.md to install it into."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "A plain-text status line installed through AGENTS.md, which most local agents read."
+      }
     },
     "sonnet-prompt-improver": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Pure text rewrite aimed at prompts for Claude Sonnet 5.5."}, "app": {"level": "full", "note": "Pure text rewrite aimed at prompts for Claude Sonnet 5.5."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Runs anywhere, but the advice only helps prompts written for Claude Sonnet 5.5."}, "chatgpt": {"level": "full", "note": "Runs anywhere, but the advice only helps prompts written for Claude Sonnet 5.5."}},
-      "other": {"level": "full", "note": "Runs anywhere, but the advice only helps prompts written for Claude Sonnet 5.5."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Pure text rewrite aimed at prompts for Claude Sonnet 5.5."
+        },
+        "app": {
+          "level": "full",
+          "note": "Pure text rewrite aimed at prompts for Claude Sonnet 5.5."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Runs anywhere, but the advice only helps prompts written for Claude Sonnet 5.5."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Runs anywhere, but the advice only helps prompts written for Claude Sonnet 5.5."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Runs anywhere, but the advice only helps prompts written for Claude Sonnet 5.5."
+      }
     },
     "stay-within-limits": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Reads Claude Code usage, runs work in waves and schedules a wake-up."}, "app": {"level": "no", "note": "The Claude app has no subagents, shell or scheduled wake-up."}},
-      "codex_chatgpt": {"codex": {"level": "partial", "note": "The waves run, but the usage checks read Claude Code only, so you supply the usage numbers, and Codex has no documented scheduled wake-up."}, "chatgpt": {"level": "no", "note": "ChatGPT has no subagents, shell or scheduled wake-up."}},
-      "other": {"level": "partial", "note": "Needs subagents, a usage reading and a scheduled wake-up, and its usage checks target Claude Code only."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Reads Claude Code usage, runs work in waves and schedules a wake-up."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app has no subagents, shell or scheduled wake-up."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "partial",
+          "note": "The waves run, but the usage checks read Claude Code only, so you supply the usage numbers, and Codex has no documented scheduled wake-up."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT has no subagents, shell or scheduled wake-up."
+        }
+      },
+      "other": {
+        "level": "partial",
+        "note": "Needs subagents, a usage reading and a scheduled wake-up, and its usage checks target Claude Code only."
+      }
     },
     "up-to-speed": {
       "plugin": "agent-workflow",
-      "claude": {"code": {"level": "full", "note": "Interactive tutoring; web search is optional."}, "app": {"level": "full", "note": "Pure conversation."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Pure conversation."}, "chatgpt": {"level": "full", "note": "Pure conversation."}},
-      "other": {"level": "full", "note": "Pure conversation."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Interactive tutoring; web search is optional."
+        },
+        "app": {
+          "level": "full",
+          "note": "Pure conversation."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Pure conversation."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Pure conversation."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Pure conversation."
+      }
     },
     "access-review": {
       "plugin": "app-governance-kit",
-      "claude": {"code": {"level": "full", "note": "Read-only analysis of the exports you attach, with bundled reference files."}, "app": {"level": "full", "note": "Read-only analysis of the exports you attach, with bundled reference files."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Read-only analysis of the exports you attach, with bundled reference files."}, "chatgpt": {"level": "full", "note": "Read-only analysis of the exports you attach, with bundled reference files."}},
-      "other": {"level": "full", "note": "Nothing host-specific."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Read-only analysis of the exports you attach, with bundled reference files."
+        },
+        "app": {
+          "level": "full",
+          "note": "Read-only analysis of the exports you attach, with bundled reference files."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Read-only analysis of the exports you attach, with bundled reference files."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Read-only analysis of the exports you attach, with bundled reference files."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Nothing host-specific."
+      }
     },
     "ai-intake": {
       "plugin": "app-governance-kit",
-      "claude": {"code": {"level": "full", "note": "Conversation plus bundled templates."}, "app": {"level": "full", "note": "Conversation plus bundled templates."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Conversation plus bundled templates."}, "chatgpt": {"level": "full", "note": "Conversation plus bundled templates."}},
-      "other": {"level": "full", "note": "Nothing host-specific."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Conversation plus bundled templates."
+        },
+        "app": {
+          "level": "full",
+          "note": "Conversation plus bundled templates."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Conversation plus bundled templates."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Conversation plus bundled templates."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Nothing host-specific."
+      }
     },
     "app-governance": {
       "plugin": "app-governance-kit",
-      "claude": {"code": {"level": "full", "note": "Routes to the other kit skills when all ten are installed."}, "app": {"level": "full", "note": "Routes to the other kit skills when they are uploaded; software-lifecycle is not for the app, because it would mean uploading the inventory."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Routes to the other kit skills when all ten are installed."}, "chatgpt": {"level": "partial", "note": "Opening a second uploaded skill is not verified in ChatGPT, so it names the skill for you to open."}},
-      "other": {"level": "full", "note": "Works when the other kit skills are installed in the same skills folder."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Routes to the other kit skills when all ten are installed."
+        },
+        "app": {
+          "level": "full",
+          "note": "Routes to the other kit skills when they are uploaded; software-lifecycle is not for the app, because it would mean uploading the inventory."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Routes to the other kit skills when all ten are installed."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "Opening a second uploaded skill is not verified in ChatGPT, so it names the skill for you to open."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works when the other kit skills are installed in the same skills folder."
+      }
     },
     "cert-prep": {
       "plugin": "app-governance-kit",
-      "claude": {"code": {"level": "full", "note": "Drills use the demo-estate files from the plugin folder, which a single-skill install does not include; download them from the repo."}, "app": {"level": "full", "note": "Drills use the demo-estate files from the plugin folder, which a single-skill install does not include; download them from the repo."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Drills use the demo-estate files from the plugin folder, which a single-skill install does not include; download them from the repo."}, "chatgpt": {"level": "full", "note": "Drills use the demo-estate files from the plugin folder, which a single-skill install does not include; download them from the repo."}},
-      "other": {"level": "full", "note": "Drills use the demo-estate files from the plugin folder, which a single-skill install does not include; download them from the repo."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Drills use the demo-estate files from the plugin folder, which a single-skill install does not include; download them from the repo."
+        },
+        "app": {
+          "level": "full",
+          "note": "Drills use the demo-estate files from the plugin folder, which a single-skill install does not include; download them from the repo."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Drills use the demo-estate files from the plugin folder, which a single-skill install does not include; download them from the repo."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Drills use the demo-estate files from the plugin folder, which a single-skill install does not include; download them from the repo."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Drills use the demo-estate files from the plugin folder, which a single-skill install does not include; download them from the repo."
+      }
     },
     "crosswalk": {
       "plugin": "app-governance-kit",
-      "claude": {"code": {"level": "full", "note": "Lookup against the bundled crosswalk."}, "app": {"level": "full", "note": "Lookup against the bundled crosswalk."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Lookup against the bundled crosswalk."}, "chatgpt": {"level": "full", "note": "Lookup against the bundled crosswalk."}},
-      "other": {"level": "full", "note": "Nothing host-specific."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Lookup against the bundled crosswalk."
+        },
+        "app": {
+          "level": "full",
+          "note": "Lookup against the bundled crosswalk."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Lookup against the bundled crosswalk."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Lookup against the bundled crosswalk."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Nothing host-specific."
+      }
     },
     "hardware-lifecycle": {
       "plugin": "app-governance-kit",
-      "claude": {"code": {"level": "full", "note": "Read-only analysis of a device list you attach."}, "app": {"level": "full", "note": "Read-only analysis of a device list you attach."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Read-only analysis of a device list you attach."}, "chatgpt": {"level": "full", "note": "Read-only analysis of a device list you attach."}},
-      "other": {"level": "full", "note": "Nothing host-specific."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Read-only analysis of a device list you attach."
+        },
+        "app": {
+          "level": "full",
+          "note": "Read-only analysis of a device list you attach."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Read-only analysis of a device list you attach."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Read-only analysis of a device list you attach."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Nothing host-specific."
+      }
     },
     "itam-maturity": {
       "plugin": "app-governance-kit",
-      "claude": {"code": {"level": "full", "note": "Questionnaire from a bundled template."}, "app": {"level": "full", "note": "Questionnaire from a bundled template."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Questionnaire from a bundled template."}, "chatgpt": {"level": "full", "note": "Questionnaire from a bundled template."}},
-      "other": {"level": "full", "note": "Nothing host-specific."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Questionnaire from a bundled template."
+        },
+        "app": {
+          "level": "full",
+          "note": "Questionnaire from a bundled template."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Questionnaire from a bundled template."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Questionnaire from a bundled template."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Nothing host-specific."
+      }
     },
     "program-setup": {
       "plugin": "app-governance-kit",
-      "claude": {"code": {"level": "full", "note": "Charter drafting and review from a bundled template."}, "app": {"level": "full", "note": "Charter drafting and review from a bundled template."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Charter drafting and review from a bundled template."}, "chatgpt": {"level": "full", "note": "Charter drafting and review from a bundled template."}},
-      "other": {"level": "full", "note": "Nothing host-specific."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Charter drafting and review from a bundled template."
+        },
+        "app": {
+          "level": "full",
+          "note": "Charter drafting and review from a bundled template."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Charter drafting and review from a bundled template."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Charter drafting and review from a bundled template."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Nothing host-specific."
+      }
     },
     "rationalization": {
       "plugin": "app-governance-kit",
-      "claude": {"code": {"level": "full", "note": "Read-only analysis of an app and license inventory you attach."}, "app": {"level": "full", "note": "Read-only analysis of an app and license inventory you attach."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Read-only analysis of an app and license inventory you attach."}, "chatgpt": {"level": "full", "note": "Read-only analysis of an app and license inventory you attach."}},
-      "other": {"level": "full", "note": "Nothing host-specific."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Read-only analysis of an app and license inventory you attach."
+        },
+        "app": {
+          "level": "full",
+          "note": "Read-only analysis of an app and license inventory you attach."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Read-only analysis of an app and license inventory you attach."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Read-only analysis of an app and license inventory you attach."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Nothing host-specific."
+      }
     },
     "software-lifecycle": {
       "plugin": "app-governance-kit",
-      "claude": {"code": {"level": "full", "note": "Runs the software-lifecycle tool locally with python3 and git, in counts-only mode."}, "app": {"level": "no", "note": "Running it in the Claude app would mean uploading your confidential inventory to a remote sandbox; run it on your own machine instead."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Runs the software-lifecycle tool locally with python3 and git, in counts-only mode."}, "chatgpt": {"level": "no", "note": "Running it in ChatGPT would mean uploading your confidential inventory to a remote sandbox; run it on your own machine instead."}},
-      "other": {"level": "full", "note": "Works in any local agent with python3 3.9 or newer and git; the tool is tested on macOS and Linux, not on Windows."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Runs the software-lifecycle tool locally with python3 and git, in counts-only mode."
+        },
+        "app": {
+          "level": "no",
+          "note": "Running it in the Claude app would mean uploading your confidential inventory to a remote sandbox; run it on your own machine instead."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Runs the software-lifecycle tool locally with python3 and git, in counts-only mode."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "Running it in ChatGPT would mean uploading your confidential inventory to a remote sandbox; run it on your own machine instead."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works in any local agent with python3 3.9 or newer and git; the tool is tested on macOS and Linux, not on Windows."
+      }
     },
     "audit-background-processes": {
       "plugin": "engineering-practices",
-      "claude": {"code": {"level": "full", "note": "Works on macOS or Linux."}, "app": {"level": "no", "note": "The Claude app cannot see your computer's processes."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Reports processes; --kill may need approval outside the sandbox."}, "chatgpt": {"level": "no", "note": "ChatGPT cannot see your computer's processes."}},
-      "other": {"level": "full", "note": "Works in any local agent with bash on macOS or Linux; not on Windows."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Works on macOS or Linux."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app cannot see your computer's processes."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Reports processes; --kill may need approval outside the sandbox."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT cannot see your computer's processes."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works in any local agent with bash on macOS or Linux; not on Windows."
+      }
     },
     "background-jobs": {
       "plugin": "engineering-practices",
-      "claude": {"code": {"level": "full", "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."}, "app": {"level": "full", "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."}, "chatgpt": {"level": "full", "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."}},
-      "other": {"level": "full", "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."
+        },
+        "app": {
+          "level": "full",
+          "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Design guidance that outputs a job implementation plus a short runbook note; no tools needed."
+      }
     },
     "edd": {
       "plugin": "engineering-practices",
-      "claude": {"code": {"level": "full", "note": "Runs your experiment command and, with --auto, edits one file on a branch."}, "app": {"level": "no", "note": "The Claude app cannot run your commands or read your repo."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Works; paid model calls and the loop need your approval."}, "chatgpt": {"level": "no", "note": "ChatGPT cannot run your commands or read your repo."}},
-      "other": {"level": "full", "note": "Works in any local agent with your repo, git and Node."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Runs your experiment command and, with --auto, edits one file on a branch."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app cannot run your commands or read your repo."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Works; paid model calls and the loop need your approval."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT cannot run your commands or read your repo."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works in any local agent with your repo, git and Node."
+      }
     },
     "launch-chrome-debug": {
       "plugin": "engineering-practices",
-      "claude": {"code": {"level": "full", "note": "Works with Chrome DevTools MCP set up."}, "app": {"level": "no", "note": "The Claude app cannot start Chrome on your computer or run a local MCP server."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Works with Chrome DevTools MCP set up; starting Chrome may need approval."}, "chatgpt": {"level": "no", "note": "ChatGPT cannot start Chrome on your computer or run a local MCP server."}},
-      "other": {"level": "full", "note": "Works in local agents that support MCP, with Chrome DevTools MCP set up."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Works with Chrome DevTools MCP set up."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app cannot start Chrome on your computer or run a local MCP server."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Works with Chrome DevTools MCP set up; starting Chrome may need approval."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT cannot start Chrome on your computer or run a local MCP server."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works in local agents that support MCP, with Chrome DevTools MCP set up."
+      }
     },
     "llm-engineer": {
       "plugin": "engineering-practices",
-      "claude": {"code": {"level": "full", "note": "Reads your repo and runtime config and runs evals."}, "app": {"level": "partial", "note": "The Claude app can design the experiment but cannot inspect your local runtime."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Reads your repo and runtime config and runs evals."}, "chatgpt": {"level": "partial", "note": "ChatGPT can design the experiment but cannot inspect your local runtime."}},
-      "other": {"level": "full", "note": "Works in any local agent with a shell and your repo."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Reads your repo and runtime config and runs evals."
+        },
+        "app": {
+          "level": "partial",
+          "note": "The Claude app can design the experiment but cannot inspect your local runtime."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Reads your repo and runtime config and runs evals."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "ChatGPT can design the experiment but cannot inspect your local runtime."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works in any local agent with a shell and your repo."
+      }
     },
     "review-older-issues": {
       "plugin": "engineering-practices",
-      "claude": {"code": {"level": "full", "note": "Uses git and the GitHub CLI to review and update issues."}, "app": {"level": "no", "note": "The Claude app runs in a remote sandbox with no access to your repo, git or GitHub CLI."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Works once network access is on for the GitHub CLI."}, "chatgpt": {"level": "no", "note": "ChatGPT runs in a remote sandbox with no access to your repo, git or GitHub CLI."}},
-      "other": {"level": "full", "note": "Works in any local agent with git and a signed-in GitHub CLI."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Uses git and the GitHub CLI to review and update issues."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app runs in a remote sandbox with no access to your repo, git or GitHub CLI."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Works once network access is on for the GitHub CLI."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT runs in a remote sandbox with no access to your repo, git or GitHub CLI."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works in any local agent with git and a signed-in GitHub CLI."
+      }
     },
     "root-cause-analysis": {
       "plugin": "engineering-practices",
-      "claude": {"code": {"level": "full", "note": "Reads your code, history and data to back each cause."}, "app": {"level": "partial", "note": "The Claude app writes it up only from evidence you paste in."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Works; tracker and database tools need network approval."}, "chatgpt": {"level": "partial", "note": "ChatGPT writes it up only from evidence you paste in."}},
-      "other": {"level": "full", "note": "Works in any local agent with your repo."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Reads your code, history and data to back each cause."
+        },
+        "app": {
+          "level": "partial",
+          "note": "The Claude app writes it up only from evidence you paste in."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Works; tracker and database tools need network approval."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "ChatGPT writes it up only from evidence you paste in."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works in any local agent with your repo."
+      }
     },
     "saas-metrics": {
       "plugin": "engineering-practices",
-      "claude": {"code": {"level": "full", "note": "Metric definitions and query snippets; data comes from Stripe and PostHog or from exports."}, "app": {"level": "partial", "note": "The Claude app works from exports you upload; live Stripe and PostHog queries are not guaranteed, because its network is limited to approved package sources and off for Team and Enterprise."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Metric definitions and query snippets; Stripe and PostHog calls need network approval, because Codex network is off by default."}, "chatgpt": {"level": "partial", "note": "ChatGPT works from exports you upload; live Stripe and PostHog queries are not guaranteed, because network access depends on the workspace settings."}},
-      "other": {"level": "full", "note": "Metric definitions and snippets; live queries need your credentials."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Metric definitions and query snippets; data comes from Stripe and PostHog or from exports."
+        },
+        "app": {
+          "level": "partial",
+          "note": "The Claude app works from exports you upload; live Stripe and PostHog queries are not guaranteed, because its network is limited to approved package sources and off for Team and Enterprise."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Metric definitions and query snippets; Stripe and PostHog calls need network approval, because Codex network is off by default."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "ChatGPT works from exports you upload; live Stripe and PostHog queries are not guaranteed, because network access depends on the workspace settings."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Metric definitions and snippets; live queries need your credentials."
+      }
     },
     "service-debugging": {
       "plugin": "engineering-practices",
-      "claude": {"code": {"level": "full", "note": "Pulls logs and deploys and links causes to your code."}, "app": {"level": "partial", "note": "The Claude app ranks causes only from evidence you paste in."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Works; observability tools need network approval."}, "chatgpt": {"level": "partial", "note": "ChatGPT ranks causes only from evidence you paste in."}},
-      "other": {"level": "full", "note": "Works in any local agent with your repo and observability access."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Pulls logs and deploys and links causes to your code."
+        },
+        "app": {
+          "level": "partial",
+          "note": "The Claude app ranks causes only from evidence you paste in."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Works; observability tools need network approval."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "ChatGPT ranks causes only from evidence you paste in."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works in any local agent with your repo and observability access."
+      }
     },
     "spec-workflow": {
       "plugin": "engineering-practices",
-      "claude": {"code": {"level": "full", "note": "Works with the spec-workflow MCP server."}, "app": {"level": "no", "note": "The Claude app cannot run the local spec-workflow MCP server or read your specs."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Works with the spec-workflow MCP server."}, "chatgpt": {"level": "no", "note": "ChatGPT cannot run the local spec-workflow MCP server or read your specs."}},
-      "other": {"level": "full", "note": "Works in local agents that support MCP, with the spec-workflow server set up."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Works with the spec-workflow MCP server."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app cannot run the local spec-workflow MCP server or read your specs."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Works with the spec-workflow MCP server."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT cannot run the local spec-workflow MCP server or read your specs."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works in local agents that support MCP, with the spec-workflow server set up."
+      }
     },
     "spec-workflow-drift": {
       "plugin": "engineering-practices",
-      "claude": {"code": {"level": "full", "note": "Compares your specs with your code; no MCP server needed."}, "app": {"level": "no", "note": "The Claude app has no access to your repo."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Compares your specs with your code; no MCP server needed."}, "chatgpt": {"level": "no", "note": "ChatGPT has no access to your repo."}},
-      "other": {"level": "full", "note": "Works in any local agent with your repo; no MCP server needed."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Compares your specs with your code; no MCP server needed."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app has no access to your repo."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Compares your specs with your code; no MCP server needed."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT has no access to your repo."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Works in any local agent with your repo; no MCP server needed."
+      }
     },
     "transactional-email": {
       "plugin": "engineering-practices",
-      "claude": {"code": {"level": "full", "note": "Setup and audit guidance, with DNS checks run locally."}, "app": {"level": "partial", "note": "The Claude app gives the setup and audit guidance, but you run the DNS checks yourself, because its network is limited to approved package sources and off for Team and Enterprise."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Setup and audit guidance; the dig checks need network approval, because Codex network is off by default."}, "chatgpt": {"level": "partial", "note": "ChatGPT gives the setup and audit guidance, but you run the DNS checks yourself."}},
-      "other": {"level": "full", "note": "Guidance plus local DNS checks."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Setup and audit guidance, with DNS checks run locally."
+        },
+        "app": {
+          "level": "partial",
+          "note": "The Claude app gives the setup and audit guidance, but you run the DNS checks yourself, because its network is limited to approved package sources and off for Team and Enterprise."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Setup and audit guidance; the dig checks need network approval, because Codex network is off by default."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "ChatGPT gives the setup and audit guidance, but you run the DNS checks yourself."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Guidance plus local DNS checks."
+      }
     },
     "role-ready-application": {
       "plugin": "role-ready-application",
-      "claude": {"code": {"level": "full", "note": "Renders DOCX and PDF; without rendering it labels the output Draft."}, "app": {"level": "full", "note": "Renders DOCX and PDF with code execution on; without it the output is labelled Draft."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Without document rendering it labels the output Draft."}, "chatgpt": {"level": "full", "note": "Works by skill upload or COPY-PASTE.txt; without document rendering it labels the output Draft."}},
-      "other": {"level": "full", "note": "Nothing host-specific."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Renders DOCX and PDF; without rendering it labels the output Draft."
+        },
+        "app": {
+          "level": "full",
+          "note": "Renders DOCX and PDF with code execution on; without it the output is labelled Draft."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Without document rendering it labels the output Draft."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Works by skill upload or COPY-PASTE.txt; without document rendering it labels the output Draft."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Nothing host-specific."
+      }
     },
     "interview-prep": {
       "plugin": "role-ready-application",
-      "claude": {"code": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}, "app": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}, "chatgpt": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}},
-      "other": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+        },
+        "app": {
+          "level": "full",
+          "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+      }
     },
     "posting-fit-check": {
       "plugin": "role-ready-application",
-      "claude": {"code": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}, "app": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}, "chatgpt": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}},
-      "other": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+        },
+        "app": {
+          "level": "full",
+          "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+      }
     },
     "recruiter-screen": {
       "plugin": "role-ready-application",
-      "claude": {"code": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}, "app": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}, "chatgpt": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}},
-      "other": {"level": "full", "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+        },
+        "app": {
+          "level": "full",
+          "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Plain instructions; tested only with simulated chat sessions, not yet run on this host."
+      }
     },
     "clearly": {
       "plugin": "writing",
-      "claude": {"code": {"level": "full", "note": "Works on macOS. The --explain video needs manim and ffmpeg; the skill asks before installing them."}, "app": {"level": "partial", "note": "In the Claude app the writing rules work; the --explain video needs a local install, so it uses a diagram or page."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Works on macOS. The --explain video needs manim and ffmpeg; the skill asks before installing them, and `uv tool install manim` needs network approval."}, "chatgpt": {"level": "partial", "note": "In ChatGPT the writing rules work; the --explain video needs a local install, so it uses a diagram or page."}},
-      "other": {"level": "full", "note": "Writing rules work anywhere. The --explain video needs manim, ffmpeg and macOS say or an ElevenLabs key; the skill asks before installing and otherwise uses a diagram or page. `open` and `say` are macOS-only."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Works on macOS. The --explain video needs manim and ffmpeg; the skill asks before installing them."
+        },
+        "app": {
+          "level": "partial",
+          "note": "In the Claude app the writing rules work; the --explain video needs a local install, so it uses a diagram or page."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Works on macOS. The --explain video needs manim and ffmpeg; the skill asks before installing them, and `uv tool install manim` needs network approval."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "In ChatGPT the writing rules work; the --explain video needs a local install, so it uses a diagram or page."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Writing rules work anywhere. The --explain video needs manim, ffmpeg and macOS say or an ElevenLabs key; the skill asks before installing and otherwise uses a diagram or page. `open` and `say` are macOS-only."
+      }
     },
     "scrub-ai-tells": {
       "plugin": "writing",
-      "claude": {"code": {"level": "full", "note": "Needs only Python 3."}, "app": {"level": "full", "note": "Runs on uploaded or pasted text, without the clipboard helpers."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Needs only Python 3."}, "chatgpt": {"level": "partial", "note": "Whether ChatGPT skills can run the bundled Python script is not verified, so ChatGPT may apply the rules by hand."}},
-      "other": {"level": "full", "note": "Needs only Python 3."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Needs only Python 3."
+        },
+        "app": {
+          "level": "full",
+          "note": "Runs on uploaded or pasted text, without the clipboard helpers."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Needs only Python 3."
+        },
+        "chatgpt": {
+          "level": "partial",
+          "note": "Whether ChatGPT skills can run the bundled Python script is not verified, so ChatGPT may apply the rules by hand."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Needs only Python 3."
+      }
     },
     "table": {
       "plugin": "writing",
-      "claude": {"code": {"level": "full", "note": "Pure formatting."}, "app": {"level": "full", "note": "Pure formatting."}},
-      "codex_chatgpt": {"codex": {"level": "full", "note": "Pure formatting."}, "chatgpt": {"level": "full", "note": "Pure formatting."}},
-      "other": {"level": "full", "note": "Pure formatting."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Pure formatting."
+        },
+        "app": {
+          "level": "full",
+          "note": "Pure formatting."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "full",
+          "note": "Pure formatting."
+        },
+        "chatgpt": {
+          "level": "full",
+          "note": "Pure formatting."
+        }
+      },
+      "other": {
+        "level": "full",
+        "note": "Pure formatting."
+      }
     },
     "brain-fog-horn": {
       "plugin": "brain-fog-horn",
       "cli_only": true,
-      "claude": {"code": {"level": "full", "note": "Ideas and board in local files; the board reads local session logs, and /bfh summarize reads the last messages of one session you name. Windows is not tested."}, "app": {"level": "no", "note": "The Claude app has no access to your local files."}},
-      "codex_chatgpt": {"codex": {"level": "partial", "note": "In Codex only `$fog wakeup`, `$fog cards` and a focus timer were tried, once, from a copied skill in Full Access. A copied skill folder turns on no hooks. Optional hooks for permission notes, top 3 and check-ins are not tested."}, "chatgpt": {"level": "no", "note": "ChatGPT has no access to your local files."}},
-      "other": {"level": "partial", "note": "Not yet tested in these agents. A copied skill folder turns on no hooks."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Ideas and board in local files; the board reads local session logs, and /bfh summarize reads the last messages of one session you name. Windows is not tested."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app has no access to your local files."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "partial",
+          "note": "In Codex only `$fog wakeup`, `$fog cards` and a focus timer were tried, once, from a copied skill in Full Access. A copied skill folder turns on no hooks. Optional hooks for permission notes, top 3 and check-ins are not tested."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT has no access to your local files."
+        }
+      },
+      "other": {
+        "level": "partial",
+        "note": "Not yet tested in these agents. A copied skill folder turns on no hooks."
+      }
     },
     "fog-study": {
       "plugin": "fog-study",
       "cli_only": true,
-      "claude": {"code": {"level": "full", "note": "Reads the document with the agent's own tools and keeps only the outline and ticks in local files. The 10-minute check needs brain-fog-horn. Tried live once, on one Mac, in auto mode, with one Markdown file. The 10-minute notification was not seen."}, "app": {"level": "no", "note": "The Claude app has no access to your local files."}},
-      "codex_chatgpt": {"codex": {"level": "partial", "note": "Tried once in Codex, on one Mac, from a copied skill folder. A copied skill folder turns on no hooks, so the study phrases work through the skill only."}, "chatgpt": {"level": "no", "note": "ChatGPT has no access to your local files."}},
-      "other": {"level": "partial", "note": "Not yet tested in these agents. A copied skill folder turns on no hooks."}
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Reads the document with the agent's own tools and keeps only the outline and ticks in local files. The 10-minute check needs brain-fog-horn. Tried live once, on one Mac, in auto mode, with one Markdown file. The 10-minute notification was not seen."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app has no access to your local files."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "partial",
+          "note": "Tried once in Codex, on one Mac, from a copied skill folder. A copied skill folder turns on no hooks, so the study phrases work through the skill only."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT has no access to your local files."
+        }
+      },
+      "other": {
+        "level": "partial",
+        "note": "Not yet tested in these agents. A copied skill folder turns on no hooks."
+      }
     },
     "summary": {
       "plugin": "agent-workflow",
@@ -322,6 +1309,33 @@
       "other": {
         "level": "full",
         "note": "Works in any local agent with the GitHub CLI."
+      }
+    },
+    "relay": {
+      "plugin": "agent-workflow",
+      "claude": {
+        "code": {
+          "level": "full",
+          "note": "Local sessions on macOS. Uses session messaging and each session's local socket."
+        },
+        "app": {
+          "level": "no",
+          "note": "The Claude app has no local sessions to link."
+        }
+      },
+      "codex_chatgpt": {
+        "codex": {
+          "level": "partial",
+          "note": "Posting to Claude was tried. Delivery into an open Codex window is not yet tried."
+        },
+        "chatgpt": {
+          "level": "no",
+          "note": "ChatGPT has no local shell or sessions."
+        }
+      },
+      "other": {
+        "level": "no",
+        "note": "The script finds Claude Code and Codex sessions only."
       }
     }
   }
