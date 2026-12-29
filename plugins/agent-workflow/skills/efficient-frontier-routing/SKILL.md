@@ -108,13 +108,22 @@ and at most two concurrent subagents.
 Use the host's available models and the user's mappings to choose the cheapest
 suitable tier, above or below the main session's model:
 
-| Work | Required capability | Claude examples | Codex and other hosts |
-| --- | --- | --- | --- |
-| Discovery, summaries, factual checks | Fast, accurate extraction | Haiku | A fast available model suited to factual work |
-| Scoped implementation and tests | Reliable coding within established patterns | Sonnet | An available coding model suited to the scope |
-| Architecture, deep debugging, risky review | Strong reasoning across systems | Opus, or Fable where available | A stronger available reasoning model |
+| Work | Required capability | Claude alias | Codex example | Other hosts |
+| --- | --- | --- | --- | --- |
+| Discovery, summaries, factual checks | Fast, accurate extraction | `haiku` | `gpt-6-luna` | A fast model suited to factual work |
+| Scoped implementation and tests | Reliable coding within established patterns | `sonnet` | `gpt-6.2-sol` | A coding model suited to the scope |
+| Architecture, deep debugging, risky review | Strong reasoning across systems | `opus`, or `fable` for the hardest and longest work | `gpt-6.3-astra` | A stronger reasoning model |
 
-Claude names are examples for Claude sessions, not aliases to pass to Codex.
+Checked 2026-12-29. In Claude Code on the Anthropic API, `haiku` is Haiku 5.5,
+`sonnet` is Sonnet 5.6, `opus` is Opus 5.6 and `fable` is Fable 5.2. Pass the
+alias, not a version ID, so the choice follows new releases. Other providers can
+resolve an alias to an older model: `haiku` is Haiku 4.5 on Bedrock and Vertex.
+See [model aliases](https://code.claude.com/docs/en/model-config).
+
+The Codex names come from one Codex install and go out of date. Run
+`codex debug models` and pick from what it lists.
+
+Claude aliases are for Claude sessions. Do not pass them to Codex.
 Do not invent Codex model IDs or assume a permanent one-to-one mapping between
 vendors. Inspect the host's available model choices and use explicit valid
 names. Stay with the current provider for ordinary routing unless the user
