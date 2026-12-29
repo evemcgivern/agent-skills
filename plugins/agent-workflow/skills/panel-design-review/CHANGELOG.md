@@ -1,5 +1,12 @@
 # Changelog: panel-design-review
 
+## [0.4.0](https://github.com/evemcgivern/agent-skills/compare/panel-design-review-v0.3.0...panel-design-review-v0.4.0) (2026-12-29)
+
+
+### Features
+
+* **agent-workflow:** add summary skill ([#196](https://github.com/evemcgivern/agent-skills/issues/196)) ([d0c04ae](https://github.com/evemcgivern/agent-skills/commit/d0c04ae5c6c4dce1769119a6ebf594bad84ea9db))
+
 ## [0.3.0](https://github.com/evemcgivern/agent-skills/compare/panel-design-review-v0.2.0...panel-design-review-v0.3.0) (2026-12-27)
 
 
