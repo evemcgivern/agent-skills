@@ -5,7 +5,7 @@
 [![Claude: Code full, app no](https://img.shields.io/badge/Claude-Code%20%E2%9C%94%20%C2%B7%20app%20%E2%9C%96-brightgreen)](../../../../README.md#compatibility) [![Codex / ChatGPT: Codex partial, ChatGPT no](https://img.shields.io/badge/Codex%20%2F%20ChatGPT-Codex%20%E2%97%90%20%C2%B7%20ChatGPT%20%E2%9C%96-yellow)](../../../../README.md#compatibility) [![Other agents: no](https://img.shields.io/badge/Other%20agents-%E2%9C%96-lightgrey)](../../../../README.md#compatibility)
 > The Claude app, ChatGPT and other agents cannot run it. Codex: delivery into an open window is not yet tried.
 
-Links local Claude Code and Codex sessions so they swap status and hand work to each other. You give a session name or ID. A finished session offers to take work.
+Links local Claude Code and Codex sessions so they swap status and hand work to each other. You give a session name or ID. A finished session offers to take work. A session with an unfinished goal keeps working on it.
 
 ## When and how to use it
 

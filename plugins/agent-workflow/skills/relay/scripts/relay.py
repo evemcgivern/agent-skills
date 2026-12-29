@@ -91,10 +91,15 @@ def envelope(kind, sender, agent, target, body, reply_to):
     kind = kind.upper()
     if kind not in TYPES:
         raise RelayError(f"type must be one of {', '.join(TYPES)}")
+    if reply_to and not re.fullmatch(r"[0-9a-f]{8}", reply_to):
+        raise RelayError("--re takes the 8-character ID of the message you answer")
+    sender, target = (" ".join(re.sub(r"[\x00-\x1f\x7f|\[\]]", " ", n).split())[:80] for n in (sender, target))
     ident = uuid.uuid4().hex[:8]
     sent = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     head = f"[relay] {kind} from {sender} ({agent}) to {target} | id {ident} | re {reply_to or 'none'} | {sent}"
-    return f"{head}\n{body.strip()}\n{FOOTER}", ident
+    # Quoted, so no body line can pass as a header or footer.
+    quoted = "\n".join(f"> {line}" for line in body.strip().splitlines())
+    return f"{head}\n{quoted}\n{FOOTER}", ident
 
 
 def deliver(session, message):
