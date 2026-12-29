@@ -25,7 +25,8 @@ it, create `~/.codex/rules/relay.rules` replacing `<home>` with the full path to
 
 ```
 prefix_rule(
-    pattern = ["python3", "-I", "<home>/.agents/skills/relay/scripts/relay.py", "send"],
+    pattern = ["python3", "-I", ["<home>/.agents/skills/relay/scripts/relay.py",
+                               "<home>/.claude/skills/relay/scripts/relay.py"], "send"],
     decision = "allow",
 )
 ```
