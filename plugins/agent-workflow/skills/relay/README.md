@@ -5,7 +5,7 @@
 [![Claude: Code full, app no](https://img.shields.io/badge/Claude-Code%20%E2%9C%94%20%C2%B7%20app%20%E2%9C%96-brightgreen)](../../../../README.md#compatibility) [![Codex / ChatGPT: Codex partial, ChatGPT no](https://img.shields.io/badge/Codex%20%2F%20ChatGPT-Codex%20%E2%97%90%20%C2%B7%20ChatGPT%20%E2%9C%96-yellow)](../../../../README.md#compatibility) [![Other agents: no](https://img.shields.io/badge/Other%20agents-%E2%9C%96-lightgrey)](../../../../README.md#compatibility)
 > The Claude app, ChatGPT and other agents cannot run it. Codex: delivery into an open window is not yet tried.
 
-Links local Claude Code and Codex sessions so they swap status and hand work to each other. You give a session name or ID. A finished session offers to take work. A session with an unfinished goal keeps working on it.
+Links local Claude Code and Codex sessions so they swap status and hand work to each other. You run one command, in one session, with a session name or ID. A finished session offers to take work. A session with an unfinished goal keeps working on it.
 
 ## When and how to use it
 
@@ -21,14 +21,18 @@ Links local Claude Code and Codex sessions so they swap status and hand work to 
 
 ```text
 /relay claude-worker-bee
+/relay api-session docs-session
+/relay --trust claude-worker-bee
 $relay wire adventure
 ```
 
 ## What it does and does not protect
 
-Every message says it came from an agent, not from you, and the skill tells the reader that it approves nothing. That is an instruction, not a security boundary. Your permission settings and sandbox are the real limit. A Codex session receives a message as user input, and one that runs without approvals has no second check.
+Every message says it came from an agent, not from you, and the skill tells the reader that it approves nothing. That is an instruction, not a security boundary. Your permission settings and sandbox are the real limit. A session cannot check that you really asked for a link, so any local process can send one and have it accept work. A Codex session receives a message as user input, and one that runs without approvals has no second check.
 
 It reads Claude Code's local session files and writes to a session's local socket. Neither is a public API, so an update can break delivery. The script reports "not delivered" when it cannot connect. If only the message format changes, it can report "sent" and the message is lost, so a handed task counts as accepted only when the peer replies. Tried on macOS only. A Codex sandbox that blocks Unix sockets cannot reach Claude.
+
+`--trust` is for a session that bypasses permission checks. Such a session asks before it first takes work. Type `/relay --trust <session>` in it to skip that question. A peer cannot set it for you.
 
 ## Install
 
