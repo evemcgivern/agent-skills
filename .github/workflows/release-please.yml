@@ -16,3 +16,24 @@ jobs:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      # release-please cannot write per-skill versions into a shared README, so sync them on its PR.
+      - id: release-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "branch=$(gh pr list -R "$GITHUB_REPOSITORY" --label 'autorelease: pending' --state open --json headRefName --jq '.[0].headRefName // ""')" >> "$GITHUB_OUTPUT"
+      - if: steps.release-pr.outputs.branch != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release-pr.outputs.branch }}
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+      - if: steps.release-pr.outputs.branch != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The release branch can be older than main. Bring main in before the sync.
+          git merge --no-edit origin/main
+          python3 -I scripts/sync-readme-versions.py
+          git diff --quiet || git commit -am "chore: sync README versions"
+          git push
