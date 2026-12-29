@@ -26,7 +26,8 @@ format look internal, so keep them in one function that fails loudly.
 Never read the `.key` files.
 
 ## Message
-The script adds the first and last lines, the ID and the sent time.
+The first line is "relay TYPE: <headline>", taken from the body, so the
+collapsed preview shows the news. The script adds the header, ID, time and footer.
     [relay] TYPE from <session> (<agent>) to <session> | id | re | time
     Goal / State (checked or not) / Where (repo, branch, commit, files)
     Task and "done when" (HAND only) / Ask

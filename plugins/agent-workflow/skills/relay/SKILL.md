@@ -29,6 +29,7 @@ The user runs relay once, in one session. Do not ask them to run it in another.
 4. Send each peer a `LINK`:
 
 ```text
+Linking you with <peer names>.
 Peers: <names and IDs to talk to>
 Rules: use your relay skill. Send each peer your STATUS now.
 Goal:  <your goal, or "linking only">
@@ -57,9 +58,15 @@ user to confirm the link.
 
 ```bash
 python3 scripts/relay.py send --to "<name or id>" --type STATUS <<'MSG'
+Merged to dev: #123 (checks green). Free to take work.
 Goal: ...
 MSG
 ```
+
+The first line of the body is the only part a collapsed message shows. Write
+it as one plain sentence that says what happened, with numbers and proof, for
+example: `Merged to dev: #123 (pricing heading fix, checks green).` Put the
+other lines below it.
 
 `--re <id>` names the message you answer. Keep a body under about 150 words.
 Point to files and commits. Do not paste them. If the script reports "not

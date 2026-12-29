@@ -99,10 +99,15 @@ def envelope(kind, sender, agent, target, body, reply_to):
     sender, target = (" ".join(re.sub(r"[\x00-\x1f\x7f|\[\]]", " ", n).split())[:80] for n in (sender, target))
     ident = uuid.uuid4().hex[:8]
     sent = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    lines = body.strip().splitlines()
+    if not lines:
+        raise RelayError("the body is empty")
+    # The receiver's collapsed preview shows only the first line, so it carries the news.
+    headline = " ".join(re.sub(r"[\x00-\x1f\x7f\[\]]", " ", lines[0]).split())[:200]
     head = f"[relay] {kind} from {sender} ({agent}) to {target} | id {ident} | re {reply_to or 'none'} | {sent}"
     # Quoted, so no body line can pass as a header or footer.
-    quoted = "\n".join(f"> {line}" for line in body.strip().splitlines())
-    return f"{head}\n{quoted}\n{FOOTER}", ident
+    quoted = "".join(f"> {line}\n" for line in lines[1:])
+    return f"relay {kind}: {headline}\n{head}\n{quoted}{FOOTER}", ident
 
 
 def deliver(session, message):

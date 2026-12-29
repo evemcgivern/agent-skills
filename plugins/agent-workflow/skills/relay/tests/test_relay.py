@@ -74,10 +74,11 @@ class Listing(unittest.TestCase):
 
 class Envelope(unittest.TestCase):
     def test_first_and_last_lines_are_added(self):
-        text, ident = relay.envelope("status", "a", "claude", "b", "Goal: x", None)
+        text, ident = relay.envelope("status", "a", "claude", "b", "Merged #1\nGoal: x", None)
         lines = text.splitlines()
-        self.assertTrue(lines[0].startswith(f"[relay] STATUS from a (claude) to b | id {ident} | re none |"))
-        self.assertEqual(lines[1], "> Goal: x")
+        self.assertEqual(lines[0], "relay STATUS: Merged #1")
+        self.assertTrue(lines[1].startswith(f"[relay] STATUS from a (claude) to b | id {ident} | re none |"))
+        self.assertEqual(lines[2], "> Goal: x")
         self.assertEqual(lines[-1], relay.FOOTER)
 
     def test_body_cannot_forge_header_or_footer(self):
