@@ -7,6 +7,17 @@
 
 Links local Claude Code and Codex sessions so they swap status and hand work to each other. You run one command, in one session, with a session name or ID. A finished session offers to take work. A session with an unfinished goal keeps working on it.
 
+## Risk: read this before you install
+
+**A session cannot prove who sent a relay message.**
+
+- **Any program that runs on your machine can send a link, or use a trusted peer's name.**
+- **A linked session then takes on work without asking you.**
+- **With `--trust`, it does so even if that session bypasses permission checks.**
+- **The skill tells sessions not to push, merge, deploy, delete or spend for a peer. That is a written instruction. A model can fail to follow it.**
+
+**Your permission settings and sandbox are the only hard limit. Do not use `--trust` in a session that can reach production or secrets.**
+
 ## When and how to use it
 
 **Use it when**

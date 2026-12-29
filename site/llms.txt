@@ -98,7 +98,7 @@ Install in the Claude Code CLI:
 What it does:
 
 - Links local Claude Code and Codex sessions by name or ID so they swap status and hand work to each other
-- The skill tells each session not to treat another session's message as your approval
+- Risk: a session cannot prove who sent a message, so any program on your machine can get a linked session to take on work. The rule against treating a peer's message as your approval is a written instruction, not a lock
 
 It is an early version. The Claude app, ChatGPT and other agents cannot run it.
 
