@@ -45,5 +45,6 @@
   "plugins/role-ready-application/skills/role-ready-application": "0.13.1",
   "plugins/writing/skills/clearly": "0.1.1",
   "plugins/writing/skills/scrub-ai-tells": "0.2.1",
-  "plugins/writing/skills/table": "0.2.0"
+  "plugins/writing/skills/table": "0.2.0",
+  "plugins/agent-workflow/skills/summary": "0.1.0"
 }
