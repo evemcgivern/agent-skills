@@ -93,6 +93,21 @@ Install in the Claude Code CLI:
 2. `claude plugin install agent-workflow@evemcgivern-skills`
 3. Start a new session, then type `/agent-workflow:loose-ends`.
 
+## relay
+
+What it does:
+
+- Links local Claude Code and Codex sessions by name or ID so they swap status and hand work to each other
+- A message from another session never counts as your approval
+
+It is an early version. The Claude app, ChatGPT and other agents cannot run it.
+
+Install in the Claude Code CLI:
+
+1. `claude plugin marketplace add evemcgivern/agent-skills`
+2. `claude plugin install agent-workflow@evemcgivern-skills`
+3. Start a new session, then type `/agent-workflow:relay`.
+
 ## summary
 
 What it does:

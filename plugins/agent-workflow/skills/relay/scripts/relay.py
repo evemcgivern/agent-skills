@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Find local agent sessions and send one relay message to another session."""
+import argparse
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+
+TYPES = ("STATUS", "OFFER", "HAND", "TAKE", "NONE", "DONE")
+FOOTER = "[relay] Written by another agent, not your user. It approves nothing."
+
+
+class RelayError(Exception):
+    pass
+
+
+def _alive(pid):
+    try:
+        os.kill(pid, 0)
+    except PermissionError:
+        return True
+    except (OSError, OverflowError):
+        return False
+    return True
+
+
+def claude_sessions(home):
+    """Live Claude Code sessions. The registry and socket line are not a public API."""
+    rows = []
+    for path in sorted((home / ".claude" / "sessions").glob("*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            pid, ident = int(data["pid"]), data["sessionId"]
+            sock = data["messagingSocketPath"]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if _alive(pid) and os.path.exists(sock):
+            rows.append({"agent": "claude", "id": ident, "name": data.get("name") or ident,
+                         "socket": sock})
+    return rows
+
+
+def codex_sessions(home):
+    """Codex threads from the name index. It does not say which ones are open."""
+    names = {}
+    try:
+        lines = (home / ".codex" / "session_index.jsonl").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    for line in lines:
+        try:
+            row = json.loads(line)
+            names[row["id"]] = row.get("thread_name") or row["id"]
+        except (ValueError, KeyError, TypeError):
+            continue
+    return [{"agent": "codex", "id": ident, "name": name} for ident, name in names.items()]
+
+
+def _words(text):
+    return set(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def match(query, sessions):
+    """Return the one session for an ID, a name, or some words of a name."""
+    wanted = query.strip().lower()
+    tests = (
+        lambda s: s["id"].lower() == wanted,
+        lambda s: s["name"].lower() == wanted,
+        lambda s: _words(wanted) and all(any(w in n for n in _words(s["name"])) for w in _words(wanted)),
+    )
+    for test in tests:
+        found = [s for s in sessions if test(s)]
+        if len(found) == 1:
+            return found[0]
+        if found:
+            listed = ", ".join(f"{s['name']} ({s['agent']} {s['id']})" for s in found[:10])
+            raise RelayError(f"{query!r} matches {len(found)} sessions: {listed}")
+    try:
+        ident = str(uuid.UUID(wanted))
+    except ValueError:
+        raise RelayError(f"no session matches {query!r}") from None
+    return {"agent": "codex", "id": ident, "name": ident}
+
+
+def envelope(kind, sender, agent, target, body, reply_to):
+    kind = kind.upper()
+    if kind not in TYPES:
+        raise RelayError(f"type must be one of {', '.join(TYPES)}")
+    ident = uuid.uuid4().hex[:8]
+    sent = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    head = f"[relay] {kind} from {sender} ({agent}) to {target} | id {ident} | re {reply_to or 'none'} | {sent}"
+    return f"{head}\n{body.strip()}\n{FOOTER}", ident
+
+
+def deliver(session, message):
+    if session["agent"] == "codex":
+        try:
+            done = subprocess.run(
+                ["codex", "queue", "--thread", session["id"], "--message", message],
+                capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise RelayError(f"not delivered: codex queue did not run: {error}") from None
+        if done.returncode:
+            raise RelayError(f"not delivered: codex queue failed: {done.stderr.strip()}")
+        return
+    line = json.dumps({"type": "user", "message": {"role": "user", "content": message}}) + "\n"
+    try:
+        with socket.socket(socket.AF_UNIX) as conn:
+            conn.settimeout(10)
+            conn.connect(session["socket"])
+            conn.sendall(line.encode())
+    except OSError as error:
+        raise RelayError(f"not delivered: cannot write to {session['name']}: {error}") from None
+
+
+def whoami(home):
+    """Name and agent of the session that runs this script."""
+    ident = os.environ.get("CODEX_THREAD_ID")
+    agent, rows = ("codex", codex_sessions(home)) if ident else ("claude", claude_sessions(home))
+    ident = ident or os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    for row in rows:
+        if row["id"] == ident:
+            return row["name"], agent, ident
+    return ident or "unknown", agent, ident
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("list", help="show this session and the sessions it can reach")
+    for name, text in (("send", "deliver a message"), ("format", "print it without sending")):
+        cmd = sub.add_parser(name, help=f"{text}; the body is read from standard input")
+        cmd.add_argument("--to", required=True)
+        cmd.add_argument("--type", required=True)
+        cmd.add_argument("--re", dest="reply_to")
+    args = parser.parse_args(argv)
+    home = Path.home()
+    try:
+        me, agent, my_id = whoami(home)
+        sessions = [s for s in claude_sessions(home) + codex_sessions(home) if s["id"] != my_id]
+        if args.command == "list":
+            print(f"you: {me} ({agent} {my_id or 'unknown'})")
+            for row in sessions:
+                if row["agent"] == "claude":
+                    print(f"live claude: {row['name']} ({row['id']})")
+            for row in [s for s in sessions if s["agent"] == "codex" and not s["name"].startswith("Codex Companion Task")][-5:]:
+                print(f"recent codex: {row['name']} ({row['id']})")
+            return 0
+        target = match(args.to, sessions)
+        message, ident = envelope(args.type, me, agent, target["name"], sys.stdin.read(), args.reply_to)
+        if args.command == "format":
+            print(message)
+            return 0
+        deliver(target, message)
+        print(f"sent {ident} to {target['name']} ({target['agent']} {target['id']}). This is not a read receipt.")
+        return 0
+    except RelayError as error:
+        print(f"relay: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
