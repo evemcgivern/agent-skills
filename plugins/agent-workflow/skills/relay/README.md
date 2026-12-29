@@ -28,7 +28,7 @@ $relay wire adventure
 
 Every message says it came from an agent, not from you, and the skill tells the reader that it approves nothing. That is an instruction, not a security boundary. Your permission settings and sandbox are the real limit. A Codex session receives a message as user input, and one that runs without approvals has no second check.
 
-It reads Claude Code's local session files and writes to a session's local socket. Neither is a public API, so an update can break delivery. The script then reports "not delivered". A Codex sandbox that blocks Unix sockets cannot reach Claude.
+It reads Claude Code's local session files and writes to a session's local socket. Neither is a public API, so an update can break delivery. The script reports "not delivered" when it cannot connect. If only the message format changes, it can report "sent" and the message is lost, so a handed task counts as accepted only when the peer replies. Tried on macOS only. A Codex sandbox that blocks Unix sockets cannot reach Claude.
 
 ## Install
 

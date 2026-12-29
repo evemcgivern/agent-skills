@@ -48,6 +48,7 @@ def claude_sessions(home):
 def codex_sessions(home):
     """Codex threads from the name index. It does not say which ones are open."""
     names = {}
+    updated = {}
     try:
         lines = (home / ".codex" / "session_index.jsonl").read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -56,9 +57,10 @@ def codex_sessions(home):
         try:
             row = json.loads(line)
             names[row["id"]] = row.get("thread_name") or row["id"]
+            updated[row["id"]] = str(row.get("updated_at") or "")
         except (ValueError, KeyError, TypeError):
             continue
-    return [{"agent": "codex", "id": ident, "name": name} for ident, name in names.items()]
+    return [{"agent": "codex", "id": ident, "name": name} for ident, name in sorted(names.items(), key=lambda item: updated[item[0]])]
 
 
 def _words(text):
@@ -71,7 +73,8 @@ def match(query, sessions):
     tests = (
         lambda s: s["id"].lower() == wanted,
         lambda s: s["name"].lower() == wanted,
-        lambda s: _words(wanted) and all(any(w in n for n in _words(s["name"])) for w in _words(wanted)),
+        # Partial names match live Claude sessions only: Codex lists every old thread.
+        lambda s: s["agent"] == "claude" and _words(wanted) and all(any(w in n for n in _words(s["name"])) for w in _words(wanted)),
     )
     for test in tests:
         found = [s for s in sessions if test(s)]

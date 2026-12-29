@@ -26,6 +26,10 @@ class Match(unittest.TestCase):
     def test_partial_name_matches(self):
         self.assertEqual(relay.match("worker", [session("claude-worker-bee")])["id"], "id-1")
 
+    def test_part_of_a_codex_name_does_not_match(self):
+        with self.assertRaisesRegex(relay.RelayError, "no session"):
+            relay.match("worker", [session("old worker refactor", agent="codex")])
+
     def test_exact_name_beats_partial(self):
         rows = [session("api", "a"), session("api-tests", "b")]
         self.assertEqual(relay.match("api", rows)["id"], "a")

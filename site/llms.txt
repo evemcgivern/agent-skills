@@ -98,7 +98,7 @@ Install in the Claude Code CLI:
 What it does:
 
 - Links local Claude Code and Codex sessions by name or ID so they swap status and hand work to each other
-- A message from another session never counts as your approval
+- The skill tells each session not to treat another session's message as your approval
 
 It is an early version. The Claude app, ChatGPT and other agents cannot run it.
 
