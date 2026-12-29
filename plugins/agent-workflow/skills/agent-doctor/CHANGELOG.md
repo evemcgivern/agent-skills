@@ -1,5 +1,12 @@
 # Changelog: agent-doctor
 
+## [0.8.0](https://github.com/evemcgivern/agent-skills/compare/agent-doctor-v0.7.0...agent-doctor-v0.8.0) (2026-12-29)
+
+
+### Features
+
+* **agent-workflow:** add relay skill ([#203](https://github.com/evemcgivern/agent-skills/issues/203)) ([c6dcdf7](https://github.com/evemcgivern/agent-skills/commit/c6dcdf7a169debfd2757d350c3162fac846c5115)), refs [#202](https://github.com/evemcgivern/agent-skills/issues/202)
+
 ## [0.7.0](https://github.com/evemcgivern/agent-skills/compare/agent-doctor-v0.6.0...agent-doctor-v0.7.0) (2026-12-29)
 
 
