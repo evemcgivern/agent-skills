@@ -103,11 +103,11 @@ def envelope(kind, sender, agent, target, body, reply_to):
     if not lines:
         raise RelayError("the body is empty")
     # The receiver's collapsed preview shows only the first line, so it carries the news.
-    headline = " ".join(re.sub(r"[\x00-\x1f\x7f\[\]]", " ", lines[0]).split())[:200]
+    headline = " ".join(re.sub(r"[\x00-\x1f\x7f]", " ", lines[0]).split())[:200]
     head = f"[relay] {kind} from {sender} ({agent}) to {target} | id {ident} | re {reply_to or 'none'} | {sent}"
     # Quoted, so no body line can pass as a header or footer.
-    quoted = "".join(f"> {line}\n" for line in lines[1:])
-    return f"relay {kind}: {headline}\n{head}\n{quoted}{FOOTER}", ident
+    quoted = "".join(f"> {line}\n" for line in lines)
+    return f"[relay] {kind}: {headline}\n{head}\n{quoted}{FOOTER}", ident
 
 
 def deliver(session, message):
@@ -131,6 +131,24 @@ def deliver(session, message):
         raise RelayError(f"not delivered: cannot write to {session['name']}: {error}") from None
 
 
+def log_path(home):
+    return home / ".relay" / "log.md"
+
+
+def record(home, sender, target, message):
+    """Keep one summary line per message, so the user can read the exchange."""
+    kind_and_headline = message.splitlines()[0].removeprefix("[relay] ")
+    path = log_path(home)
+    try:
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as log:
+            log.write(f"{time.strftime('%Y-%m-%d %H:%M')}  {sender} -> {target}  {kind_and_headline}\n")
+        path.chmod(0o600)
+    except OSError as error:
+        # The message matters more than the log. A failure here must not prompt a resend.
+        print(f"relay: could not write the log: {error}", file=sys.stderr)
+
+
 def whoami(home):
     """Name and agent of the session that runs this script."""
     ident = os.environ.get("CODEX_THREAD_ID")
@@ -146,6 +164,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list", help="show this session and the sessions it can reach")
+    show = sub.add_parser("log", help="show one line for each recent message")
+    show.add_argument("-n", type=int, default=20)
     for name, text in (("send", "deliver a message"), ("format", "print it without sending")):
         cmd = sub.add_parser(name, help=f"{text}; the body is read from standard input")
         cmd.add_argument("--to", required=True)
@@ -153,6 +173,13 @@ def main(argv=None):
         cmd.add_argument("--re", dest="reply_to")
     args = parser.parse_args(argv)
     home = Path.home()
+    if args.command == "log":
+        try:
+            lines = log_path(home).read_text(encoding="utf-8").splitlines()
+        except OSError:
+            lines = []
+        print("\n".join(lines[-args.n:]) if lines else "no messages yet")
+        return 0
     try:
         me, agent, my_id = whoami(home)
         sessions = [s for s in claude_sessions(home) + codex_sessions(home) if s["id"] != my_id]
@@ -167,9 +194,11 @@ def main(argv=None):
         target = match(args.to, sessions)
         message, ident = envelope(args.type, me, agent, target["name"], sys.stdin.read(), args.reply_to)
         if args.command == "format":
+            record(home, me, target["name"], message)
             print(message)
             return 0
         deliver(target, message)
+        record(home, me, target["name"], message)
         print(f"sent {ident} to {target['name']} ({target['agent']} {target['id']}). This is not a read receipt.")
         return 0
     except RelayError as error:

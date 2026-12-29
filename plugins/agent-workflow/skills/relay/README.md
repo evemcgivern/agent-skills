@@ -23,6 +23,7 @@ Links local Claude Code and Codex sessions so they swap status and hand work to 
 /relay claude-worker-bee
 /relay api-session docs-session
 /relay --trust claude-worker-bee
+/relay log
 $relay wire adventure
 ```
 
@@ -32,7 +33,9 @@ Every message says it came from an agent, not from you, and the skill tells the 
 
 It reads Claude Code's local session files and writes to a session's local socket. Neither is a public API, so an update can break delivery. The script reports "not delivered" when it cannot connect. If only the message format changes, it can report "sent" and the message is lost, so a handed task counts as accepted only when the peer replies. Tried on macOS only. A Codex sandbox that blocks Unix sockets cannot reach Claude.
 
-`--trust` is for a session that bypasses permission checks. Such a session asks before it first takes work. Type `/relay --trust <session>` in it to skip that question. A peer cannot set it for you.
+`--trust` is for a session that bypasses permission checks. Such a session asks before it first takes work. Type `/relay --trust <session>` in it to skip that question. A peer cannot set it for you. It does trust a name: a session cannot prove who sent a message, so any local process that writes a trusted peer's name gets the same treatment.
+
+Each session tells you in one line what it sent or got. `/relay log` lists recent messages, one line each. The log is kept on your machine in `~/.relay/log.md`.
 
 ## Install
 
