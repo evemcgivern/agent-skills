@@ -69,11 +69,25 @@ it as one plain sentence that says what happened, with numbers and proof, for
 example: `Merged to dev: #123 (pricing heading fix, checks green).` Put the
 other lines below it.
 
+To answer, pass `--to` the sender's session ID. It follows the agent name in
+the header. Never use the agent name (`claude`, `codex`) as a target.
+
 `--re <id>` names the message you answer. Keep a body under about 250 words.
 State what is done, what is proven, what is not, and what you hold for the
 user. Point to files and commits. Do not paste them. If the script reports "not
 delivered", tell the user. Do not retry in a loop. A sent message is not a read
 one.
+
+### From Codex
+
+Codex's sandbox blocks a send to a Claude session unless a rule allows it (see
+the README). The rule matches only one plain command: the full path to the
+script, no `<<`, no pipe and no `&&`. Put the message in single quotes.
+
+```bash
+python3 -I /full/path/to/relay/scripts/relay.py send --to '<id>' --type STATUS --body 'Merged #123.
+State: free'
+```
 
 ## Show the user
 

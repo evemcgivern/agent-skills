@@ -74,7 +74,7 @@ def match(query, sessions):
         lambda s: s["id"].lower() == wanted,
         lambda s: s["name"].lower() == wanted,
         # Partial names match live Claude sessions only: Codex lists every old thread.
-        lambda s: s["agent"] == "claude" and _words(wanted) and all(any(w in n for n in _words(s["name"])) for w in _words(wanted)),
+        lambda s: s["agent"] == "claude" and _words(wanted) and wanted not in ("claude", "codex") and all(any(w in n for n in _words(s["name"])) for w in _words(wanted)),
     )
     for test in tests:
         found = [s for s in sessions if test(s)]
@@ -90,7 +90,7 @@ def match(query, sessions):
     return {"agent": "codex", "id": ident, "name": ident}
 
 
-def envelope(kind, sender, agent, target, body, reply_to):
+def envelope(kind, sender, agent, target, body, reply_to, sender_id):
     kind = kind.upper()
     if kind not in TYPES:
         raise RelayError(f"type must be one of {', '.join(TYPES)}")
@@ -104,7 +104,7 @@ def envelope(kind, sender, agent, target, body, reply_to):
         raise RelayError("the body is empty")
     # The receiver's collapsed preview shows only the first line, so it carries the news.
     headline = " ".join(re.sub(r"[\x00-\x1f\x7f-\x9f|\[\]]", " ", lines[0]).split())[:200]
-    head = f"[relay] {kind} from {sender} ({agent}) to {target} | id {ident} | re {reply_to or 'none'} | {sent}"
+    head = f"[relay] {kind} from {sender} ({agent} {sender_id}) to {target} | id {ident} | re {reply_to or 'none'} | {sent}"
     # Quoted, so no body line can pass as a header or footer.
     quoted = "".join(f"> {line}\n" for line in lines)
     return f"[relay] {kind}: {headline}\n{head}\n{quoted}{FOOTER}", ident
@@ -167,10 +167,12 @@ def main(argv=None):
     show = sub.add_parser("log", help="show one line for each recent message")
     show.add_argument("-n", type=int, default=20)
     for name, text in (("send", "deliver a message"), ("format", "print it without sending")):
-        cmd = sub.add_parser(name, help=f"{text}; the body is read from standard input")
+        cmd = sub.add_parser(name, help=f"{text}; the body comes from --body or standard input")
         cmd.add_argument("--to", required=True)
         cmd.add_argument("--type", required=True)
         cmd.add_argument("--re", dest="reply_to")
+        # Codex cannot match an allow rule on a command that redirects input.
+        cmd.add_argument("--body", help="the message, instead of standard input")
     args = parser.parse_args(argv)
     home = Path.home()
     if args.command == "log":
@@ -192,7 +194,7 @@ def main(argv=None):
                 print(f"recent codex: {row['name']} ({row['id']})")
             return 0
         target = match(args.to, sessions)
-        message, ident = envelope(args.type, me, agent, target["name"], sys.stdin.read(), args.reply_to)
+        message, ident = envelope(args.type, me, agent, target["name"], sys.stdin.read() if args.body is None else args.body, args.reply_to, my_id)
         if args.command == "format":
             record(home, me, target["name"], message)
             print(message)

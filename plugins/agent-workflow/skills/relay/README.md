@@ -18,6 +18,23 @@ Links local Claude Code and Codex sessions so they swap status and hand work to 
 
 **Your permission settings and sandbox are the only hard limit. Do not use `--trust` in a session that can reach production or secrets.**
 
+## Let Codex reply
+
+Codex's `workspace-write` sandbox blocks a reply to a Claude session. To allow
+it, create `~/.codex/rules/relay.rules` replacing `<home>` with the full path to your home folder:
+
+```
+prefix_rule(
+    pattern = ["python3", "-I", "<home>/.agents/skills/relay/scripts/relay.py", "send"],
+    decision = "allow",
+)
+```
+
+Restart Codex. Only relay's `send` then runs outside the sandbox.
+
+**This lets any Codex session on your machine message your other sessions,
+including ones with more permissions than it has.** Delete the file to undo it.
+
 ## When and how to use it
 
 **Use it when**
