@@ -104,9 +104,11 @@ def envelope(kind, sender, agent, target, body, reply_to, sender_id):
         raise RelayError("the body is empty")
     # The receiver's collapsed preview shows only the first line, so it carries the news.
     headline = " ".join(re.sub(r"[\x00-\x1f\x7f-\x9f|\[\]]", " ", lines[0]).split())[:200]
-    head = f"[relay] {kind} from {sender} ({agent} {sender_id}) to {target} | id {ident} | re {reply_to or 'none'} | {sent}"
+    head = f"from {sender} ({agent} {sender_id}) to {target} | id {ident} | re {reply_to or 'none'} | {sent}"
     # Quoted, so no body line can pass as a header or footer.
-    quoted = "".join(f"> {line}\n" for line in lines)
+    # Repeat the first line only when the headline lost part of it.
+    rest = lines[1:] if headline == lines[0] else lines
+    quoted = "".join(f"> {line}\n" for line in rest)
     return f"[relay] {kind}: {headline}\n{head}\n{quoted}{FOOTER}", ident
 
 
