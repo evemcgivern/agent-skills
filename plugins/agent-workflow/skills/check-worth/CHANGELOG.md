@@ -1,5 +1,12 @@
 # Changelog: check-worth
 
+## [0.7.0](https://github.com/evemcgivern/agent-skills/compare/check-worth-v0.6.0...check-worth-v0.7.0) (2026-12-29)
+
+
+### Features
+
+* **agent-workflow:** add summary skill ([#196](https://github.com/evemcgivern/agent-skills/issues/196)) ([d0c04ae](https://github.com/evemcgivern/agent-skills/commit/d0c04ae5c6c4dce1769119a6ebf594bad84ea9db))
+
 ## [0.6.0](https://github.com/evemcgivern/agent-skills/compare/check-worth-v0.5.0...check-worth-v0.6.0) (2026-12-27)
 
 
