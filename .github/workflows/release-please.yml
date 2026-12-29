@@ -20,7 +20,8 @@ jobs:
       - id: release-pr
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "branch=$(gh pr list -R "$GITHUB_REPOSITORY" --label 'autorelease: pending' --state open --json headRefName --jq '.[0].headRefName // ""')" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "branch=$(gh pr list -R "$GITHUB_REPOSITORY" --label 'autorelease: pending' --state open --json headRefName --jq '.[0].headRefName // ""')" >> "$GITHUB_OUTPUT"
       - if: steps.release-pr.outputs.branch != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
