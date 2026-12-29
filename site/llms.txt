@@ -93,6 +93,21 @@ Install in the Claude Code CLI:
 2. `claude plugin install agent-workflow@evemcgivern-skills`
 3. Start a new session, then type `/agent-workflow:loose-ends`.
 
+## summary
+
+What it does:
+
+- Explains a GitHub issue or pull request in at most six plain lines: what it is, who notices, its state, how bad it is and the next action
+- Reads only. It changes, comments on and closes nothing
+
+It needs the GitHub CLI. In the Claude app and ChatGPT, paste the issue text instead. The issue text goes to your model provider.
+
+Install in the Claude Code CLI:
+
+1. `claude plugin marketplace add evemcgivern/agent-skills`
+2. `claude plugin install agent-workflow@evemcgivern-skills`
+3. Start a new session, then type `/agent-workflow:summary 42`.
+
 ## Source
 
 - [GitHub repository](https://github.com/evemcgivern/agent-skills): source, install steps and license
@@ -100,4 +115,5 @@ Install in the Claude Code CLI:
 - [fog-study README](https://github.com/evemcgivern/agent-skills/blob/main/plugins/fog-study/skills/fog-study/README.md): what you can say, files it touches, known limits
 - [edd README](https://github.com/evemcgivern/agent-skills/blob/main/plugins/engineering-practices/skills/edd/README.md): what it needs, what was tried, known limits
 - [loose-ends README](https://github.com/evemcgivern/agent-skills/blob/main/plugins/agent-workflow/skills/loose-ends/README.md): what it asks about, script commands, what was tried, known limits
+- [summary README](https://github.com/evemcgivern/agent-skills/blob/main/plugins/agent-workflow/skills/summary/README.md): how to use it and what it cannot do
 - [brain-fog-horn sources](https://github.com/evemcgivern/agent-skills/blob/main/plugins/brain-fog-horn/skills/brain-fog-horn/SOURCES.md): research behind the tips and how strong it is

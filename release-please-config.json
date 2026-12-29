@@ -284,6 +284,12 @@
       "package-name": "table",
       "version-file": "VERSION",
       "changelog-path": "CHANGELOG.md"
+    },
+    "plugins/agent-workflow/skills/summary": {
+      "release-type": "simple",
+      "package-name": "summary",
+      "version-file": "VERSION",
+      "changelog-path": "CHANGELOG.md"
     }
   }
 }
