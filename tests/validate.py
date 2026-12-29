@@ -331,6 +331,15 @@ def check_install_sections():
         fail("scripts/gen-skill-install.py", f"--check failed:\n{r.stderr.strip()}")
 
 
+def check_readme_versions():
+    r = subprocess.run(
+        [sys.executable, "-I", str(ROOT / "scripts" / "sync-readme-versions.py"), "--check"],
+        capture_output=True, text=True,
+    )
+    if r.returncode:
+        fail("scripts/sync-readme-versions.py", f"--check failed:\n{r.stderr.strip()}")
+
+
 def check_shared_references():
     shared = ROOT / "plugins" / "role-ready-application" / "shared" / "candidate-rules.md"
     if not shared.is_file():
@@ -361,6 +370,7 @@ def main():
     check_release_config()
     check_compatibility()
     check_install_sections()
+    check_readme_versions()
     check_shared_references()
     if failures:
         print(f"FAIL: {len(failures)} problem(s) across {len(dirs)} skills\n")
