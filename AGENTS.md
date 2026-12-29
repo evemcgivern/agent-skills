@@ -24,6 +24,7 @@ bash tests/run_skill_tests.sh
 
 - Python scripts use the standard library only.
 - Each README's Install section is generated. Change `compatibility.json` or `scripts/gen-skill-install.py`, then run `python3 -I scripts/gen-skill-install.py`.
+- The READMEs show each skill's version. `scripts/sync-readme-versions.py` writes them. It runs on every release PR.
 - release-please owns `VERSION` and `CHANGELOG.md`. Do not edit them by hand.
 - Say what was tried and what was not. Do not claim a skill works where nobody has run it.
 - No personal data, secrets or local paths in committed files.
