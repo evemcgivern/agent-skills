@@ -369,26 +369,26 @@
       "claude": {
         "code": {
           "level": "full",
-          "note": "Pure text rewrite aimed at prompts for Claude Sonnet 5.5."
+          "note": "Pure text rewrite aimed at prompts for Claude Sonnet 5.6."
         },
         "app": {
           "level": "full",
-          "note": "Pure text rewrite aimed at prompts for Claude Sonnet 5.5."
+          "note": "Pure text rewrite aimed at prompts for Claude Sonnet 5.6."
         }
       },
       "codex_chatgpt": {
         "codex": {
           "level": "full",
-          "note": "Runs anywhere, but the advice only helps prompts written for Claude Sonnet 5.5."
+          "note": "Runs anywhere, but the advice only helps prompts written for Claude Sonnet 5.6."
         },
         "chatgpt": {
           "level": "full",
-          "note": "Runs anywhere, but the advice only helps prompts written for Claude Sonnet 5.5."
+          "note": "Runs anywhere, but the advice only helps prompts written for Claude Sonnet 5.6."
         }
       },
       "other": {
         "level": "full",
-        "note": "Runs anywhere, but the advice only helps prompts written for Claude Sonnet 5.5."
+        "note": "Runs anywhere, but the advice only helps prompts written for Claude Sonnet 5.6."
       }
     },
     "stay-within-limits": {
