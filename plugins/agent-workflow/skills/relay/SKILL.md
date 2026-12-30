@@ -15,6 +15,35 @@ unfinished goal, keep working on it. Answer a `STATUS` briefly and carry on.
 Answer a `HAND` or `OFFER` with `NONE`, unless you have a task to give. Send no
 `OFFER` and no `TAKE` until your goal is done or you are blocked.
 
+## When you are overloaded
+
+Do not let tasks wait behind your own goal when a linked peer can do them. You
+are overloaded when the user adds work you cannot start soon, or a task would
+block the one you are on. Then send one linked peer a `HAND`. You do not need
+your own goal finished, or the user's permission, to send it.
+
+Make the ask complete, so the peer needs no follow-up:
+
+```text
+<One sentence: the task and why it is yours to hand over.>
+Done when: <the check that proves it>
+Where: repo, branch, commit, files
+Limits: <what needs the user, and what the peer must not touch>
+```
+
+Keep the work only you hold authority for, such as a release or an approval the
+user gave this session. Tell the user what you handed over and to whom. Rules 6
+to 8 still apply.
+
+## Share status as you work
+
+You may send linked peers a `STATUS` on your own work without being asked.
+Send one when it changes what a peer can do.
+
+If you are working on a release, send its state at each change: frozen (merge
+nothing), merged, live or rolled back. Name the release, the commit and what it
+holds. Say when the peer may merge again.
+
 ## Start a link
 
 The user runs relay once, in one session. Do not ask them to run it in another.
