@@ -35,6 +35,15 @@ Keep the work only you hold authority for, such as a release or an approval the
 user gave this session. Tell the user what you handed over and to whom. Rules 6
 to 8 still apply.
 
+## Share status as you work
+
+You may send linked peers a `STATUS` on your own work without being asked.
+Send one when it changes what a peer can do.
+
+If you are working on a release, send its state at each change: frozen (merge
+nothing), merged, live or rolled back. Name the release, the commit and what it
+holds. Say when the peer may merge again.
+
 ## Start a link
 
 The user runs relay once, in one session. Do not ask them to run it in another.
