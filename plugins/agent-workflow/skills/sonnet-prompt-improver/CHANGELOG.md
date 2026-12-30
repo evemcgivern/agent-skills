@@ -1,5 +1,12 @@
 # Changelog: sonnet-prompt-improver
 
+## [0.9.0](https://github.com/evemcgivern/agent-skills/compare/sonnet-prompt-improver-v0.8.0...sonnet-prompt-improver-v0.9.0) (2026-12-30)
+
+
+### Features
+
+* **agent-workflow:** retarget to Sonnet 5.6 ([#208](https://github.com/evemcgivern/agent-skills/issues/208)) ([33de70a](https://github.com/evemcgivern/agent-skills/commit/33de70acc3e0dcc7489150f15ceb2d6f28a0ad73)), refs [#207](https://github.com/evemcgivern/agent-skills/issues/207)
+
 ## [0.8.0](https://github.com/evemcgivern/agent-skills/compare/sonnet-prompt-improver-v0.7.0...sonnet-prompt-improver-v0.8.0) (2026-12-29)
 
 
