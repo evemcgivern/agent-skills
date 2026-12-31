@@ -131,6 +131,21 @@ asks otherwise; apply the separate different-vendor review rule when needed.
 Select effort independently from the model and honor the user's effort limits.
 Do not default all agents to the highest effort.
 
+Default effort when the user has not set one. These defaults come from one
+author's tests (about 1,000 runs on real tasks, scored by models that favored
+their own output). Treat them as starting points, not as rules. Source:
+[The Ultimate Guide to Effort Levels](https://www.productcompass.pm/p/claude-effort-levels).
+
+- Do not choose low. On simple tasks it gave the same answers at about the same cost.
+- Use high for scoped builds and reviews. On Opus and GPT-6.3 Astra, x-high
+  cost about 40% more with no clear gain.
+- Use x-high only to review a whole repository.
+- Do not choose max. On Opus it cost about 6 times more than x-high for a few more bugs.
+- Medium scored lower on the author's real tasks. Sonnet was not tested.
+  Keep a medium default that the user set.
+- For risky work, run the first review in a fresh session with two different
+  models. The pair found more serious bugs than one model run twice.
+
 A stronger main session can make difficult decisions directly. From a cheaper
 session, delegate the difficult decision or review with a compact evidence
 packet, then integrate the result and run the required checks. If the host
