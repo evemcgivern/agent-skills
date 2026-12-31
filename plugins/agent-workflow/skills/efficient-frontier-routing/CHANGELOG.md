@@ -1,5 +1,12 @@
 # Changelog: efficient-frontier-routing
 
+## [0.8.0](https://github.com/evemcgivern/agent-skills/compare/efficient-frontier-routing-v0.7.0...efficient-frontier-routing-v0.8.0) (2026-12-31)
+
+
+### Features
+
+* **efficient-frontier:** add default effort ([#216](https://github.com/evemcgivern/agent-skills/issues/216)) ([e2ccfb5](https://github.com/evemcgivern/agent-skills/commit/e2ccfb5d232dc17c724cb3424c5644cd58f6d696)), refs [#215](https://github.com/evemcgivern/agent-skills/issues/215)
+
 ## [0.7.0](https://github.com/evemcgivern/agent-skills/compare/efficient-frontier-routing-v0.6.0...efficient-frontier-routing-v0.7.0) (2026-12-29)
 
 
