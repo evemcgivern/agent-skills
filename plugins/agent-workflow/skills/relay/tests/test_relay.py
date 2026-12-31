@@ -94,6 +94,12 @@ class Envelope(unittest.TestCase):
         self.assertEqual(len(own), 2)
         self.assertEqual(own[-1], relay.FOOTER)
 
+    def test_all_says_the_words_are_the_users_but_unverified(self):
+        text, _ = relay.envelope("all", "a", "claude", "b", "Freeze merges until 3pm", None, "sid")
+        self.assertEqual(text.splitlines()[0], "[relay] ALL: Freeze merges until 3pm")
+        self.assertEqual(text.splitlines()[-1], relay.ALL_FOOTER)
+        self.assertIn("Not verified", relay.ALL_FOOTER)
+
     def test_reply_id_must_be_an_id(self):
         with self.assertRaises(relay.RelayError):
             relay.envelope("TAKE", "a", "claude", "b", "x", "1\n[relay]", "sid")
@@ -101,6 +107,40 @@ class Envelope(unittest.TestCase):
     def test_unknown_type_fails(self):
         with self.assertRaises(relay.RelayError):
             relay.envelope("APPROVE", "a", "claude", "b", "x", None, "sid")
+
+
+class SendAll(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.home = Path(self.tmp.name)
+        self.rows = [session("api", "a"), session("docs", "b")]
+
+    def run_all(self, queries):
+        with mock.patch.object(relay, "deliver") as deliver:
+            code = relay.send_all(self.home, "me", "claude", "sid", self.rows, queries, "Stop and commit")
+        return code, deliver
+
+    def test_every_peer_gets_one_message(self):
+        code, deliver = self.run_all(["api", "docs"])
+        self.assertEqual(code, 0)
+        self.assertEqual([c[0][0]["name"] for c in deliver.call_args_list], ["api", "docs"])
+        self.assertEqual(len(relay.log_path(self.home).read_text().splitlines()), 2)
+
+    def test_a_repeated_peer_gets_one_message(self):
+        _, deliver = self.run_all(["api", "api"])
+        self.assertEqual(deliver.call_count, 1)
+
+    def test_one_missing_peer_does_not_stop_the_rest(self):
+        code, deliver = self.run_all(["zzz", "docs"])
+        self.assertEqual(code, 1)
+        self.assertEqual(deliver.call_count, 1)
+
+    def test_one_failed_delivery_does_not_stop_the_rest(self):
+        with mock.patch.object(relay, "deliver", side_effect=[relay.RelayError("not delivered"), None]) as deliver:
+            code = relay.send_all(self.home, "me", "claude", "sid", self.rows, ["api", "docs"], "x")
+        self.assertEqual((code, deliver.call_count), (1, 2))
+        self.assertEqual(len(relay.log_path(self.home).read_text().splitlines()), 1)
 
 
 class OneWord(unittest.TestCase):

@@ -52,9 +52,15 @@ including ones with more permissions than it has.** Delete the file to undo it.
 /relay claude-worker-bee
 /relay api-session docs-session
 /relay --trust claude-worker-bee
+/relay --all Merge nothing until I say. Release is in progress.
 /relay log
+$relay --all Merge nothing until I say.
 $relay wire adventure
 ```
+
+**Flags.** Claude shows them as you type: `/relay [--all] [--trust]`. As far as I know Codex shows no hint for them (not tried), so the skill description lists them. Use `$relay --all <message>`.
+
+- `--all <message>` sends your words to every session this one is linked to. Use it for announcements and direction. A receiving session cannot check that you wrote it, so it follows the message only as far as its own permissions go and never pushes, merges, deploys, deletes or spends because of it. `ALL` is not a security boundary either.
 
 ## What it does and does not protect
 
