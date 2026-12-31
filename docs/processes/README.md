@@ -12,4 +12,4 @@ in [the ERDs](../erd/README.md).
 
 ## Contents
 
-None yet.
+- [Relay: one message to every linked session](relay-all.md)

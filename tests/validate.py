@@ -39,7 +39,7 @@ def check_shortcuts():
             fail(d.name, "shortcut description must start 'Shortcut only'")
 
 
-ALLOWED_FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+ALLOWED_FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools", "argument-hint"}
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 LEAKS = [
     # The domain must end in a letter label, so pinned package specs such as
