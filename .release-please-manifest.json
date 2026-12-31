@@ -2,7 +2,7 @@
   "plugins/agent-workflow/skills/agent-doctor": "0.8.0",
   "plugins/agent-workflow/skills/ambition": "0.7.0",
   "plugins/agent-workflow/skills/check-worth": "0.8.0",
-  "plugins/agent-workflow/skills/efficient-frontier-routing": "0.7.0",
+  "plugins/agent-workflow/skills/efficient-frontier-routing": "0.8.0",
   "plugins/agent-workflow/skills/fable-chief-agent": "0.7.0",
   "plugins/agent-workflow/skills/goal-checklist": "0.7.0",
   "plugins/agent-workflow/skills/handoff": "0.8.0",
