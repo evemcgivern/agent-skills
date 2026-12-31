@@ -1,5 +1,12 @@
 # Changelog: relay
 
+## [0.4.0](https://github.com/evemcgivern/agent-skills/compare/relay-v0.3.0...relay-v0.4.0) (2026-12-31)
+
+
+### Features
+
+* **relay:** add --all to message every peer ([#213](https://github.com/evemcgivern/agent-skills/issues/213)) ([124c1ae](https://github.com/evemcgivern/agent-skills/commit/124c1aea3dca8711b440ff25b4671f7307bc39e6)), refs [#212](https://github.com/evemcgivern/agent-skills/issues/212)
+
 ## [0.3.0](https://github.com/evemcgivern/agent-skills/compare/relay-v0.2.0...relay-v0.3.0) (2026-12-30)
 
 

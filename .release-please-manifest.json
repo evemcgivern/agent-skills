@@ -12,7 +12,7 @@
   "plugins/agent-workflow/skills/panel-design-review": "0.5.0",
   "plugins/agent-workflow/skills/problem-first": "0.7.0",
   "plugins/agent-workflow/skills/quick-recap": "0.7.0",
-  "plugins/agent-workflow/skills/relay": "0.3.0",
+  "plugins/agent-workflow/skills/relay": "0.4.0",
   "plugins/agent-workflow/skills/sonnet-prompt-improver": "0.9.0",
   "plugins/agent-workflow/skills/stay-within-limits": "0.7.0",
   "plugins/agent-workflow/skills/summary": "0.3.0",
